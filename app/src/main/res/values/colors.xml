@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0E6B45</color>
+    <!-- アイコン背景（icon-v2-b.png の地色に合わせる） -->
+    <color name="ic_launcher_background">#E2E4E7</color>
 </resources>

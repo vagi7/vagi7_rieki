@@ -1,0 +1,108 @@
+package com.vagi7.rieki
+
+import android.content.Context
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * GitHub から Web UI とデータを取得して filesDir にキャッシュする。
+ *
+ * 取得元: raw.githubusercontent.com（公開リポジトリ）
+ * 非公開の場合は GitHub API + PAT（ユーザーが設定画面で入力・端末内のみ保存）
+ *
+ * 失敗したファイルは前回のキャッシュをそのまま残す（オフラインでも動く）。
+ */
+class RemoteSync(private val context: Context) {
+
+    data class Result(
+        val htmlChanged: Boolean,
+        val fetched: Int,
+        val failed: Int,
+        val error: String?
+    )
+
+    private val base = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH"
+    private val apiBase = "https://api.github.com/repos/$OWNER/$REPO/contents"
+
+    fun sync(token: String): Result {
+        var htmlChanged = false
+        var fetched = 0
+        var failed = 0
+        var lastError: String? = null
+
+        for ((remote, local) in FILES) {
+            val bytes = try {
+                download("$base/$remote", token) ?: downloadApi(remote, token)
+            } catch (e: Exception) {
+                lastError = e.message
+                null
+            }
+            if (bytes == null || bytes.isEmpty()) {
+                failed++
+                continue
+            }
+            val target = File(File(context.filesDir, local.substringBeforeLast('/')), local.substringAfterLast('/'))
+            target.parentFile?.mkdirs()
+            val changed = !target.isFile || !target.readBytes().contentEquals(bytes)
+            if (changed) {
+                val tmp = File(target.parentFile, target.name + ".tmp")
+                tmp.writeBytes(bytes)
+                if (!tmp.renameTo(target)) {
+                    target.writeBytes(bytes)
+                    tmp.delete()
+                }
+                if (local.endsWith("index.html")) htmlChanged = true
+            }
+            fetched++
+        }
+        return Result(htmlChanged, fetched, failed, if (fetched == 0) lastError else null)
+    }
+
+    private fun download(url: String, token: String): ByteArray? {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 8000
+        conn.readTimeout = 15000
+        conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "RiekiApp/2.0 (Android)")
+        if (token.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $token")
+        return try {
+            if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** 非公開リポジトリ用: GitHub Contents API で raw を取得。 */
+    private fun downloadApi(path: String, token: String): ByteArray? {
+        if (token.isBlank()) return null
+        val conn = URL("$apiBase/$path?ref=$BRANCH").openConnection() as HttpURLConnection
+        conn.connectTimeout = 8000
+        conn.readTimeout = 20000
+        conn.setRequestProperty("Accept", "application/vnd.github.raw")
+        conn.setRequestProperty("Authorization", "Bearer $token")
+        conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+        conn.setRequestProperty("User-Agent", "RiekiApp/2.0 (Android)")
+        return try {
+            if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    companion object {
+        private const val OWNER = "vagi7"
+        private const val REPO = "vagi7_rieki"
+        private const val BRANCH = "main"
+
+        /** remote path to local path (filesDir 配下) */
+        private val FILES = listOf(
+            "web/index.html" to "web/index.html",
+            "data/profit-latest.json" to "data/profit-latest.json",
+            "data/profit-history.json" to "data/profit-history.json",
+            "data/campaigns.json" to "data/campaigns.json",
+            "data/watchlist.json" to "data/watchlist.json",
+            "data/profit-latest.png" to "data/profit-latest.png"
+        )
+    }
+}

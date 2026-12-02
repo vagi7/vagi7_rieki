@@ -1,69 +1,61 @@
-# リエキ手帳（vagi7_rieki）
+# リエキ手帳 (vagi7_rieki) — v2 ハイブリッド版
 
-買取表とポケカ抽選をひとつにまとめた、自分用のAndroidアプリ（v1 / versionName 0.1.0）。
+家電・スマホ・ゲーム機の**利益表**、**抽選/招待の応募管理**、**アカウント管理**、**SIM管理**を1つにまとめた個人用 Android アプリです。
 
-- **利益表**: 家電量販店の売値と買取店の買値を比較し、利益・利益率を一覧表示
-- **抽選・招待**: Amazonの招待販売、ポケモンセンターオンラインの抽選をアカウントごとに「応募済み」管理
-- **アカウント**: 複数のポケセンアカウントを端末内だけで管理（コピー＆ログイン画面をすぐ開ける）
-
-アプリID: `com.vagi7.rieki` ／ minSdk 26 ／ targetSdk 35 ／ Kotlin + Jetpack Compose (Material 3)
-
-## APKのビルド
-
-GitHub Actions（`.github/workflows/build-apk.yml`）が `main` へのpushで自動ビルドし、
-`app-debug` アーティファクトに `app-debug.apk` を残します。
-
-- 実行結果: リポジトリの **Actions → Build debug APK**
-- 手元でビルドする場合: JDK 17 と Android SDK 35 を用意して `gradle assembleDebug`
-  （Gradle 8.9 / AGP 8.7.3。wrapperは同梱していないため、CIでは `gradle/actions/setup-gradle` の `gradle-version: 8.9` を使用）
-
-### インストール
-
-1. Actionsの実行ページから `app-debug.zip` をダウンロードして展開
-2. `app-debug.apk` をAndroid端末に転送
-3. 「提供元不明のアプリ」のインストールを許可して開く（デバッグ署名のため）
-
-## データ更新の仕組み（Pickleから更新できます）
-
-アプリは起動時と右上の「更新」ボタンで、リポジトリの次のファイルを取得します。
-
-| ファイル | 内容 |
-| --- | --- |
-| `data/profit-latest.json` | 毎朝の利益表（`items` 配列） |
-| `data/campaigns.json` | 抽選・招待の一覧（`campaigns` 配列） |
-
-- 取得に失敗した場合やオフラインのときは、アプリに同梱した `app/src/main/assets/*.json` を表示します（最後に取得できたデータは端末にキャッシュされます）。
-- 画面には「最終更新 M/d HH:mm」を表示します。
-- `data/*.json` を更新して `main` にpushするだけで、次回起動または更新ボタンから反映されます。アプリ側の再ビルドは不要です。
-- **応募済みチェックは消えません**: チェックは `campaignId::accountId` で端末内に保存され、取得した抽選リストとは別管理です。また、アプリ内で追加した独自の抽選も上書きされません。
-- 抽選リストの `id` を変えると、その項目の応募済みチェックは引き継がれません。更新時は `id` を維持してください。
-
-### 非公開リポジトリにする場合（任意）
-
-アカウントタブの「データ更新（GitHub）」にGitHubトークン（読み取り専用のFine-grained PATを推奨）を設定すると、
-GitHub API（`Accept: application/vnd.github.raw`）経由で取得します。トークンは端末内のSharedPreferencesにのみ保存され、リポジトリには含まれません。
-
-## プライバシー
-
-- アカウントのラベル・ログインID・メモ、GitHubトークン、「応募済み」の状態は、**端末内のアプリ専用領域（SharedPreferences）にのみ**保存されます。
-- `android:allowBackup="false"` のため、クラウドバックアップにも含まれません。
-- これらはリポジトリやGitHub、外部サーバーへ送信されません（トークンは取得時のAuthorizationヘッダーにのみ使用）。
-
-## v1の範囲
-
-- 抽選の自動応募やアカウントの自動切り替えは行いません。「ページを開く」でブラウザを開き、ログインIDのコピーと応募済みチェックで管理します。
-- 利益表の取得先はこのリポジトリ固定です（v2以降で設定可能にする余地あり）。
-
-## 構成
+v2 から **WebView + ネイティブシェル** のハイブリッド構成になりました。
+画面（`web/index.html`）とデータ（`data/*.json`）は起動のたびに GitHub から取得するため、
+**UI や機能を直して push するだけで、APK を入れ直さずにアプリへ反映**されます。
 
 ```
-app/src/main/java/com/vagi7/rieki/
-  MainActivity.kt
-  data/        … 利益表パース、リポジトリ取得、端末内ストア
-  ui/          … 3タブのCompose UI
-app/src/main/assets/
-  profit-latest.json  … 利益表の同梱フォールバック
-  campaigns.json      … 抽選リストの同梱フォールバック
-data/          … アプリが取得する最新データ（Pickleが更新）
-.github/workflows/build-apk.yml
+アプリ起動
+  ├─ filesDir/web/index.html（前回のキャッシュ）を表示  ← なければ assets 同梱版
+  └─ 裏で GitHub から取得（raw.githubusercontent.com、失敗時はキャッシュのまま）
+       web/index.html / data/profit-latest.json / data/profit-history.json
+       data/campaigns.json / data/watchlist.json / data/profit-latest.png
+```
+
+## 画面
+
+| タブ | 内容 |
+|---|---|
+| 📊 利益表 | カテゴリ（すべて/スマホ/ゲーム機/家電）・検索・並び替え。各銘柄の最安仕入・最高買取・利益/利益率、買取5店へのリンク、価格推移グラフ。JANスキャンと一覧画像ビューア。 |
+| 🎟️ 抽選 | 開催中 / 結果待ち / 過去。抽選ごとにアカウント別の応募状況（未応募→応募済み→当選→落選）と「ログインする」。Amazon招待は14日で自動的に過去へ。 |
+| 👤 アカウント | サービス別（ポケセン/プレバン/Amazon/追加）のアカウント。電話・メール・パスワード・氏名・生年月日・住所を1タップコピー、スクショから自動入力、そのアカウントでログイン。 |
+| 📶 SIM | キャリアタブ（Y!/SB/Do/UQ/au/楽天/＋）。SIMの契約中☆/解約済✖、契約日からの経過日数、詳細編集、MNP番号発行、キャリア切替（番号ごとMNP）。 |
+
+## ネイティブ機能（RiekiBridge）
+
+- **JANスキャン**: CameraX + ML Kit（`barcode-scanning` 同梱）で EAN-13/JAN を読み取り、該当商品を開く。
+- **スクショOCR**: Android フォトピッカー + ML Kit 日本語テキスト認識（完全オフライン）。氏名・生年月日・電話・メール・郵便番号・住所を推定してフォームへ。
+- **アプリ内ログインブラウザ**: Cookieを毎回クリアするセッション分離。上部にメール/パスワード/電話/氏名/生年月日のコピーチップと「自動入力」ボタン。
+- **一覧画像ビューア**: `data/profit-latest.png` をピンチズーム表示。
+- **クリップボード / 外部ブラウザ**: `copyText(label, text)` / `openUrl(url)`。
+
+## 個人情報の扱い
+
+アカウント・SIM・抽選状況・メモ・GitHubトークンは **端末内の SharedPreferences のみ**に保存します
+（`android:allowBackup="false"`、クラウドバックアップ/端末間転送からも除外）。
+GitHub に push されるのは `web/` と `data/` の公開データだけで、個人情報は含まれません。
+
+## ビルド
+
+```bash
+# JDK 17 / Android SDK 35
+gradle assembleDebug
+# 出力: app/build/outputs/apk/debug/app-debug.apk
+```
+
+`versionCode 2` / `versionName 0.2.0` / `applicationId com.vagi7.rieki`（v1 と同じ署名なら上書き更新可）。
+
+## 毎朝のデータ更新
+
+`scripts/sync_app_data.py` が以下をまとめて行います（毎朝の利益表配信のあとに実行）。
+
+1. `downloads/profit-table-<日付>.png` → `data/profit-latest.png`（＋ `assets/`）
+2. `data/profit-history/*.json` → `data/profit-history.json`（アプリの推移グラフ用）
+3. 最新スナップショット → `data/profit-latest.json`、`watchlist.json`、`campaigns.json`、`web/index.html` を `assets/` へ同期
+
+```bash
+python3 scripts/sync_app_data.py --date 2026-12-02
+git add -A && git commit -m "data: 2026-12-02" && git push origin main
 ```

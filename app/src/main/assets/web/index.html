@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A1A">
+<title>リエキ手帳</title>
+<style>
+:root{
+  --bg:#F4F6F2; --surface:#FFFFFF; --surface2:#FAFBF9; --line:#E4E9E2;
+  --ink:#16201A; --muted:#6C7B72; --accent:#FF7A1A; --accent-ink:#B34E00;
+  --accent-soft:#FFF1E6; --green:#0E8F5B; --green-soft:#E7F6EE;
+  --red:#D64545; --red-soft:#FDECEC; --blue:#2563C9; --blue-soft:#EAF1FD;
+  --amber:#A86A00; --amber-soft:#FFF6E0;
+  --radius:16px; --shadow:0 2px 10px rgba(22,32,26,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  font-size:15px; line-height:1.5;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--blue);text-decoration:none}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.tiny{font-size:11px}
+.green{color:var(--green)} .red{color:var(--red)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+}
+.brand{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.logo{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  background:linear-gradient(145deg,#FFA13D,#FF5A1F);
+  display:grid;place-items:center;color:#fff;font-size:18px;
+  box-shadow:0 2px 6px rgba(255,90,31,.35)
+}
+.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.02em}
+.brand .sub{font-size:11px;color:var(--muted);margin-top:-1px}
+.brand .spacer{flex:1}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  font-size:17px;background:var(--surface2);border:1px solid var(--line)
+}
+.icon-btn:active{background:#EEF2EC}
+
+/* ---------- layout ---------- */
+main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
+.pad{padding:0}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px;margin-bottom:10px
+}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:8px}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);margin:16px 2px 8px;letter-spacing:.04em}
+
+/* ---------- chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap
+}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.accent.on{background:var(--accent);border-color:var(--accent)}
+.chip:active{transform:scale(.98)}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:8px;margin-bottom:10px}
+.search{position:relative;flex:1}
+.search input{
+  width:100%;padding:11px 12px 11px 36px;border-radius:13px;border:1px solid var(--line);
+  background:var(--surface);outline:none;font-size:14px
+}
+.search input:focus{border-color:#FFB27A;box-shadow:0 0 0 3px var(--accent-soft)}
+.search .mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 14px;border-radius:13px;border:1px solid var(--line);
+  background:var(--surface);font-weight:700;font-size:13px;white-space:nowrap
+}
+.btn:active{background:#EEF2EC}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(255,122,26,.3)}
+.btn.primary:active{background:#F06A0C}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);padding:8px 10px;font-size:12px}
+.btn.danger{color:var(--red);border-color:#F3C9C9;background:#fff}
+.btn.wide{width:100%}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:10px}
+
+/* ---------- profit ---------- */
+.summary{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px
+}
+.summary .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.summary .kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.summary .kpi span{font-size:11px;color:var(--muted)}
+.item{padding:0;overflow:hidden}
+.item-head{display:flex;gap:10px;padding:13px 14px 6px;align-items:flex-start}
+.item-title{flex:1;min-width:0}
+.item-title .model{font-weight:700;font-size:14.5px;line-height:1.35;word-break:break-word}
+.item-title .spec{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.profit{text-align:right;flex:none}
+.profit b{display:block;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.profit b.pos{color:var(--green)} .profit b.neg{color:var(--red)}
+.profit small{font-size:11.5px;font-weight:700}
+.profit small.pos{color:var(--green)} .profit small.neg{color:var(--red)}
+.item-meta{display:flex;align-items:center;gap:8px;padding:4px 14px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.item-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.item-meta b.green{color:var(--green)}
+.item-meta em{font-style:normal;font-size:11px;color:var(--green);background:var(--green-soft);padding:1px 6px;border-radius:6px;margin-left:4px}
+.item .caret{font-size:10px;color:#AEB8B0;margin-left:auto}
+.item-body{border-top:1px dashed var(--line);padding:10px 14px 14px;background:var(--surface2)}
+.buy-list{display:flex;flex-direction:column;gap:1px;margin:0 0 10px;border-radius:11px;overflow:hidden;border:1px solid var(--line)}
+.buy-row{display:flex;align-items:center;gap:8px;padding:9px 11px;background:#fff;font-size:13px}
+.buy-row .shop{flex:1;color:var(--ink)}
+.buy-row .val{font-variant-numeric:tabular-nums;font-weight:700}
+.buy-row.best{background:var(--green-soft)}
+.buy-row.best .val{color:var(--green)}
+.buy-row .go{font-size:11px;color:var(--muted)}
+.buy-row:active{background:#F0F5EF}
+.trend{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.trend .t-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px}
+.trend svg{display:block;width:100%;height:48px}
+.jan-hit{outline:2px solid var(--accent);outline-offset:1px;animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,26,.3)}50%{box-shadow:0 0 0 8px rgba(255,122,26,0)}}
+.notice{background:var(--accent-soft);border:1px solid #FFD9BC;color:#8A4A10;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:10px}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px;line-height:1.7}
+
+/* ---------- lottery ---------- */
+.subtabs{display:flex;gap:6px;background:#EAEEE7;padding:4px;border-radius:13px;margin-bottom:12px}
+.subtabs button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.camp{padding:12px 13px}
+.camp-top{display:flex;gap:8px;align-items:flex-start}
+.store-badge{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--blue-soft);color:var(--blue);margin-top:2px}
+.store-badge.amazon{background:#FFF3E0;color:#9A5B00}
+.store-badge.pokecen{background:#FDECEC;color:#B63131}
+.store-badge.prebans{background:#F3EBFF;color:#6B3FA0}
+.store-badge.other{background:#EEF2EC;color:#4A5A50}
+.camp h3{font-size:14px;margin:0;line-height:1.4;flex:1;word-break:break-word}
+.camp-dates{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:8px 0 4px}
+.camp-dates b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.camp-note{font-size:11.5px;color:var(--muted);margin:4px 0 8px;line-height:1.5}
+.acc-list{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.acc-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #EDF1EB}
+.acc-row:last-child{border-bottom:none}
+.acc-row .nm{font-size:13px;font-weight:700;min-width:64px}
+.status{
+  font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid transparent
+}
+.st-unapplied{background:#EEF2EC;color:#5C6B62}
+.st-applied{background:var(--blue-soft);color:var(--blue)}
+.st-won{background:var(--green-soft);color:var(--green)}
+.st-lost{background:var(--red-soft);color:var(--red)}
+.camp-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px}
+.camp-foot a{font-weight:600}
+.archived{opacity:.72}
+
+/* ---------- accounts ---------- */
+.acc-card{padding:0;overflow:hidden}
+.acc-head{display:flex;align-items:center;gap:10px;padding:12px 13px}
+.acc-badge{
+  font-size:12px;font-weight:800;padding:5px 10px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);flex:none
+}
+.acc-head .who{flex:1;min-width:0}
+.acc-head .who b{display:block;font-size:14px}
+.acc-head .who span{font-size:11.5px;color:var(--muted)}
+.acc-body{border-top:1px dashed var(--line);background:var(--surface2);padding:6px 13px 12px}
+.field{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EDF1EB}
+.field:last-child{border-bottom:none}
+.field .lbl{width:74px;flex:none;font-size:11.5px;color:var(--muted)}
+.field .val{flex:1;font-size:13.5px;word-break:break-all;font-variant-numeric:tabular-nums;min-width:0}
+.field .val.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.copy{
+  flex:none;font-size:15px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:#fff;border:1px solid var(--line)
+}
+.copy:active{background:var(--accent-soft)}
+.acc-actions{display:flex;gap:8px;margin-top:10px}
+.acc-actions .btn{flex:1}
+.pass-toggle{font-size:13px;color:var(--muted);padding:4px 6px}
+
+/* ---------- sim ---------- */
+.carrier-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.carrier-tabs::-webkit-scrollbar{display:none}
+.ctab{
+  flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;
+  min-width:58px;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  font-weight:800;font-size:13px;line-height:1.1
+}
+.ctab small{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.ctab.on{color:#fff;border-color:transparent}
+.ctab .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.sim-row{display:flex;align-items:center;gap:10px;padding:12px 13px}
+.sim-mark{font-size:15px;width:22px;text-align:center;flex:none}
+.sim-main{flex:1;min-width:0}
+.sim-main b{display:block;font-size:14px}
+.sim-main .no{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sim-elapsed{font-size:11px;color:var(--muted);text-align:right;flex:none}
+.sim-elapsed b{display:block;font-size:13px;color:var(--ink)}
+.sim-canceled{opacity:.6}
+.sim-canceled .no{text-decoration:line-through}
+
+/* ---------- sheet / modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(16,24,20,.42);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{
+  width:100%;max-width:760px;max-height:92vh;background:var(--surface);
+  border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+  animation:up .18s ease-out;box-shadow:0 -8px 30px rgba(0,0,0,.18)
+}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-size:15px;margin:0;flex:1}
+.sheet-body{padding:14px 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;outline:none;font-size:14px
+}
+.form-row textarea{min-height:72px;resize:vertical}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#FFB27A;box-shadow:0 0 0 3px var(--accent-soft)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hintbox{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted);font-size:12px}
+
+/* ---------- tabbar ---------- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tabs{display:flex;max-width:760px;margin:0 auto}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:#8A968D;font-size:10.5px;font-weight:700}
+.tabs button .ic{font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.65}
+.tabs button.on{color:var(--accent-ink)}
+.tabs button.on .ic{filter:none;opacity:1}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:rgba(22,32,26,.94);color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:86vw;text-align:center
+}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.syncbar{font-size:10.5px;color:var(--muted);text-align:center;padding:0 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">⚡</div>
+    <div>
+      <h1 id="app-title">リエキ手帳</h1>
+      <div class="sub" id="app-sub">利益表・抽選・アカウント・SIM</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" data-act="refresh" title="最新データに更新">🔄</button>
+    <button class="icon-btn" data-act="settings" title="設定">⚙️</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav>
+  <div class="tabs" id="tabbar">
+    <button data-act="tab" data-tab="profit" class="on"><span class="ic">📊</span>利益表</button>
+    <button data-act="tab" data-tab="lottery"><span class="ic">🎟️</span>抽選</button>
+    <button data-act="tab" data-tab="accounts"><span class="ic">👤</span>アカウント</button>
+    <button data-act="tab" data-tab="sim"><span class="ic">📶</span>SIM</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+<div id="sheet-root"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   リエキ手帳 v2 — Web UI
+   このファイルは GitHub (web/index.html) から起動時に読み込まれるため、
+   ここを直して push するだけで APK を作り直さずに UI を更新できます。
+   個人情報 (アカウント/SIM/抽選状況) は Rieki ブリッジ経由で端末内のみに保存します。
+   ========================================================================= */
+
+const DEFAULT_SERVICES = ["ポケモンセンターオンライン", "プレミアムバンダイ", "Amazon"];
+
+const DEFAULT_CARRIERS = [
+  { id: "ymobile", name: "Y!mobile", short: "Y!", color: "#E60028", mnp: "https://www.ymobile.jp/my/" },
+  { id: "softbank", name: "SoftBank", short: "SB", color: "#C9CBD1", ink: "#333", mnp: "https://www.softbank.jp/my/" },
+  { id: "docomo", name: "docomo", short: "Do", color: "#CC0033", mnp: "https://www.nttdocomo.co.jp/my/" },
+  { id: "uq", name: "UQ mobile", short: "UQ", color: "#7B2D8E", mnp: "https://www.uqwimax.jp/my/" },
+  { id: "au", name: "au", short: "au", color: "#EA5504", mnp: "https://www.au.com/my/" },
+  { id: "rakuten", name: "楽天モバイル", short: "楽天", color: "#BF0000", mnp: "https://network.mobile.rakuten.co.jp/my/" }
+];
+const CARRIER_PRESETS = DEFAULT_CARRIERS.concat([
+  { id: "iijmio", name: "IIJmio", short: "IIJ", color: "#00549F", mnp: "https://www.iijmio.jp/mypage/" },
+  { id: "nihontsushin", name: "日本通信", short: "日通", color: "#00857C", mnp: "https://www.nihontsushin.com/" },
+  { id: "mineo", name: "mineo", short: "mineo", color: "#F5A200", mnp: "https://mineo.jp/mypage/" },
+  { id: "linemo", name: "LINEMO", short: "LINE", color: "#06C755", mnp: "https://www.linemo.jp/mypage/" }
+]);
+
+const SERVICE_LOGIN = {
+  "ポケモンセンターオンライン": "https://www.pokemoncenter-online.com/login/",
+  "プレミアムバンダイ": "https://p-bandai.jp/",
+  "Amazon": "https://www.amazon.co.jp/gp/sign-in.html"
+};
+
+const STORE_SERVICE_ALIASES = {
+  "ポケセン": ["ポケモンセンターオンライン", "ポケセン", "ポケモンセンター"],
+  "Amazon": ["Amazon"],
+  "プレバン": ["プレミアムバンダイ", "プレバン"],
+  "楽天": ["楽天", "楽天市場"]
+};
+
+const SHOPS = {
+  "買取一丁目": { site: "1-chome.com", home: "https://www.1-chome.com/" },
+  "買取商店": { site: "kaitorishouten-co.jp", home: "https://www.kaitorishouten-co.jp/" },
+  "森森買取": { site: "morimori-kaitori.jp", home: "https://www.morimori-kaitori.jp/" },
+  "携帯空間": { site: "keitaispace.co.jp", home: "https://www.keitaispace.co.jp/" },
+  "買取wiki": { site: "kaitori.wiki", home: "https://kaitori.wiki/" }
+};
+
+const STATUS_LABEL = { unapplied: "未応募", applied: "応募済み", won: "当選🎉", lost: "落選" };
+const STATUS_ORDER = ["unapplied", "applied", "won", "lost"];
+
+/* ---------------- state ---------------- */
+const S = {
+  tab: "profit",
+  profit: { items: [], date: "", captured_at: "" },
+  history: { history: [] },
+  campaigns: [],
+  watchlist: { items: [] },
+  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null },
+  meta: {},
+  ui: {
+    q: "", cat: "すべて", sort: "rate", expanded: {},
+    lot: "open", service: null, carrier: null,
+    jan: null, janQuery: "", showPass: {}
+  }
+};
+
+/* ---------------- utils ---------------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const yen = (n) => (n == null || n === "" || isNaN(n)) ? "—" : "¥" + Number(n).toLocaleString("ja-JP");
+const pct = (n) => (n == null || n === "" || isNaN(n)) ? "—" : (Number(n) > 0 ? "+" : "") + Number(n).toFixed(1) + "%";
+const uid = () => "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+const jpDate = (s) => {
+  if (!s) return "—";
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(s);
+  return Number(m[2]) + "/" + Number(m[3]);
+};
+const daysSince = (s) => {
+  if (!s) return null;
+  const d = new Date(String(s).slice(0, 10) + "T00:00:00+09:00");
+  if (isNaN(d)) return null;
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+};
+const hasBridge = () => !!(window.Rieki && typeof window.Rieki.getBootstrap === "function");
+function bridge(name, ...args) {
+  if (!hasBridge() || typeof window.Rieki[name] !== "function") return null;
+  try { return window.Rieki[name].apply(window.Rieki, args); } catch (e) { console.warn("bridge", name, e); return null; }
+}
+function toast(msg) {
+  const t = $("#toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function copy(label, text) {
+  if (!text) { toast(label + "は未登録です"); return; }
+  const r = bridge("copyText", label, String(text));
+  if (r === null && navigator.clipboard) navigator.clipboard.writeText(String(text)).then(() => toast(label + "をコピーしました"), () => toast("コピーできませんでした"));
+  else toast(label + "をコピーしました");
+}
+function openUrl(url) {
+  if (!url) return;
+  const r = bridge("openUrl", url);
+  if (r === null) window.open(url, "_blank");
+}
+function saveStore(key) {
+  try { bridge("setStore", key, JSON.stringify(S.store[key])); } catch (e) { console.warn(e); }
+}
+function svcAliases(store) {
+  return STORE_SERVICE_ALIASES[store] || [store];
+}
+function accountsForStore(store) {
+  const al = svcAliases(store);
+  return S.store.accounts.filter((a) => al.indexOf(a.service) >= 0);
+}
+function carrierList() {
+  return (S.store.carriers && S.store.carriers.length) ? S.store.carriers : DEFAULT_CARRIERS.slice();
+}
+function carrierById(id) {
+  return carrierList().filter((c) => c.id === id)[0] || { id: id, name: id, short: id.slice(0, 3), color: "#6C7B72", mnp: "" };
+}
+function itemCategory(id, item) {
+  const w = (S.watchlist.items || []).filter((x) => x.id === id)[0];
+  if (w && w.category) return w.category;
+  const m = (item.model || "") + " " + (item.spec || "");
+  if (/iPhone|Pixel|Galaxy|AQUOS|スマホ|Xperia|OPPO|HUAWEI/i.test(m)) return "スマホ";
+  if (/Switch|PS5|PlayStation|Xbox|Quest|Steam Deck|ゲーム/i.test(m)) return "ゲーム機";
+  return "家電";
+}
+function janMap() {
+  const map = {};
+  (S.watchlist.items || []).forEach((w) => { if (w.jan) map[String(w.jan)] = w.id; });
+  return map;
+}
+function historyFor(id) {
+  const arr = (S.history && S.history.history) || [];
+  return arr.map((d) => {
+    const it = (d.items && d.items[id]) || {};
+    return { date: d.date, best_buyback: it.best_buyback, cheapest_retail: it.cheapest_retail, profit: it.profit, rate: it.rate };
+  }).filter((x) => x.best_buyback != null || x.cheapest_retail != null)
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/* ---------------- boot ---------------- */
+function applyBoot(b) {
+  if (!b) return;
+  S.profit = b.profit || S.profit;
+  S.history = b.history || S.history;
+  S.campaigns = (b.campaigns && b.campaigns.campaigns) ? b.campaigns.campaigns : (Array.isArray(b.campaigns) ? b.campaigns : []);
+  S.watchlist = b.watchlist || S.watchlist;
+  S.meta = b.meta || {};
+  const st = b.store || {};
+  S.store = {
+    accounts: st.accounts || [],
+    sims: st.sims || [],
+    lottery: st.lottery || {},
+    customCampaigns: st.customCampaigns || [],
+    services: (st.services && st.services.length) ? st.services : DEFAULT_SERVICES.slice(),
+    pat: st.pat || "",
+    campaignMeta: st.campaignMeta || {},
+    carriers: st.carriers || null
+  };
+  if (!S.ui.service || S.store.services.indexOf(S.ui.service) < 0) S.ui.service = S.store.services[0];
+  if (!S.ui.carrier) S.ui.carrier = carrierList()[0].id;
+}
+async function demoBoot() {
+  const get = async (p) => { try { const r = await fetch(p, { cache: "no-store" }); return await r.json(); } catch (e) { return null; } };
+  return {
+    profit: await get("../data/profit-latest.json"),
+    history: await get("../data/profit-history.json"),
+    campaigns: await get("../data/campaigns.json"),
+    watchlist: await get("../data/watchlist.json"),
+    store: {},
+    meta: { dataSource: "demo" }
+  };
+}
+async function boot() {
+  let b = null;
+  if (hasBridge()) {
+    try { const raw = bridge("getBootstrap"); b = raw ? JSON.parse(raw) : null; } catch (e) { console.warn("bootstrap", e); }
+  }
+  if (!b) b = await demoBoot();
+  applyBoot(b);
+  render();
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const sub = $("#app-sub");
+  if (sub) {
+    const d = S.profit.date ? jpDate(S.profit.date) + " 時点" : "";
+    const src = S.meta.dataSource === "asset" ? "同梱データ" : (S.meta.dataSource === "cache" ? "最新データ" : "");
+    sub.textContent = [d, src].filter(Boolean).join(" ・ ") || "利益表・抽選・アカウント・SIM";
+  }
+  $$("#tabbar button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
+  if (S.tab === "profit") renderProfit();
+  else if (S.tab === "lottery") renderLottery();
+  else if (S.tab === "accounts") renderAccounts();
+  else renderSims();
+  window.scrollTo({ top: 0 });
+}
+
+/* ================= TAB 1: 利益表 ================= */
+function renderProfit() {
+  const items = S.profit.items || [];
+  const pos = items.filter((i) => (i.profit || 0) > 0).length;
+  $("#view").innerHTML = `
+    <div class="toolbar">
+      <div class="search"><span class="mag">🔍</span><input id="q" placeholder="機種・型番で検索" value="${esc(S.ui.q)}"></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" style="flex:1" data-act="scan">📷 JANスキャン</button>
+      <button class="btn" style="flex:1" data-act="showImage">🖼️ 一覧画像</button>
+    </div>
+    <div class="summary">
+      <div class="kpi"><b>${items.length}</b><span>監視中の銘柄</span></div>
+      <div class="kpi"><b class="green">${pos}</b><span>プラス利益</span></div>
+      <div class="kpi"><b>${esc(jpDate(S.profit.date))}</b><span>基準日</span></div>
+    </div>
+    <div class="chips" id="cat-chips">${["すべて", "スマホ", "ゲーム機", "家電"].map((c) =>
+      `<button class="chip ${S.ui.cat === c ? "on" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="between" style="margin:2px 2px 10px">
+      <span class="small muted" id="count-line"></span>
+      <select id="sort" class="small" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff">
+        <option value="rate" ${S.ui.sort === "rate" ? "selected" : ""}>利益率順</option>
+        <option value="profit" ${S.ui.sort === "profit" ? "selected" : ""}>利益額順</option>
+        <option value="price" ${S.ui.sort === "price" ? "selected" : ""}>価格順</option>
+      </select>
+    </div>
+    <div id="profit-list"></div>
+    <div class="syncbar">${esc(syncLine())}</div>`;
+  $("#q").addEventListener("input", (e) => { S.ui.q = e.target.value; renderProfitList(); });
+  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+  $("#sort").addEventListener("change", (e) => { S.ui.sort = e.target.value; renderProfitList(); });
+  renderProfitList();
+  if (S.ui.jan) {
+    const el = document.getElementById("item-" + S.ui.jan);
+    if (el) setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 120);
+  }
+}
+function syncLine() {
+  const m = S.meta || {};
+  if (m.fetchedAt) {
+    const d = new Date(m.fetchedAt);
+    return "最終取得 " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") + (m.online === false ? "（オフライン：保存データ）" : "");
+  }
+  return hasBridge() ? "アプリ内データを表示中" : "プレビュー表示";
+}
+function filteredItems() {
+  const q = (S.ui.q || "").trim().toLowerCase();
+  return (S.profit.items || []).filter((it) => {
+    if (S.ui.cat !== "すべて" && itemCategory(it.id, it) !== S.ui.cat) return false;
+    if (!q) return true;
+    const w = (S.watchlist.items || []).filter((x) => x.id === it.id)[0] || {};
+    return ((it.model || "") + " " + (it.spec || "") + " " + (w.jan || "")).toLowerCase().indexOf(q) >= 0;
+  }).sort((a, b) => {
+    if (S.ui.sort === "profit") return (b.profit == null ? -1e15 : b.profit) - (a.profit == null ? -1e15 : a.profit);
+    if (S.ui.sort === "price") return (a.cheapest_retail == null ? 1e15 : a.cheapest_retail) - (b.cheapest_retail == null ? 1e15 : b.cheapest_retail);
+    return (b.rate == null ? -1e15 : b.rate) - (a.rate == null ? -1e15 : a.rate);
+  });
+}
+function renderProfitList() {
+  const list = filteredItems();
+  const cl = $("#count-line");
+  if (cl) cl.textContent = list.length + "件" + (S.ui.q ? "（検索中）" : "");
+  const forOther = {};
+  (S.profit.items || []).forEach((i) => { forOther[i.id] = i; });
+  $("#profit-list").innerHTML = list.length ? list.map((it) => profitCard(it, forOther)).join("") :
+    `<div class="empty">該当する銘柄がありません<br><span class="small">検索語を変えるか、カテゴリを「すべて」にしてください</span></div>`;
+}
+function profitCard(it, forOther) {
+  const open = !!S.ui.expanded[it.id];
+  const isJan = S.ui.jan && S.ui.jan === it.id;
+  const buyShops = S.profit.shops_buyback || Object.keys(it.buyback || {});
+  const hist = historyFor(it.id);
+  let diff = null;
+  if (hist.length >= 2) {
+    const a = hist[hist.length - 2], b = hist[hist.length - 1];
+    if (a.best_buyback != null && b.best_buyback != null) diff = b.best_buyback - a.best_buyback;
+  }
+  const rateCls = (it.rate || 0) >= 0 ? "pos" : "neg";
+  return `
+  <article class="card item ${isJan ? "jan-hit" : ""}" id="item-${esc(it.id)}" data-act="toggleItem" data-id="${esc(it.id)}">
+    <div class="item-head">
+      <div class="item-title">
+        <div class="model">${esc(it.model)}</div>
+        <div class="spec">${esc(it.spec || "")} ・ ${esc(itemCategory(it.id, it))}</div>
+      </div>
+      <div class="profit">
+        <b class="${rateCls}">${yen(it.profit)}</b>
+        <small class="${rateCls}">${pct(it.rate)}</small>
+      </div>
+    </div>
+    <div class="item-meta">
+      <span>仕入 <b>${yen(it.cheapest_retail)}</b></span>
+      <span class="muted">｜</span>
+      <span>買取 <b class="green">${yen(it.best_buyback)}</b>${it.best_buyback_shop ? `<em>${esc(it.best_buyback_shop)}</em>` : ""}</span>
+      ${diff != null ? `<span class="tiny ${diff >= 0 ? "green" : "red"}" style="margin-left:auto">前日比 ${diff >= 0 ? "+" : ""}${yen(diff)}</span>` : ""}
+      <span class="caret">${open ? "▲" : "▼"}</span>
+    </div>
+    ${open ? `
+    <div class="item-body" data-noclick="1">
+      <div class="buy-list">
+        ${buyShops.map((shop) => {
+          const v = (it.buyback || {})[shop];
+          const best = v != null && v === it.best_buyback;
+          return `<div class="buy-row ${best ? "best" : ""}" data-act="openShop" data-shop="${esc(shop)}" data-q="${esc(it.spec || it.model)}">
+            <span class="shop">${esc(shop)}</span>
+            <span class="val">${yen(v)}</span>
+            <span class="go">サイト内検索 ›</span>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="trend">
+        <div class="t-head"><span>買取価格の推移</span><span>${hist.length ? hist.length + "日分" : "履歴なし"}</span></div>
+        ${sparkline(hist)}
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}">🔗 ${esc(it.best_buyback_shop || "買取店")}で見る</button>
+        <button class="btn sm" data-act="janSearch" data-jan="${esc((S.watchlist.items || []).filter(w => w.id === it.id)[0] || {}).jan || ""}" data-model="${esc(it.model)}">🔍 価格を調べる</button>
+      </div>
+    </div>` : ""}
+  </article>`;
+}
+function sparkline(hist) {
+  if (!hist.length) return `<div class="small muted" style="padding:10px 2px">データが貯まるとここに推移が出ます</div>`;
+  const pts = hist.map((h) => h.best_buyback != null ? h.best_buyback : h.cheapest_retail).filter((v) => v != null);
+  if (!pts.length) return `<div class="small muted" style="padding:10px 2px">価格データがありません</div>`;
+  if (pts.length === 1) {
+    return `<div class="row" style="padding:8px 2px"><span class="small muted">本日 ${yen(pts[0])} で記録開始（推移は明日以降）</span></div>`;
+  }
+  const W = 320, H = 46, min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), span = (max - min) || 1;
+  const step = W / (pts.length - 1);
+  const coords = pts.map((v, i) => [i * step, H - 4 - ((v - min) / span) * (H - 10)]);
+  const line = coords.map((c, i) => (i ? "L" : "M") + c[0].toFixed(1) + " " + c[1].toFixed(1)).join(" ");
+  const area = line + ` L ${W} ${H} L 0 ${H} Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <path d="${area}" fill="rgba(14,143,91,.10)"></path>
+    <path d="${line}" fill="none" stroke="#0E8F5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    ${coords.map((c) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.4" fill="#0E8F5B"></circle>`).join("")}
+  </svg>`;
+}
+function openShop(shop, q) {
+  const s = SHOPS[shop];
+  if (!s) { openUrl("https://www.google.com/search?q=" + encodeURIComponent(shop + " " + q)); return; }
+  openUrl("https://www.google.com/search?q=" + encodeURIComponent("site:" + s.site + " " + q));
+}
+
+/* JAN scan */
+window.RiekiWeb = window.RiekiWeb || {};
+window.RiekiWeb.onJan = function (jan) {
+  const code = String(jan || "").replace(/[^0-9]/g, "");
+  if (!code) { toast("JANを読み取れませんでした"); return; }
+  const id = janMap()[code];
+  if (id) {
+    const it = (S.profit.items || []).filter((x) => x.id === id)[0];
+    S.ui.jan = id; S.ui.expanded[id] = true; S.ui.q = ""; S.ui.cat = "すべて";
+    S.tab = "profit"; render();
+    setTimeout(() => {
+      const el = document.getElementById("item-" + id);
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 220);
+    toast((it ? it.model : "該当商品") + " を開きました");
+  } else {
+    S.ui.janQuery = code;
+    openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+      <div class="sheet-body">
+        <div class="hintbox">監視リストにこのJANの商品はまだありません。<br>Amazonで価格を確認するか、次の毎朝の利益表に追加できます。</div>
+        <div class="stack" style="margin-top:12px">
+          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(code)}">🛒 Amazonで検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent(code + " 価格")}">🔍 Googleで価格を調べる</button>
+        </div>
+      </div>`);
+  }
+};
+window.RiekiWeb.onError = function (msg) { toast(String(msg || "エラーが発生しました")); };
+window.RiekiWeb.onRefresh = function (metaJson) {
+  let meta = {};
+  try { meta = typeof metaJson === "string" ? JSON.parse(metaJson) : (metaJson || {}); } catch (e) {}
+  if (hasBridge()) {
+    try { const raw = bridge("getBootstrap"); if (raw) applyBoot(JSON.parse(raw)); } catch (e) {}
+  }
+  S.meta = Object.assign({}, S.meta, meta);
+  render();
+  toast(meta.online === false ? "オフラインのため保存データを表示中" : "最新データに更新しました");
+};
+
+/* ================= TAB 2: 抽選 ================= */
+function allCampaigns() {
+  return S.campaigns.concat(S.store.customCampaigns || []);
+}
+function campMeta(id) { return S.store.campaignMeta[id] || {}; }
+function campDates(c) {
+  const m = campMeta(c.id);
+  return {
+    start: m.apply_start || c.apply_start || "",
+    end: m.apply_end || c.apply_end || "",
+    result: m.result_date || c.result_date || ""
+  };
+}
+function statusOf(campId, accId) {
+  const m = S.store.lottery[campId] || {};
+  return m[accId] || "unapplied";
+}
+function setStatus(campId, accId, st) {
+  if (!S.store.lottery[campId]) S.store.lottery[campId] = {};
+  S.store.lottery[campId][accId] = st;
+  saveStore("lottery");
+}
+function campGroup(c) {
+  const accs = accountsForStore(c.store);
+  const sts = accs.map((a) => statusOf(c.id, a.id));
+  const anyResult = sts.some((s) => s === "won" || s === "lost");
+  const d = campDates(c);
+  const today = todayStr();
+  if (d.result && today > d.result) return "past";
+  if (anyResult && d.result && today >= d.result) return "past";
+  if (c.type === "招待") {
+    const base = c.date || c.added_at || (campMeta(c.id).added_at);
+    const n = daysSince(base);
+    if (n != null && n > 14 && !anyResult) return "past";
+  }
+  if (!accs.length) return "open";
+  if (sts.some((s) => s === "unapplied")) return "open";
+  return "waiting";
+}
+function renderLottery() {
+  const subs = [["open", "開催中"], ["waiting", "結果待ち"], ["past", "過去"]];
+  const all = allCampaigns();
+  const groups = { open: [], waiting: [], past: [] };
+  all.forEach((c) => { groups[campGroup(c)].push(c); });
+  const list = groups[S.ui.lot] || [];
+  $("#view").innerHTML = `
+    <div class="subtabs">${subs.map((s) => `<button class="${S.ui.lot === s[0] ? "on" : ""}" data-act="lotTab" data-sub="${s[0]}">${s[1]} <span class="tiny">${groups[s[0]].length}</span></button>`).join("")}</div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
+      <button class="btn" data-act="accountTab">👤 アカウント</button>
+    </div>
+    ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から14日で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
+    ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の抽選はありません" : S.ui.lot === "waiting" ? "結果待ちの抽選はありません" : "過去の抽選はありません"}</div>`}`;
+}
+function campCard(c) {
+  const accs = accountsForStore(c.store);
+  const d = campDates(c);
+  const grp = campGroup(c);
+  const typeCls = /アマゾン|Amazon/i.test(c.store) ? "amazon" : /ポケ/i.test(c.store) ? "pokecen" : /バンダイ|プレバン/i.test(c.store) ? "prebans" : "other";
+  return `
+  <article class="card camp ${grp === "past" ? "archived" : ""}">
+    <div class="camp-top">
+      <span class="store-badge ${typeCls}">${esc(c.store || "その他")}</span>
+      <h3>${esc(c.title)}</h3>
+    </div>
+    <div class="camp-dates">
+      <span>応募期間 <b>${d.start || d.end ? (jpDate(d.start) + " 〜 " + jpDate(d.end)) : "未設定"}</b></span>
+      <span>結果発表 <b>${d.result ? jpDate(d.result) : "未定"}</b></span>
+    </div>
+    ${c.note ? `<div class="camp-note">${esc(c.note)}</div>` : ""}
+    <div class="acc-list">
+      ${accs.length ? accs.map((a) => {
+        const st = statusOf(c.id, a.id);
+        return `<div class="acc-row">
+          <span class="nm">${esc(a.label || "アカウント")}</span>
+          <button class="status st-${st}" data-act="cycleStatus" data-camp="${esc(c.id)}" data-acc="${esc(a.id)}">${STATUS_LABEL[st] || "未応募"}</button>
+          <button class="btn ghost" style="margin-left:auto" data-act="loginAcc" data-acc="${esc(a.id)}">ログインする</button>
+        </div>`;
+      }).join("") : `<div class="small muted" style="padding:8px 0">${esc(svcAliases(c.store).join(" / "))} のアカウントが未登録です。「アカウント」タブで追加すると、ここから1タップでログインできます。</div>`}
+    </div>
+    <div class="camp-foot">
+      <a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">🔗 応募ページ</a>
+      <span class="row" style="gap:6px">
+        <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">📅 期間を編集</button>
+        ${c.local ? `<button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>` : ""}
+      </span>
+    </div>
+  </article>`;
+}
+function openCampaignForm() {
+  openSheet(`<div class="sheet-head"><h2>抽選・招待を追加</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="form-row"><label>タイトル</label><input id="cf-title" placeholder="例) ポケモンカード 第3弾 抽選"></div>
+      <div class="form-grid">
+        <div class="form-row"><label>店舗</label>
+          <select id="cf-store"><option>ポケセン</option><option>Amazon</option><option>プレバン</option><option>その他</option></select></div>
+        <div class="form-row"><label>種類</label>
+          <select id="cf-type"><option>抽選</option><option>招待</option><option>先着</option></select></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label>応募開始</label><input type="date" id="cf-start"></div>
+        <div class="form-row"><label>応募締切</label><input type="date" id="cf-end"></div>
+      </div>
+      <div class="form-row"><label>結果発表日</label><input type="date" id="cf-result"></div>
+      <div class="form-row"><label>URL</label><input id="cf-url" inputmode="url" placeholder="https://..."></div>
+      <div class="form-row"><label>メモ</label><textarea id="cf-note" placeholder="応募条件・注意点など"></textarea></div>
+    </div>
+    <div class="sheet-foot"><button class="btn wide primary" data-act="saveCampaign">保存する</button></div>`);
+}
+function saveCampaign() {
+  const title = ($("#cf-title").value || "").trim();
+  if (!title) { toast("タイトルを入力してください"); return; }
+  const store = $("#cf-store").value;
+  const c = {
+    id: "local-" + uid(), title: title, store: store, type: $("#cf-type").value,
+    url: ($("#cf-url").value || "").trim(), note: ($("#cf-note").value || "").trim(),
+    apply_start: $("#cf-start").value || "", apply_end: $("#cf-end").value || "",
+    result_date: $("#cf-result").value || "", local: true, date: todayStr()
+  };
+  S.store.customCampaigns.push(c);
+  saveStore("customCampaigns");
+  closeSheet();
+  S.ui.lot = "open";
+  render();
+  toast("追加しました");
+}
+function openCampaignEdit(c) {
+  const d = campDates(c);
+  openSheet(`<div class="sheet-head"><h2>応募期間・結果発表日</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hintbox">${esc(c.title)}</div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="form-row"><label>応募開始</label><input type="date" id="ce-start" value="${esc(d.start)}"></div>
+        <div class="form-row"><label>応募締切</label><input type="date" id="ce-end" value="${esc(d.end)}"></div>
+      </div>
+      <div class="form-row"><label>結果発表日</label><input type="date" id="ce-result" value="${esc(d.result)}"></div>
+      <div class="hintbox">日付を入れると「開催中 / 結果待ち / 過去」の振り分けと、結果待ちの表示に反映されます。</div>
+    </div>
+    <div class="sheet-foot"><button class="btn wide primary" data-act="saveCampaignEdit" data-camp="${esc(c.id)}">保存する</button></div>`);
+}
+
+/* ================= TAB 3: アカウント ================= */
+function acctById(id) { return S.store.accounts.filter((a) => a.id === id)[0]; }
+function renderAccounts() {
+  const services = S.store.services;
+  const svc = S.ui.service || services[0];
+  const list = S.store.accounts.filter((a) => a.service === svc);
+  $("#view").innerHTML = `
+    <div class="chips">${services.map((s) => `<button class="chip ${s === svc ? "on" : ""}" data-act="service" data-svc="${esc(s)}">${esc(s)}</button>`).join("")}
+      <button class="chip" data-act="addService">＋ サービス追加</button></div>
+    <div class="section-title">${esc(svc)} のアカウント ${list.length ? "(" + list.length + ")" : ""}</div>
+    ${list.length ? list.map(accCard).join("") : `<div class="empty">${esc(svc)} のアカウントはまだありません<br><span class="small">「＋ サブ垢を追加する」から登録できます</span></div>`}
+    <button class="btn wide" style="margin-top:6px" data-act="addAccount">＋ サブ垢を追加する</button>
+    <div class="hintbox" style="margin-top:14px">🔒 入力した電話番号・パスワード・住所は端末内（アプリの非公開領域）にだけ保存され、GitHubには送信されません。</div>`;
+}
+function accCard(a) {
+  const open = !!S.ui.expanded["acc-" + a.id];
+  const showPass = !!S.ui.showPass[a.id];
+  return `
+  <article class="card acc-card">
+    <div class="acc-head" data-act="toggleAcc" data-id="${esc(a.id)}">
+      <span class="acc-badge">${esc(a.label || "アカウント")}</span>
+      <div class="who"><b>${esc(a.name || "（氏名 未登録）")}</b><span>${esc(a.email || a.phone || "詳細をタップして確認")}</span></div>
+      <span class="caret muted">${open ? "▲" : "▼"}</span>
+    </div>
+    ${open ? `<div class="acc-body">
+      ${accField("電話番号", a.phone, a.phone, "tel")}
+      ${accField("メール", a.email, a.email, "email")}
+      ${accField("パスワード", a.password ? (showPass ? a.password : "••••••••") : "", a.password, "pass", a.id)}
+      ${accField("氏名", a.name, a.name)}
+      ${accField("生年月日", a.birthday, a.birthday)}
+      ${accField("郵便番号", a.postal, a.postal)}
+      ${accField("住所", a.address, a.address)}
+      ${a.memo ? `<div class="field"><span class="lbl">メモ</span><span class="val small">${esc(a.memo)}</span></div>` : ""}
+      <div class="acc-actions">
+        <button class="btn" data-act="ocr" data-id="${esc(a.id)}">📷 スクショから自動入力</button>
+        <button class="btn" data-act="editAccount" data-id="${esc(a.id)}">✏️ 編集</button>
+      </div>
+      <div class="acc-actions">
+        <button class="btn primary wide" data-act="loginAcc" data-acc="${esc(a.id)}">🔑 このアカウントでログインする</button>
+      </div>
+    </div>` : ""}
+  </article>`;
+}
+function accField(label, display, raw, kind, id) {
+  const isPass = kind === "pass";
+  return `<div class="field">
+    <span class="lbl">${esc(label)}</span>
+    <span class="val ${isPass ? "mono" : ""}">${display ? esc(display) : '<span class="muted small">未登録</span>'}</span>
+    ${isPass ? `<button class="pass-toggle" data-act="togglePass" data-id="${esc(id)}">${display && display !== "••••••••" ? "🙈" : "👁"}</button>` : ""}
+    <button class="copy" data-act="copy" data-label="${esc(label)}" data-text="${esc(raw || "")}">📋</button>
+  </div>`;
+}
+function openAccountForm(accountId) {
+  const a = accountId ? acctById(accountId) : null;
+  const svc = a ? a.service : (S.ui.service || S.store.services[0]);
+  const svcOptions = S.store.services.map((s) => `<option ${s === svc ? "selected" : ""}>${esc(s)}</option>`).join("");
+  openSheet(`<div class="sheet-head"><h2>${a ? "アカウントを編集" : "アカウントを追加"}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="row" style="gap:8px;margin-bottom:12px">
+        <button class="btn" style="flex:1" data-act="ocr" data-id="${esc(accountId || "")}">📷 スクショから自動入力</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label>ラベル</label><input id="af-label" placeholder="本垢 / サブ1" value="${esc(a ? a.label : defaultLabel(svc))}"></div>
+        <div class="form-row"><label>サービス</label><select id="af-service">${svcOptions}</select></div>
+      </div>
+      <div class="form-row"><label>氏名</label><input id="af-name" value="${esc(a ? a.name : "")}" placeholder="佐藤 遼太郎"></div>
+      <div class="form-row"><label>生年月日</label><input id="af-birthday" type="date" value="${esc(a ? a.birthday : "")}"></div>
+      <div class="form-grid">
+        <div class="form-row"><label>電話番号</label><input id="af-phone" inputmode="tel" value="${esc(a ? a.phone : "")}"></div>
+        <div class="form-row"><label>郵便番号</label><input id="af-postal" inputmode="numeric" value="${esc(a ? a.postal : "")}"></div>
+      </div>
+      <div class="form-row"><label>住所</label><input id="af-address" value="${esc(a ? a.address : "")}"></div>
+      <div class="form-row"><label>メールアドレス</label><input id="af-email" inputmode="email" value="${esc(a ? a.email : "")}"></div>
+      <div class="form-row"><label>パスワード</label><input id="af-password" value="${esc(a ? a.password : "")}"></div>
+      <div class="form-row"><label>メモ</label><textarea id="af-memo">${esc(a ? a.memo : "")}</textarea></div>
+    </div>
+    <div class="sheet-foot">
+      ${a ? `<button class="btn danger" data-act="deleteAccount" data-id="${esc(a.id)}">削除</button>` : ""}
+      <button class="btn primary wide" data-act="saveAccount" data-id="${esc(accountId || "")}">保存する</button>
+    </div>`);
+}
+function defaultLabel(svc) {
+  const list = S.store.accounts.filter((a) => a.service === svc);
+  if (!list.length) return "本垢";
+  return "サブ" + list.length;
+}
+function saveAccount(id) {
+  const svc = $("#af-service").value;
+  const data = {
+    service: svc,
+    label: ($("#af-label").value || "").trim() || defaultLabel(svc),
+    name: ($("#af-name").value || "").trim(),
+    birthday: $("#af-birthday").value || "",
+    phone: ($("#af-phone").value || "").trim(),
+    postal: ($("#af-postal").value || "").trim(),
+    address: ($("#af-address").value || "").trim(),
+    email: ($("#af-email").value || "").trim(),
+    password: ($("#af-password").value || "").trim(),
+    memo: ($("#af-memo").value || "").trim()
+  };
+  if (id) {
+    const a = acctById(id);
+    Object.assign(a, data);
+  } else {
+    S.store.accounts.push(Object.assign({ id: uid() }, data));
+  }
+  saveStore("accounts");
+  S.ui.service = svc;
+  S.ui.expanded["acc-" + (id || S.store.accounts[S.store.accounts.length - 1].id)] = true;
+  closeSheet();
+  render();
+  toast("保存しました");
+}
+function deleteAccount(id) {
+  const a = acctById(id);
+  confirmSheet("アカウントを削除", (a ? (a.label + "（" + (a.name || "氏名未登録") + "）") : "") + " を削除します。端末内のデータだけが消え、GitHubには影響しません。", "doDeleteAccount", id);
+}
+function doDeleteAccount(id) {
+  S.store.accounts = S.store.accounts.filter((a) => a.id !== id);
+  saveStore("accounts");
+  closeSheet();
+  render();
+  toast("削除しました");
+}
+function loginWithAccount(accId) {
+  const a = acctById(accId);
+  if (!a) return;
+  const url = loginUrlForService(a.service);
+  const payload = JSON.stringify({
+    email: a.email || "", password: a.password || "", phone: a.phone || "",
+    name: a.name || "", birthday: a.birthday || "", label: a.label || ""
+  });
+  const r = bridge("openLogin", url, payload);
+  if (r === null) { openUrl(url); toast("ブラウザ版では自動入力できません"); }
+}
+function loginUrlForService(service) {
+  return SERVICE_LOGIN[service] || ("https://www.google.com/search?q=" + encodeURIComponent(service + " ログイン"));
+}
+/* OCR result from native */
+window.RiekiWeb.onOcr = function (json) {
+  let d = {};
+  try { d = typeof json === "string" ? JSON.parse(json) : (json || {}); } catch (e) {}
+  const set = (sel, v) => { const el = $(sel); if (el && v) el.value = v; };
+  set("#af-name", d.name);
+  set("#af-birthday", d.birthday);
+  set("#af-phone", d.phone);
+  set("#af-email", d.email);
+  set("#af-postal", d.postal);
+  set("#af-address", d.address);
+  const filled = ["name", "birthday", "phone", "email", "postal", "address"].filter((k) => d[k]);
+  if (filled.length) toast(filled.length + "項目を自動入力しました");
+  else if (d.raw) toast("文字は読めましたが項目を特定できませんでした");
+  else toast("スクショから文字を読み取れませんでした");
+};
+
+/* ================= TAB 4: SIM ================= */
+function renderSims() {
+  const carriers = carrierList();
+  if (!S.ui.carrier || !carriers.filter((c) => c.id === S.ui.carrier).length) S.ui.carrier = carriers[0].id;
+  const simsAll = S.store.sims || [];
+  const sims = simsAll.filter((s) => s.carrier === S.ui.carrier);
+  const active = sims.filter((s) => s.status !== "canceled").length;
+  $("#view").innerHTML = `
+    <div class="carrier-tabs">
+      ${carriers.map((c) => {
+        const on = c.id === S.ui.carrier;
+        return `<button class="ctab ${on ? "on" : ""}" style="${on ? `background:${c.color};color:${c.ink || "#fff"}` : ""}" data-act="carrier" data-id="${esc(c.id)}">
+          <span>${esc(c.short || c.name)}</span><small>${on ? "選択中" : esc(c.name)}</small></button>`;
+      }).join("")}
+      <button class="ctab" data-act="addCarrier"><span>＋</span><small>追加</small></button>
+    </div>
+    <div class="between" style="margin:2px 2px 8px">
+      <span class="small muted">${esc(carrierById(S.ui.carrier).name)}：契約中 ${active}件 / 全${sims.length}件</span>
+    </div>
+    ${sims.length ? sims.map(simRow).join("") : `<div class="empty">このキャリアのSIMはまだありません<br><span class="small">下のボタンから登録できます</span></div>`}
+    <button class="btn wide primary" style="margin-top:8px" data-act="addSim">＋ SIMを追加</button>
+    <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。</div>`;
+}
+function simRow(s) {
+  const canceled = s.status === "canceled";
+  const days = daysSince(s.contractDate);
+  return `<article class="card" style="padding:0;margin-bottom:8px">
+    <div class="sim-row" data-act="openSim" data-id="${esc(s.id)}">
+      <span class="sim-mark">${canceled ? "✖" : "☆"}</span>
+      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}</span></div>
+      <div class="sim-elapsed"><b>${days == null ? "—" : (days < 0 ? "0" : days)}日</b>${canceled ? "解約済" : "経過"}</div>
+    </div>
+  </article>`;
+}
+function openSimForm(simId, presetCarrier) {
+  const s = simId ? (S.store.sims || []).filter((x) => x.id === simId)[0] : null;
+  const carrier = s ? s.carrier : (presetCarrier || S.ui.carrier);
+  const carriers = carrierList();
+  openSheet(`<div class="sheet-head"><h2>${s ? "SIMの詳細" : "SIMを追加"}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="form-grid">
+        <div class="form-row"><label>キャリア</label><select id="sf-carrier">${carriers.map((c) => `<option value="${esc(c.id)}" ${c.id === carrier ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
+        <div class="form-row"><label>ラベル</label><input id="sf-label" value="${esc(s ? s.label : "SIM" + (((S.store.sims || []).filter(x => x.carrier === carrier).length) + 1))}"></div>
+      </div>
+      <div class="form-row"><label>契約日（カレンダーから選択）</label><input type="date" id="sf-date" value="${esc(s ? s.contractDate : todayStr())}"></div>
+      <div class="form-row"><label>電話番号</label><input id="sf-number" inputmode="tel" value="${esc(s ? s.number : "")}" placeholder="080-0000-0000"></div>
+      <div class="form-row"><label>SIMの種類</label>
+        <select id="sf-type"><option ${s && s.simType === "物理SIM" ? "selected" : ""}>物理SIM</option><option ${s && s.simType === "eSIM" ? "selected" : ""}>eSIM</option></select></div>
+      <div class="form-row"><label>契約店舗</label><input id="sf-store" value="${esc(s ? s.store : "")}" placeholder="例) ヨドバシ梅田 / オンライン"></div>
+      <div class="form-grid">
+        <div class="form-row"><label>名義</label><input id="sf-owner" value="${esc(s ? s.ownerName : "")}"></div>
+        <div class="form-row"><label>入っている端末</label><input id="sf-device" value="${esc(s ? s.deviceName : "")}"></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label>MNP予約番号</label><input id="sf-mnp" value="${esc(s ? s.mnpNumber : "")}"></div>
+        <div class="form-row"><label>MNP有効期限</label><input type="date" id="sf-mnp-exp" value="${esc(s ? s.mnpExpiry : "")}"></div>
+      </div>
+      <div class="form-row"><label>契約状態</label>
+        <select id="sf-status"><option value="active" ${!s || s.status !== "canceled" ? "selected" : ""}>☆ 契約中</option><option value="canceled" ${s && s.status === "canceled" ? "selected" : ""}>✖ 解約済</option></select></div>
+      <div class="form-row"><label>メモ</label><textarea id="sf-memo">${esc(s ? s.memo : "")}</textarea></div>
+      ${s && s.history && s.history.length ? `<div class="form-row"><label>履歴</label><div class="hintbox">${s.history.map((h) => esc((h.date || "") + " " + (h.action || ""))).join("<br>")}</div></div>` : ""}
+      ${s ? `<div class="stack" style="margin-top:6px">
+        <button class="btn wide" data-act="mnp" data-id="${esc(s.id)}">📄 MNP番号を発行する（${esc(carrierById(s.carrier).name)}）</button>
+        <button class="btn wide" data-act="switchCarrier" data-id="${esc(s.id)}">🔀 キャリア切替（番号ごとMNP）</button>
+      </div>` : ""}
+    </div>
+    <div class="sheet-foot">
+      ${s ? `<button class="btn danger" data-act="deleteSim" data-id="${esc(s.id)}">削除</button>` : ""}
+      <button class="btn primary wide" data-act="saveSim" data-id="${esc(simId || "")}">保存する</button>
+    </div>`);
+}
+function saveSim(id) {
+  const carrier = $("#sf-carrier").value;
+  const number = ($("#sf-number").value || "").trim();
+  const data = {
+    carrier: carrier,
+    label: ($("#sf-label").value || "").trim() || "SIM",
+    contractDate: $("#sf-date").value || "",
+    number: number,
+    simType: $("#sf-type").value,
+    store: ($("#sf-store").value || "").trim(),
+    ownerName: ($("#sf-owner").value || "").trim(),
+    deviceName: ($("#sf-device").value || "").trim(),
+    mnpNumber: ($("#sf-mnp").value || "").trim(),
+    mnpExpiry: $("#sf-mnp-exp").value || "",
+    status: $("#sf-status").value,
+    memo: ($("#sf-memo").value || "").trim()
+  };
+  if (id) {
+    const s = S.store.sims.filter((x) => x.id === id)[0];
+    if (s) {
+      const moved = s.carrier !== carrier;
+      Object.assign(s, data);
+      if (moved) {
+        s.history = (s.history || []).concat([{ date: todayStr(), action: "キャリア変更 " + carrierById(s.carrier).name + " → " + carrierById(carrier).name }]);
+      }
+    }
+  } else {
+    S.store.sims.push(Object.assign({ id: uid(), history: [{ date: todayStr(), action: "契約登録" }] }, data));
+  }
+  saveStore("sims");
+  S.ui.carrier = carrier;
+  closeSheet();
+  render();
+  toast("保存しました");
+}
+function deleteSim(id) {
+  const s = (S.store.sims || []).filter((x) => x.id === id)[0];
+  confirmSheet("SIMを削除", (s ? (s.label + " / " + (s.number || "番号未登録")) : "") + " を削除します。契約履歴も端末内から消えます。", "doDeleteSim", id);
+}
+function doDeleteSim(id) {
+  S.store.sims = S.store.sims.filter((s) => s.id !== id);
+  saveStore("sims");
+  closeSheet();
+  render();
+  toast("削除しました");
+}
+function openSwitchCarrier(id) {
+  const s = S.store.sims.filter((x) => x.id === id)[0];
+  if (!s) return;
+  const carriers = carrierList().filter((c) => c.id !== s.carrier);
+  openSheet(`<div class="sheet-head"><h2>キャリア切替</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hintbox">${esc(s.number || s.label)} を ${esc(carrierById(s.carrier).name)} から、選んだキャリアのタブへ番号ごと移します（MNP）。契約日は今日に更新し、メモに履歴を残します。</div>
+      <div class="stack" style="margin-top:12px">
+        ${carriers.map((c) => `<button class="btn wide" data-act="doSwitch" data-id="${esc(id)}" data-to="${esc(c.id)}">${esc(c.name)} へ切り替え</button>`).join("")}
+        <button class="btn wide" data-act="addCarrierThenSwitch" data-id="${esc(id)}">＋ 新しいキャリアを追加して切替</button>
+      </div>
+    </div>`);
+}
+function doSwitchCarrier(id, to) {
+  const s = S.store.sims.filter((x) => x.id === id)[0];
+  if (!s) return;
+  const from = carrierById(s.carrier).name, target = carrierById(to).name;
+  s.carrier = to;
+  s.contractDate = todayStr();
+  s.status = "active";
+  s.history = (s.history || []).concat([{ date: todayStr(), action: "キャリア切替（MNP） " + from + " → " + target }]);
+  s.memo = ((s.memo || "") + "\n" + todayStr() + " " + from + "→" + target + " 切替").trim();
+  saveStore("sims");
+  S.ui.carrier = to;
+  closeSheet();
+  render();
+  toast(target + " に切り替えました");
+}
+function openAddCarrier(thenSwitchId) {
+  const have = carrierList().map((c) => c.id);
+  const choices = CARRIER_PRESETS.filter((c) => have.indexOf(c.id) < 0);
+  openSheet(`<div class="sheet-head"><h2>キャリアを追加</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hintbox">追加したキャリアはSIM管理の上部タブに並びます。</div>
+      <div class="stack" style="margin-top:12px">
+        ${choices.length ? choices.map((c) => `<button class="btn wide" data-act="pickCarrier" data-id="${esc(c.id)}" ${thenSwitchId ? `data-then="${esc(thenSwitchId)}"` : ""}>${esc(c.name)}</button>`).join("") : ""}
+        <div class="form-row" style="margin-top:6px"><label>その他のキャリア名</label><input id="new-carrier-name" placeholder="例) ワイモバイル（家族名義）"></div>
+        <button class="btn wide primary" data-act="addCustomCarrier" ${thenSwitchId ? `data-then="${esc(thenSwitchId)}"` : ""}>このキャリアを追加</button>
+      </div>
+    </div>`);
+}
+function addCarrierById(id, thenSwitchId) {
+  const preset = CARRIER_PRESETS.filter((c) => c.id === id)[0];
+  const list = carrierList().slice();
+  if (preset && !list.filter((c) => c.id === id).length) list.push(preset);
+  S.store.carriers = list;
+  saveStore("carriers");
+  if (thenSwitchId) { doSwitchCarrier(thenSwitchId, id); return; }
+  S.ui.carrier = id;
+  closeSheet();
+  render();
+  toast((preset ? preset.name : "キャリア") + " を追加しました");
+}
+function addCustomCarrier(thenSwitchId) {
+  const name = ($("#new-carrier-name").value || "").trim();
+  if (!name) { toast("キャリア名を入力してください"); return; }
+  const id = "custom-" + uid();
+  const list = carrierList().slice();
+  list.push({ id: id, name: name, short: name.slice(0, 3), color: "#4A5A50", mnp: "" });
+  S.store.carriers = list;
+  saveStore("carriers");
+  if (thenSwitchId) { doSwitchCarrier(thenSwitchId, id); return; }
+  S.ui.carrier = id;
+  closeSheet();
+  render();
+  toast(name + " を追加しました");
+}
+
+/* ================= confirm / service add ================= */
+function confirmSheet(title, body, act, id) {
+  openSheet(`<div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body"><div class="hintbox">${esc(body)}</div></div>
+    <div class="sheet-foot"><button class="btn" data-act="closeSheet">キャンセル</button>
+      <button class="btn danger wide" data-act="${esc(act)}" data-id="${esc(id)}">削除する</button></div>`);
+}
+function openServiceForm() {
+  openSheet(`<div class="sheet-head"><h2>サービスを追加</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="form-row"><label>サービス名</label><input id="new-service-name" placeholder="例) 駿河屋 / ヨドバシ.com"></div>
+      <div class="hintbox">追加したサービスは「アカウント」タブの切り替えに並びます。</div>
+    </div>
+    <div class="sheet-foot"><button class="btn primary wide" data-act="saveService">追加する</button></div>`);
+}
+
+/* ================= settings ================= */
+function openSettings() {
+  const m = S.meta || {};
+  openSheet(`<div class="sheet-head"><h2>設定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.0")} (v${esc(m.versionCode || 2)})</span></div>
+      <div class="kv"><span class="k">データ元</span><span>${esc(m.dataSource === "asset" ? "同梱データ" : m.dataSource === "cache" ? "端末キャッシュ" : "プレビュー")}</span></div>
+      <div class="kv"><span class="k">UI更新</span><span>${esc(m.uiSource || "assets/web/index.html")}</span></div>
+      <div class="form-row" style="margin-top:14px"><label>GitHubトークン（任意・非公開リポジトリ用）</label>
+        <input id="set-pat" value="${esc(S.store.pat || "")}" placeholder="ghp_...">
+      </div>
+      <div class="hintbox">トークンは端末内にのみ保存されます。公開リポジトリなら空のままで最新データを取得できます。</div>
+      <div class="stack" style="margin-top:14px">
+        <button class="btn wide" data-act="savePat">トークンを保存</button>
+        <button class="btn wide" data-act="refresh">🔄 最新データを取得</button>
+      </div>
+      <div class="hintbox" style="margin-top:14px">個人情報（アカウント・SIM・抽選状況）はこの端末のアプリ内領域だけに保存され、GitHubには一切送信されません。</div>
+    </div>`);
+}
+
+/* ================= sheet ================= */
+function openSheet(html) {
+  const root = $("#sheet-root");
+  root.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" data-noclick="1">${html}</div></div>`;
+  document.body.style.overflow = "hidden";
+}
+function closeSheet() {
+  const root = $("#sheet-root");
+  if (root) root.innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+/* ================= events ================= */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === "scrim") { if (e.target === t) closeSheet(); return; }
+  e.preventDefault();
+  const id = t.dataset.id, camp = t.dataset.camp, accId = t.dataset.acc;
+  switch (act) {
+    case "tab":
+      S.tab = t.dataset.tab;
+      S.ui.expanded = {};
+      render();
+      break;
+    case "cat": S.ui.cat = t.dataset.cat; renderProfit(); break;
+    case "toggleItem": {
+      if (e.target.closest("[data-noclick]") && e.target.closest(".item-body")) return;
+      S.ui.expanded[id] = !S.ui.expanded[id];
+      S.ui.jan = null;
+      renderProfitList();
+      break;
+    }
+    case "scan": {
+      const r = bridge("scanJan");
+      if (r === null) toast("JANスキャンはアプリ版で使えます");
+      else toast("カメラを起動しています…");
+      break;
+    }
+    case "showImage": {
+      const url = "https://raw.githubusercontent.com/vagi7/vagi7_rieki/main/data/profit-latest.png";
+      const r = bridge("showImage", url);
+      if (r === null) openUrl(url);
+      break;
+    }
+    case "refresh": {
+      const r = bridge("refresh");
+      if (r === null) { boot(); toast("再読み込みしました"); }
+      else toast("最新データを確認中…");
+      break;
+    }
+    case "settings": openSettings(); break;
+    case "savePat": {
+      S.store.pat = ($("#set-pat").value || "").trim();
+      saveStore("pat");
+      toast("トークンを保存しました");
+      break;
+    }
+    case "lotTab": S.ui.lot = t.dataset.sub; renderLottery(); break;
+    case "addCampaign": openCampaignForm(); break;
+    case "saveCampaign": saveCampaign(); break;
+    case "editCamp": {
+      const c = allCampaigns().filter((x) => x.id === camp)[0];
+      if (c) openCampaignEdit(c);
+      break;
+    }
+    case "saveCampaignEdit": {
+      if (!S.store.campaignMeta[camp]) S.store.campaignMeta[camp] = {};
+      S.store.campaignMeta[camp].apply_start = $("#ce-start").value || "";
+      S.store.campaignMeta[camp].apply_end = $("#ce-end").value || "";
+      S.store.campaignMeta[camp].result_date = $("#ce-result").value || "";
+      saveStore("campaignMeta");
+      closeSheet(); render(); toast("日付を保存しました");
+      break;
+    }
+    case "deleteCamp": {
+      const c = allCampaigns().filter((x) => x.id === camp)[0];
+      confirmSheet("抽選を削除", (c ? c.title : "") + " を削除します。", "doDeleteCamp", camp);
+      break;
+    }
+    case "doDeleteCamp": {
+      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== camp);
+      saveStore("customCampaigns"); closeSheet(); render(); toast("削除しました");
+      break;
+    }
+    case "doDeleteAccount": doDeleteAccount(id); break;
+    case "doDeleteSim": doDeleteSim(id); break;
+    case "cycleStatus": {
+      const cur = statusOf(camp, accId);
+      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
+      setStatus(camp, accId, next);
+      renderLottery();
+      toast(STATUS_LABEL[next] + " にしました");
+      break;
+    }
+    case "loginAcc": loginWithAccount(accId); break;
+    case "accountTab": S.tab = "accounts"; render(); break;
+    case "service": S.ui.service = t.dataset.svc; renderAccounts(); break;
+    case "addService": openServiceForm(); break;
+    case "saveService": {
+      const n = ($("#new-service-name").value || "").trim();
+      if (!n) { toast("サービス名を入力してください"); return; }
+      if (S.store.services.indexOf(n) < 0) S.store.services.push(n);
+      saveStore("services"); S.ui.service = n; closeSheet(); render(); toast(n + " を追加しました");
+      break;
+    }
+    case "addAccount": openAccountForm(null); break;
+    case "editAccount": openAccountForm(id); break;
+    case "saveAccount": saveAccount(id); break;
+    case "deleteAccount": deleteAccount(id); break;
+    case "toggleAcc": S.ui.expanded["acc-" + id] = !S.ui.expanded["acc-" + id]; renderAccounts(); break;
+    case "togglePass": S.ui.showPass[id] = !S.ui.showPass[id]; renderAccounts(); break;
+    case "copy": copy(t.dataset.label, t.dataset.text); break;
+    case "ocr": {
+      const r = bridge("ocrScreenshot");
+      if (r === null) toast("スクショ自動入力はアプリ版で使えます");
+      else toast("スクリーンショットを選択してください");
+      break;
+    }
+    case "carrier": S.ui.carrier = id; renderSims(); break;
+    case "addCarrier": openAddCarrier(null); break;
+    case "pickCarrier": addCarrierById(id, t.dataset.then); break;
+    case "addCustomCarrier": addCustomCarrier(t.dataset.then); break;
+    case "addSim": openSimForm(null, S.ui.carrier); break;
+    case "openSim": openSimForm(id); break;
+    case "saveSim": saveSim(id); break;
+    case "deleteSim": deleteSim(id); break;
+    case "mnp": {
+      const s = (S.store.sims || []).filter((x) => x.id === id)[0];
+      if (!s) break;
+      const c = carrierById(s.carrier);
+      if (!c.mnp) { toast("このキャリアのMNPページが未登録です"); break; }
+      const payload = JSON.stringify({ email: "", password: "", phone: s.number || "", name: s.ownerName || "", birthday: "", label: c.name });
+      const r = bridge("openLogin", c.mnp, payload);
+      if (r === null) openUrl(c.mnp);
+      break;
+    }
+    case "switchCarrier": openSwitchCarrier(id); break;
+    case "doSwitch": doSwitchCarrier(id, t.dataset.to); break;
+    case "addCarrierThenSwitch": openAddCarrier(id); break;
+    case "openUrl": openUrl(t.dataset.url); break;
+    case "openShop": openShop(t.dataset.shop, t.dataset.q); break;
+    case "janSearch": {
+      const jan = t.dataset.jan, model = t.dataset.model || "";
+      openSheet(`<div class="sheet-head"><h2>価格を調べる</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+        <div class="sheet-body"><div class="hintbox">${esc(model)}${jan ? "<br>JAN: " + esc(jan) : ""}</div>
+        <div class="stack" style="margin-top:12px">
+          <button class="btn wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(jan || model)}">Amazonで検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent((jan || "") + " " + model)}">Googleで検索</button>
+        </div></div>`);
+      break;
+    }
+    case "closeSheet": closeSheet(); break;
+    default: break;
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+window.addEventListener("hashchange", () => {});
+
+/* native back button calls this */
+window.riekiBack = function () {
+  if ($("#sheet-root") && $("#sheet-root").innerHTML) { closeSheet(); return true; }
+  if (S.tab !== "profit") { S.tab = "profit"; render(); return true; }
+  return false;
+};
+
+boot();
+</script>
+</body>
+</html>
