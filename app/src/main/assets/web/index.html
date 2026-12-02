@@ -355,7 +355,7 @@ const S = {
   meta: {},
   ui: {
     q: "", cat: "すべて", sort: "model", expanded: {},
-    lot: "open", service: null, carrier: null,
+    lot: "open", lotKind: "all", service: null, carrier: null,
     jan: null, janQuery: "", showPass: {}
   }
 };
@@ -735,18 +735,27 @@ function campGroup(c) {
 }
 function renderLottery() {
   const subs = [["open", "開催中"], ["waiting", "結果待ち"], ["past", "過去"]];
+  const kinds = [["all", "すべて"], ["lottery", "抽選"], ["invite", "招待"]];
   const all = allCampaigns();
+  const filtered = all.filter((c) => {
+    if (S.ui.lotKind === "lottery") return c.type === "抽選";
+    if (S.ui.lotKind === "invite") return c.type === "招待";
+    return true;
+  });
   const groups = { open: [], waiting: [], past: [] };
-  all.forEach((c) => { groups[campGroup(c)].push(c); });
+  filtered.forEach((c) => { groups[campGroup(c)].push(c); });
   const list = groups[S.ui.lot] || [];
   $("#view").innerHTML = `
+    <div class="carrier-tabs" style="margin-bottom:8px">
+      ${kinds.map((k) => `<button class="ctab ${S.ui.lotKind === k[0] ? "on" : ""}" data-act="lotKind" data-kind="${k[0]}"><span>${k[1]}</span></button>`).join("")}
+    </div>
     <div class="subtabs">${subs.map((s) => `<button class="${S.ui.lot === s[0] ? "on" : ""}" data-act="lotTab" data-sub="${s[0]}">${s[1]} <span class="tiny">${groups[s[0]].length}</span></button>`).join("")}</div>
     <div class="row" style="margin-bottom:10px">
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
       <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
     ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から14日で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
-    ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の抽選はありません" : S.ui.lot === "waiting" ? "結果待ちの抽選はありません" : "過去の抽選はありません"}</div>`}`;
+    ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の項目はありません" : S.ui.lot === "waiting" ? "結果待ちの項目はありません" : "過去の項目はありません"}</div>`}`;
 }
 function campCard(c) {
   const accs = accountsForStore(c.store);
@@ -1281,6 +1290,7 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "lotTab": S.ui.lot = t.dataset.sub; renderLottery(); break;
+    case "lotKind": S.ui.lotKind = t.dataset.kind; renderLottery(); break;
     case "addCampaign": openCampaignForm(); break;
     case "saveCampaign": saveCampaign(); break;
     case "editCamp": {
