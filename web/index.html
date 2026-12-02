@@ -666,12 +666,17 @@ function profitCard(it, forOther) {
     </div>
     ${open ? `
     <div class="item-body" data-noclick="1">
+      ${(() => {
+        const wItem = (S.watchlist.items || []).filter(w => w.id === it.id)[0] || {};
+        const janCode = it.jan || wItem.jan || "";
+        const shopQ = janCode || it.spec || it.model;
+        return `
       <div class="buy-list">
         ${buyShops.map((shop) => {
           const v = (it.buyback || {})[shop];
           const best = v != null && v === it.best_buyback;
           const shopUrl = ((it.shop_urls || {})[shop]) || "";
-          return `<div class="buy-row ${best ? "best" : ""}" data-act="openShop" data-shop="${esc(shop)}" data-q="${esc(it.spec || it.model)}" data-url="${esc(shopUrl)}">
+          return `<div class="buy-row ${best ? "best" : ""}" data-act="openShop" data-shop="${esc(shop)}" data-q="${esc(shopQ)}" data-url="${esc(shopUrl)}">
             <span class="shop">${esc(shop)}</span>
             <span class="val">${yen(v)}</span>
             <span class="go">サイト内検索 ›</span>
@@ -683,10 +688,11 @@ function profitCard(it, forOther) {
         ${it.custom && !hist.length ? `<div class="small muted" style="padding:10px 2px">この商品はスキャン時の実績値です。毎日の表には明日以降蓄積されます</div>` : sparkline(hist)}
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}" data-url="${esc(((it.shop_urls || {})[it.best_buyback_shop]) || "")}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
-        <button class="btn sm" data-act="janSearch" data-jan="${esc(it.jan || (S.watchlist.items || []).filter(w => w.id === it.id)[0]?.jan || "")}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
+        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(shopQ)}" data-url="${esc(((it.shop_urls || {})[it.best_buyback_shop]) || "")}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
+        <button class="btn sm" data-act="janSearch" data-jan="${esc(janCode)}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
         ${it.custom ? `<button class="btn sm" data-act="askRemoveCustom" data-id="${esc(it.id)}">削除</button>` : ""}
-      </div>
+      </div>`;
+      })()}
     </div>` : ""}
   </article>`;
 }
