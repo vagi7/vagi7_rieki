@@ -458,8 +458,11 @@ function applyBoot(b) {
   S.watchlist = b.watchlist || S.watchlist;
   S.meta = b.meta || {};
   const st = b.store || {};
+  const rawAccounts = st.accounts || [];
+  const isBlankSub = (a) => (a.label === "サブ1" || a.label === "サブ2") && !a.name && !a.birthday && !a.postal && !a.address && !a.phone && !a.email && !a.password && !a.memo;
+  const cleanedAccounts = rawAccounts.filter((a) => !isBlankSub(a));
   S.store = {
-    accounts: st.accounts || [],
+    accounts: cleanedAccounts,
     sims: st.sims || [],
     lottery: st.lottery || {},
     customCampaigns: st.customCampaigns || [],
@@ -468,8 +471,9 @@ function applyBoot(b) {
     campaignMeta: st.campaignMeta || {},
     carriers: st.carriers || null
   };
+  if (cleanedAccounts.length !== rawAccounts.length) saveStore("accounts");
   if (!S.ui.service || S.store.services.indexOf(S.ui.service) < 0) S.ui.service = S.store.services[0];
-  if (!S.ui.carrier) S.ui.carrier = carrierList()[0].id;
+  if (!S.ui.carrier) S.ui.carrier = (carrierList()[0] && carrierList()[0].id) || "";
 }
 async function demoBoot() {
   const get = async (p) => { try { const r = await fetch(p, { cache: "no-store" }); return await r.json(); } catch (e) { return null; } };
