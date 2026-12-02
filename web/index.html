@@ -792,8 +792,10 @@ function campCard(c) {
       ${imgUrl ? `<img class="camp-thumb" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
     </div>
     <div class="camp-dates">
-      <span>応募期間 <b>${d.start || d.end ? (jpDate(d.start) + " 〜 " + jpDate(d.end)) : "未設定"}</b></span>
-      <span>結果発表 <b>${d.result ? jpDate(d.result) : "未定"}</b></span>
+      ${c.type === "招待"
+        ? `<span>方式 <b>招待リクエスト（随時・期限48時間）</b></span>`
+        : `<span>応募期間 <b>${d.start || d.end ? (jpDate(d.start) + " 〜 " + jpDate(d.end)) : "未設定"}</b></span>
+           <span>結果発表 <b>${d.result ? jpDate(d.result) : "未定"}</b></span>`}
     </div>
     ${c.note ? `<div class="camp-note">${esc(c.note)}</div>` : ""}
     <div class="acc-list">
@@ -877,8 +879,8 @@ function renderAccounts() {
     <div class="chips">${services.map((s) => `<button class="chip ${s === svc ? "on" : ""}" data-act="service" data-svc="${esc(s)}">${esc(s)}</button>`).join("")}
       <button class="chip" data-act="addService">＋ サービス追加</button></div>
     <div class="section-title">${esc(svc)} のアカウント ${list.length ? "(" + list.length + ")" : ""}</div>
-    ${list.length ? list.map(accCard).join("") : `<div class="empty">${esc(svc)} のアカウントはまだありません<br><span class="small">「＋ サブ垢を追加する」から登録できます</span></div>`}
-    <button class="btn wide" style="margin-top:6px" data-act="addAccount">＋ サブ垢を追加する</button>
+    ${list.length ? list.map(accCard).join("") : `<div class="empty">${esc(svc)} のアカウントはまだありません<br><span class="small">「＋ 本垢を追加する」から登録できます</span></div>`}
+    <button class="btn wide" style="margin-top:6px" data-act="addAccount">${list.length ? "＋ サブ垢を追加する" : "＋ 本垢を追加する"}</button>
     <div class="hintbox" style="margin-top:14px">入力した電話番号・パスワード・住所は端末内（アプリの非公開領域）にだけ保存され、GitHubには送信されません。</div>`;
 }
 function accCard(a) {
