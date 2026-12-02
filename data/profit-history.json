@@ -526,6 +526,12 @@
      "profit": -4200,
      "rate": -11.23
     },
+    "hotcook": {
+     "best_buyback": 27700,
+     "cheapest_retail": 32864,
+     "profit": -5164,
+     "rate": -15.71
+    },
     "wh1000xm6": {
      "best_buyback": 50000,
      "cheapest_retail": 59400,
@@ -543,12 +549,6 @@
      "cheapest_retail": 40590,
      "profit": -8590,
      "rate": -21.16
-    },
-    "hotcook": {
-     "best_buyback": 27700,
-     "cheapest_retail": 35820,
-     "profit": -8120,
-     "rate": -22.67
     },
     "jbl-flip7": {
      "best_buyback": 12500,
