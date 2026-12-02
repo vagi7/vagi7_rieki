@@ -34,6 +34,7 @@ class LoginBrowserActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var fields = Fields()
     private var root: LinearLayout? = null
+    private var autoFilled = false
 
     private data class Fields(
         val email: String = "",
@@ -74,6 +75,14 @@ class LoginBrowserActivity : ComponentActivity() {
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = false
+
+                override fun onPageFinished(view: WebView, url: String?) {
+                    super.onPageFinished(view, url)
+                    // アカウントから開いた場合は、ログイン画面が現れるまで自動入力を試す
+                    if (!autoFilled && (fields.email.isNotBlank() || fields.password.isNotBlank())) {
+                        autofill(silent = true)
+                    }
+                }
             }
             webChromeClient = WebChromeClient()
             setBackgroundColor(Color.WHITE)
@@ -183,7 +192,7 @@ class LoginBrowserActivity : ComponentActivity() {
         setOnClickListener { onClick() }
     }
 
-    private fun autofill() {
+    private fun autofill(silent: Boolean = false) {
         val js = """
             (function(){
               function set(el,v){
@@ -213,11 +222,14 @@ class LoginBrowserActivity : ComponentActivity() {
         """.trimIndent()
         webView.evaluateJavascript(js) { result ->
             val ok = result?.contains("filled") == true
-            Toast.makeText(
-                this,
-                if (ok) "メール・パスワードを入力しました（送信はしていません）" else "入力欄が見つかりませんでした。コピー用チップをお使いください",
-                Toast.LENGTH_SHORT
-            ).show()
+            if (ok) autoFilled = true
+            if (!silent || ok) {
+                Toast.makeText(
+                    this,
+                    if (ok) "メール・パスワードを入力しました（送信はしていません）" else "入力欄が見つかりませんでした。コピー用チップをお使いください",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 
