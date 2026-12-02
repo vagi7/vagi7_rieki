@@ -18,6 +18,60 @@ class LocalStore(private val context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        migrateFromV1()
+    }
+
+    /** v1（Compose版, prefs名 rieki_local）のアカウント・ローカル抽選を引き継ぐ。 */
+    private fun migrateFromV1() {
+        if (prefs.getBoolean("migrated_v1", false)) return
+        val old = context.applicationContext.getSharedPreferences("rieki_local", Context.MODE_PRIVATE)
+        if (prefs.getString("accounts", null) == null) {
+            val arr = runCatching { JSONArray(old.getString("accounts", "[]")) }.getOrNull()
+            if (arr != null && arr.length() > 0) {
+                val out = JSONArray()
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    out.put(JSONObject().apply {
+                        put("id", o.optString("id", java.util.UUID.randomUUID().toString()))
+                        put("service", "ポケモンセンターオンライン")
+                        put("label", o.optString("label", "本垢"))
+                        put("name", "")
+                        put("birthday", "")
+                        put("postal", "")
+                        put("address", "")
+                        put("phone", "")
+                        put("email", o.optString("login", ""))
+                        put("password", "")
+                        put("memo", o.optString("memo", ""))
+                    })
+                }
+                prefs.edit().putString("accounts", out.toString()).apply()
+            }
+        }
+        if (prefs.getString("customCampaigns", null) == null) {
+            val arr = runCatching { JSONArray(old.getString("local_campaigns", "[]")) }.getOrNull()
+            if (arr != null && arr.length() > 0) {
+                val out = JSONArray()
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    out.put(JSONObject().apply {
+                        put("id", "v1-" + o.optString("id", java.util.UUID.randomUUID().toString()))
+                        put("title", o.optString("title", ""))
+                        put("store", o.optString("store", "その他"))
+                        put("type", o.optString("type", "抽選"))
+                        put("url", o.optString("url", ""))
+                        put("note", o.optString("note", ""))
+                        put("local", true)
+                        put("date", "")
+                    })
+                }
+                prefs.edit().putString("customCampaigns", out.toString()).apply()
+            }
+        }
+        prefs.edit().putBoolean("migrated_v1", true).apply()
+    }
+
     fun getString(key: String): String? = prefs.getString(key, null)
 
     fun putString(key: String, value: String) {
