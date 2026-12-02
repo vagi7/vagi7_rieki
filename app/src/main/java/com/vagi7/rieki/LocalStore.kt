@@ -114,6 +114,7 @@ class LocalStore(private val context: Context) {
         store.put("lottery", obj("lottery"))
         store.put("customCampaigns", array("customCampaigns"))
         store.put("services", array("services"))
+        store.put("customItems", array("customItems"))
         prefs.getString("carriers", null)?.let { raw ->
             runCatching { JSONArray(raw) }.getOrNull()?.let { store.put("carriers", it) }
         }

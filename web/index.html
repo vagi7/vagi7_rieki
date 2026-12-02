@@ -248,6 +248,39 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
 .kv:last-child{border-bottom:none}
 .kv .k{color:var(--muted);font-size:12px}
+/* v2.1: JAN自動検索カード */
+.jan-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.jan-top{display:flex;gap:12px;align-items:flex-start}
+.jan-img{width:86px;height:86px;flex:0 0 86px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jan-img img{width:100%;height:100%;object-fit:contain;background:#fff}
+.jan-img .noimg{font-size:30px;opacity:.5}
+.jan-meta{flex:1;min-width:0}
+.jan-title{font-weight:800;font-size:14px;line-height:1.45;word-break:break-word}
+.jan-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.jan-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jan-pill{font-size:11.5px;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:4px 9px}
+.jan-pill b{color:var(--ink);font-size:12.5px;margin-left:2px}
+.jan-pill.pos{background:#EAF6EF;border-color:#CDE9D9;color:#0E8F5B}
+.jan-pill.pos b{color:#0E8F5B}
+.jan-pill.neg{background:#FBEDED;border-color:#F2D2D2;color:#C0392B}
+.jan-pill.neg b{color:#C0392B}
+.jan-bt{font-weight:700;font-size:11.5px;color:var(--muted);margin:14px 0 4px}
+.jan-shop{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
+.jan-shop:last-child{border-bottom:none}
+.jan-shop .nm{flex:0 0 96px;color:#33413A}
+.jan-shop .pr{flex:1;text-align:right;font-weight:800}
+.jan-shop .pr.best{color:#0E8F5B}
+.jan-shop .pr.none{color:#B9C2BB;font-weight:600;font-size:12px}
+.jan-shop .go{font-size:11px;color:var(--muted);text-decoration:underline}
+.jan-note{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.jan-load{display:flex;gap:10px;align-items:center;padding:14px 4px;color:var(--muted);font-size:12.5px}
+.jan-load .dot{width:7px;height:7px;border-radius:50%;background:#111;animation:blink 1s infinite alternate;margin-right:3px;display:inline-block}
+.jan-load .dot:nth-child(2){animation-delay:.2s}
+.jan-load .dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{from{opacity:.2}to{opacity:1}}
+.jan-retry{font-size:11.5px;color:var(--muted);text-decoration:underline;background:none;border:none;padding:4px 0}
+.item-thumb{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:#fff;border:1px solid var(--line);object-fit:contain}
+.mnp-chip{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:#0E8F5B;background:#EAF6EF;border:1px solid #CDE9D9;border-radius:14px;padding:3px 8px}
 
 /* ---------- tabbar ---------- */
 nav{
@@ -354,12 +387,12 @@ const S = {
   history: { history: [] },
   campaigns: [],
   watchlist: { items: [] },
-  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null },
+  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [] },
   meta: {},
   ui: {
     q: "", cat: "すべて", sort: "model", expanded: {},
     lot: "open", lotKind: "all", service: null, carrier: null,
-    jan: null, janQuery: "", showPass: {}
+    jan: null, janQuery: "", janResult: null, showPass: {}
   }
 };
 
@@ -425,14 +458,19 @@ function accountsForStore(store) {
   return S.store.accounts.filter((a) => al.indexOf(a.service) >= 0);
 }
 function carrierList() {
-  return Array.isArray(S.store.carriers) ? S.store.carriers : [];
+  const list = Array.isArray(S.store.carriers) ? S.store.carriers : [];
+  if (!list.length) return [LINKS_CARRIER];
+  return list;
 }
+const LINKS_CARRIER = DEFAULT_CARRIERS.filter((c) => c.id === "linksmate")[0];
 function carrierById(id) {
   return carrierList().filter((c) => c.id === id)[0] || { id: id, name: id, short: id.slice(0, 3), color: "#6C7B72", mnp: "" };
 }
 function itemCategory(id, item) {
   const w = (S.watchlist.items || []).filter((x) => x.id === id)[0];
   if (w && w.category) return w.category;
+  const c = (S.store.customItems || []).filter((x) => x.id === id)[0];
+  if (c && c.category) return c.category;
   const m = (item.model || "") + " " + (item.spec || "");
   if (/iPhone|Pixel|Galaxy|AQUOS|スマホ|Xperia|OPPO|HUAWEI/i.test(m)) return "スマホ";
   if (/Switch|PS5|PlayStation|Xbox|Quest|Steam Deck|ゲーム/i.test(m)) return "ゲーム機";
@@ -441,7 +479,11 @@ function itemCategory(id, item) {
 function janMap() {
   const map = {};
   (S.watchlist.items || []).forEach((w) => { if (w.jan) map[String(w.jan)] = w.id; });
+  (S.store.customItems || []).forEach((c) => { if (c.jan) map[String(c.jan)] = c.id; });
   return map;
+}
+function allProfitItems() {
+  return (S.profit.items || []).concat(S.store.customItems || []);
 }
 function historyFor(id) {
   const arr = (S.history && S.history.history) || [];
@@ -472,8 +514,17 @@ function applyBoot(b) {
     services: (st.services && st.services.length) ? st.services : DEFAULT_SERVICES.slice(),
     pat: st.pat || "",
     campaignMeta: st.campaignMeta || {},
-    carriers: st.carriers || null
+    carriers: st.carriers || null,
+    customItems: st.customItems || []
   };
+  // v2.1: Links（LinksMate）は常にタブに並べる
+  if (!Array.isArray(S.store.carriers) || !S.store.carriers.length) {
+    S.store.carriers = [LINKS_CARRIER];
+    saveStore("carriers");
+  } else if (!S.store.carriers.some((c) => c.id === "linksmate")) {
+    S.store.carriers = [LINKS_CARRIER].concat(S.store.carriers);
+    saveStore("carriers");
+  }
   if (cleanedAccounts.length !== rawAccounts.length) saveStore("accounts");
   if (!S.ui.service || S.store.services.indexOf(S.ui.service) < 0) S.ui.service = S.store.services[0];
   if (!S.ui.carrier) S.ui.carrier = (carrierList()[0] && carrierList()[0].id) || "";
@@ -557,11 +608,11 @@ function syncLine() {
 }
 function filteredItems() {
   const q = (S.ui.q || "").trim().toLowerCase();
-  const list = (S.profit.items || []).filter((it) => {
+  const list = allProfitItems().filter((it) => {
     if (S.ui.cat !== "すべて" && itemCategory(it.id, it) !== S.ui.cat) return false;
     if (!q) return true;
     const w = (S.watchlist.items || []).filter((x) => x.id === it.id)[0] || {};
-    return ((it.model || "") + " " + (it.spec || "") + " " + (w.jan || "")).toLowerCase().indexOf(q) >= 0;
+    return ((it.model || "") + " " + (it.spec || "") + " " + (w.jan || "") + " " + (it.jan || "")).toLowerCase().indexOf(q) >= 0;
   });
   // 機種順: profit-latest.json（毎朝の表と同じ並び）をそのまま使う
   if (S.ui.sort === "model") return list;
@@ -594,9 +645,12 @@ function profitCard(it, forOther) {
   return `
   <article class="card item ${isJan ? "jan-hit" : ""}" id="item-${esc(it.id)}" data-act="toggleItem" data-id="${esc(it.id)}">
     <div class="item-head">
-      <div class="item-title">
-        <div class="model">${esc(it.model)}</div>
-        <div class="spec">${esc(it.spec || "")} ・ ${esc(itemCategory(it.id, it))}</div>
+      <div class="item-title" style="display:flex;gap:10px;align-items:center;min-width:0">
+        ${it.custom && it.imageUrl ? `<img class="item-thumb" src="${esc(it.imageUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}
+        <div style="min-width:0">
+          <div class="model">${esc(it.model)}</div>
+          <div class="spec">${esc(it.spec || "")} ・ ${esc(itemCategory(it.id, it))}${it.custom && it.addedAt ? " ・ スキャン追加 " + esc(it.addedAt) : ""}</div>
+        </div>
       </div>
       <div class="profit">
         <b class="${rateCls}">${yen(it.profit)}</b>
@@ -624,12 +678,13 @@ function profitCard(it, forOther) {
         }).join("")}
       </div>
       <div class="trend">
-        <div class="t-head"><span>買取価格の推移</span><span>${hist.length ? hist.length + "日分" : "履歴なし"}</span></div>
-        ${sparkline(hist)}
+        <div class="t-head"><span>買取価格の推移</span><span>${hist.length ? hist.length + "日分" : (it.custom ? "スキャン時のみ" : "履歴なし")}</span></div>
+        ${it.custom && !hist.length ? `<div class="small muted" style="padding:10px 2px">この商品はスキャン時の実績値です。毎日の表には明日以降蓄積されます</div>` : sparkline(hist)}
       </div>
       <div class="row" style="margin-top:10px">
         <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
-        <button class="btn sm" data-act="janSearch" data-jan="${esc((S.watchlist.items || []).filter(w => w.id === it.id)[0] || {}).jan || ""}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
+        <button class="btn sm" data-act="janSearch" data-jan="${esc(it.jan || (S.watchlist.items || []).filter(w => w.id === it.id)[0]?.jan || "")}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
+        ${it.custom ? `<button class="btn sm" data-act="askRemoveCustom" data-id="${esc(it.id)}">削除</button>` : ""}
       </div>
     </div>` : ""}
   </article>`;
@@ -665,7 +720,7 @@ window.RiekiWeb.onJan = function (jan) {
   if (!code) { toast("JANを読み取れませんでした"); return; }
   const id = janMap()[code];
   if (id) {
-    const it = (S.profit.items || []).filter((x) => x.id === id)[0];
+    const it = allProfitItems().filter((x) => x.id === id)[0];
     S.ui.jan = id; S.ui.expanded[id] = true; S.ui.q = ""; S.ui.cat = "すべて";
     S.tab = "profit"; render();
     setTimeout(() => {
@@ -674,33 +729,156 @@ window.RiekiWeb.onJan = function (jan) {
     }, 220);
     toast((it ? it.model : "該当商品") + " を開きました");
   } else {
-    S.ui.janQuery = code;
-    const qEnc = encodeURIComponent(code);
-    openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
-      <div class="sheet-body">
-        <div class="hintbox">
-          <b>未登録のJANコードです</b><br>
-          ワンタップで各ショップの相場や買取価格を調べられます。
-        </div>
-        <div style="font-weight:700;font-size:12.5px;margin:14px 0 6px">🛒 販売・相場を調べる</div>
-        <div class="stack" style="gap:6px">
-          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${qEnc}">Amazon で相場を見る</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://search.rakuten.co.jp/search/mall/${qEnc}/">楽天市場 で価格を見る</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://shopping.yahoo.co.jp/search?p=${qEnc}">Yahoo!ショッピング で見る</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://kakaku.com/search_results/${qEnc}/">価格.com で最安を見る</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${qEnc}+価格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Google で全体検索</button>
-        </div>
-        <div style="font-weight:700;font-size:12.5px;margin:16px 0 6px">🏪 買取価格を調べる</div>
-        <div class="stack" style="gap:6px">
-          <button class="btn wide" data-act="openUrl" data-url="https://www.1-chome.com/search?keyword=${qEnc}">買取一丁目 で検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://kaitori.wiki/search?keyword=${qEnc}">買取wiki で検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=site:kaitorishouten-co.jp+${qEnc}">買取商店 で検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=site:morimori-kaitori.jp+${qEnc}">森森買取 で検索</button>
-        </div>
-        <button class="btn wide ghost" style="margin-top:14px" data-act="copyJan" data-jan="${esc(code)}">JANコード（${esc(code)}）をコピー</button>
-      </div>`);
+    openJanSheet(code);
   }
 };
+
+function janShopButtons(code) {
+  const qEnc = encodeURIComponent(code);
+  return `
+    <div style="font-weight:700;font-size:12.5px;margin:16px 0 6px">🛒 販売・相場を調べる</div>
+    <div class="stack" style="gap:6px">
+      <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${qEnc}">Amazon で相場を見る</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://search.rakuten.co.jp/search/mall/${qEnc}/">楽天市場 で価格を見る</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://shopping.yahoo.co.jp/search?p=${qEnc}">Yahoo!ショッピング で見る</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://kakaku.com/search_results/${qEnc}/">価格.com で最安を見る</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${qEnc}+価格">Google で全体検索</button>
+    </div>
+    <div style="font-weight:700;font-size:12.5px;margin:16px 0 6px">🏪 買取各店で見る</div>
+    <div class="stack" style="gap:6px">
+      <button class="btn wide" data-act="openUrl" data-url="https://www.morimori-kaitori.jp/search?keyword=${qEnc}">森森買取 で検索</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://www.1-chome.com/search?keyword=${qEnc}">買取一丁目 で検索</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://www.kaitorishouten-co.jp/products/list?name=${qEnc}">買取商店 で検索</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://www.keitaispace.co.jp/product/?kw=${qEnc}">携帯空間 で検索</button>
+      <button class="btn wide" data-act="openUrl" data-url="https://kaitori.wiki/search?keyword=${qEnc}">買取wiki で検索</button>
+    </div>
+    <button class="btn wide ghost" style="margin-top:14px" data-act="copyJan" data-jan="${esc(code)}">JANコード（${esc(code)}）をコピー</button>`;
+}
+
+function openJanSheet(code) {
+  S.ui.janQuery = code;
+  S.ui.janResult = null;
+  openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div id="jan-auto">
+        <div class="jan-load"><span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>商品名・画像・買取相場を自動検索中…</div>
+      </div>
+      ${janShopButtons(code)}
+    </div>`);
+  const r = bridge("lookupJan", code);
+  if (r === null) {
+    const box = $("#jan-auto");
+    if (box) box.innerHTML = `<div class="hintbox"><b>未登録のJANコードです</b><br>自動検索はアプリ版でのみ使えます（この画面はプレビューです）。</div>`;
+  }
+}
+
+function janResultHtml(d) {
+  const title = d.title || "商品名を特定できませんでした";
+  const img = d.imageUrl
+    ? `<img src="${esc(d.imageUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<span class=&quot;noimg&quot;>📦</span>'">`
+    : `<span class="noimg">📦</span>`;
+  const retail = d.retail && d.retail.price != null ? d.retail : null;
+  const best = d.bestBuyback && d.bestBuyback.price != null ? d.bestBuyback : null;
+  const diff = (retail && best) ? best.price - retail.price : null;
+  const buyShops = ["森森買取", "買取一丁目", "買取商店", "携帯空間", "買取wiki"];
+  const map = {};
+  (d.buybacks || []).forEach((b) => { map[b.shop] = b; });
+  const rows = buyShops.map((shop) => {
+    const b = map[shop] || {};
+    const isBest = best && b.price != null && b.price === best.price;
+    const val = b.price != null ? yen(b.price) : "—";
+    const cls = b.price != null ? (isBest ? "pr best" : "pr") : "pr none";
+    const url = b.url || "";
+    return `<div class="jan-shop">
+      <span class="nm">${esc(shop)}</span>
+      <span class="${cls}">${val}</span>
+      ${url ? `<a class="go" data-act="openUrl" data-url="${esc(url)}">見る</a>` : ""}
+    </div>`;
+  }).join("");
+  const added = (S.store.customItems || []).some((x) => String(x.jan) === String(d.jan));
+  const errs = (d.errors && d.errors.length) ? `<div class="jan-note">※ ${esc(d.errors.join(" / "))}</div>` : "";
+  return `<div class="jan-card">
+    <div class="jan-top">
+      <div class="jan-img">${img}</div>
+      <div class="jan-meta">
+        <div class="jan-title">${esc(title)}</div>
+        <div class="jan-sub">JAN ${esc(d.jan)}${d.titleShop ? " ・ " + esc(d.titleShop) + "より" : ""}</div>
+        <div class="jan-pills">
+          <span class="jan-pill">販売価格<b>${retail ? yen(retail.price) : "—"}</b></span>
+          <span class="jan-pill">最高買取<b>${best ? yen(best.price) : "—"}</b></span>
+          ${diff != null ? `<span class="jan-pill ${diff >= 0 ? "pos" : "neg"}">差額<b>${yen(diff)}</b></span>` : ""}
+        </div>
+        ${retail && retail.shop ? `<div class="jan-sub">販売価格は ${esc(retail.shop)} の掲載価格です</div>` : ""}
+      </div>
+    </div>
+    <div class="jan-bt">買取価格（5店）</div>
+    ${rows}
+    <button class="btn ${added ? "" : "primary"} wide" style="margin-top:12px" data-act="addScanned" ${added ? "disabled" : ""}>
+      ${added ? "✓ 毎日の利益表に追加済み" : "＋ 毎日の利益表に追加する"}
+    </button>
+    <button class="jan-retry" data-act="lookupJan" data-jan="${esc(d.jan)}">価格を再取得する</button>
+    ${errs}
+  </div>`;
+}
+
+window.RiekiWeb.onJanLookup = function (json) {
+  let d = {};
+  try { d = typeof json === "string" ? JSON.parse(json) : (json || {}); } catch (e) { d = {}; }
+  S.ui.janResult = d;
+  const box = $("#jan-auto");
+  if (!box) return;
+  if (!d.ok && !d.title) {
+    box.innerHTML = `<div class="hintbox"><b>自動検索で見つかりませんでした</b><br>商品名が特定できませんでした。下のボタンから各ショップで検索できます。</div>`;
+    return;
+  }
+  box.innerHTML = janResultHtml(d);
+};
+
+function addScannedItem() {
+  const d = S.ui.janResult;
+  if (!d || !d.jan) { toast("検索結果がありません"); return; }
+  const jan = String(d.jan);
+  S.store.customItems = S.store.customItems || [];
+  if (S.store.customItems.some((x) => String(x.jan) === jan)) { toast("すでに利益表に追加済みです"); return; }
+  const buyback = {};
+  (d.buybacks || []).forEach((b) => { if (b.price != null) buyback[b.shop] = b.price; });
+  const retailObj = {};
+  (d.retailPrices || []).forEach((r) => { if (r.price != null) retailObj[r.shop] = r.price; });
+  const retail = d.retail && d.retail.price != null ? d.retail : null;
+  const best = d.bestBuyback && d.bestBuyback.price != null ? d.bestBuyback : null;
+  const profit = (retail && best) ? best.price - retail.price : null;
+  const item = {
+    id: "scan-" + jan,
+    jan: jan,
+    model: d.title || ("JAN " + jan),
+    spec: "JAN " + jan,
+    category: guessCategory(d.title || ""),
+    custom: true,
+    addedAt: todayStr(),
+    imageUrl: d.imageUrl || "",
+    cheapest_retail: retail ? retail.price : null,
+    cheapest_retail_shop: retail ? retail.shop : "",
+    best_buyback: best ? best.price : null,
+    best_buyback_shop: best ? best.shop : "",
+    buyback: buyback,
+    retail: retailObj,
+    profit: profit,
+    rate: (profit != null && retail && retail.price) ? +(profit / retail.price * 100).toFixed(2) : null,
+    fetchedAt: d.fetchedAt || Date.now()
+  };
+  S.store.customItems.push(item);
+  saveStore("customItems");
+  closeSheet();
+  S.tab = "profit"; S.ui.cat = "すべて"; S.ui.q = ""; S.ui.expanded[item.id] = true;
+  render();
+  toast("利益表に追加しました");
+}
+
+function guessCategory(text) {
+  if (/iPhone|Pixel|Galaxy|AQUOS|スマホ|Xperia|OPPO|HUAWEI|携帯|ケータイ/i.test(text)) return "スマホ";
+  if (/Switch|PS5|PlayStation|Xbox|Quest|Steam Deck|ゲーム|カード|ポケモンカード/i.test(text)) return "ゲーム機";
+  return "家電";
+}
 window.RiekiWeb.onError = function (msg) { toast(String(msg || "エラーが発生しました")); };
 window.RiekiWeb.onRefresh = function (metaJson) {
   let meta = {};
@@ -711,6 +889,27 @@ window.RiekiWeb.onRefresh = function (metaJson) {
   S.meta = Object.assign({}, S.meta, meta);
   render();
   toast(meta.online === false ? "オフラインのため保存データを表示中" : "最新データに更新しました");
+};
+window.RiekiWeb.onGmailAuth = function (json) {
+  let r = {};
+  try { r = typeof json === "string" ? JSON.parse(json) : (json || {}); } catch (e) {}
+  if (r.ok) {
+    toast("Gmail連携が完了しました" + (r.email ? "（" + r.email + "）" : ""));
+    const root = $("#sheet-root");
+    if (root && root.innerHTML) openSettings();
+  } else {
+    toast(r.error || "Gmail連携に失敗しました");
+  }
+};
+window.RiekiWeb.onGmailCode = function (json) {
+  let r = {};
+  try { r = typeof json === "string" ? JSON.parse(json) : (json || {}); } catch (e) {}
+  if (r.ok && r.code) {
+    copy("パスコード", r.code);
+    toast("最新のパスコード: " + r.code + "（" + (r.subject || "Gmail") + "）");
+  } else {
+    toast(r.error || "パスコードを取得できませんでした");
+  }
 };
 
 /* ================= TAB 2: 抽選 ================= */
@@ -1030,6 +1229,69 @@ window.RiekiWeb.onOcr = function (json) {
 };
 
 /* ================= TAB 4: SIM ================= */
+const LINKS_KNOWN_LINES = [
+  { group: "20", number: "080-1689-2382" },
+  { group: "21", number: "080-8023-0469" },
+  { group: "22", number: "070-4235-5385" }
+];
+function prefillLinksSims() {
+  S.store.sims = S.store.sims || [];
+  let added = 0, updated = 0;
+  LINKS_KNOWN_LINES.forEach((k) => {
+    const ex = S.store.sims.filter((s) => s.number === k.number)[0];
+    if (ex) {
+      ex.carrier = "linksmate";
+      if (!ex.label) ex.label = "グループ" + k.group;
+      updated++;
+      return;
+    }
+    S.store.sims.push({
+      id: uid(), carrier: "linksmate", label: "グループ" + k.group, number: k.number,
+      simType: "", contractDate: todayStr(), store: "", ownerName: "", deviceName: "",
+      mnpNumber: "", mnpExpiry: "", status: "active", memo: "LinksMate 既知の回線",
+      history: [{ date: todayStr(), action: "初期登録（既知の3回線）" }]
+    });
+    added++;
+  });
+  saveStore("sims");
+  S.ui.carrier = "linksmate";
+  render();
+  toast(added + "件追加" + (updated ? " / " + updated + "件更新" : ""));
+}
+window.RiekiWeb.onLinksImport = function (json) {
+  let list = [];
+  try { list = typeof json === "string" ? JSON.parse(json) : (json || []); } catch (e) { list = []; }
+  if (!Array.isArray(list) || !list.length) { toast("回線を取り込めませんでした"); return; }
+  S.store.sims = S.store.sims || [];
+  let added = 0, updated = 0;
+  list.forEach((x) => {
+    const num = String(x.number || "").trim();
+    if (!num) return;
+    const ex = S.store.sims.filter((s) => s.number === num)[0];
+    if (ex) {
+      ex.status = x.status || ex.status;
+      if (x.simType) ex.simType = x.simType;
+      if (x.group) ex.label = "グループ" + x.group;
+      updated++;
+      return;
+    }
+    S.store.sims.push({
+      id: uid(), carrier: "linksmate",
+      label: x.group ? "グループ" + x.group : "Links " + num,
+      number: num, simType: x.simType || "", contractDate: todayStr(),
+      store: "", ownerName: "", deviceName: "", mnpNumber: "", mnpExpiry: "",
+      status: x.status === "canceled" ? "canceled" : "active",
+      memo: "Linksマイページから取り込み " + todayStr(),
+      history: [{ date: todayStr(), action: "Linksマイページから取得" }]
+    });
+    added++;
+  });
+  saveStore("sims");
+  S.ui.carrier = "linksmate";
+  render();
+  toast(added + "件追加" + (updated ? " / " + updated + "件更新" : ""));
+};
+
 function renderSims() {
   const carriers = carrierList();
   if (!carriers.length) {
@@ -1059,6 +1321,15 @@ function renderSims() {
       <span class="small muted">${esc(carrierById(S.ui.carrier).name)}：契約中 ${active}件 / 全${sims.length}件</span>
     </div>
     ${sims.length ? sims.map(simRow).join("") : `<div class="empty">このキャリアのSIMはまだありません<br><span class="small">下のボタンから登録できます</span></div>`}
+    ${S.ui.carrier === "linksmate" ? `
+      <div class="card" style="margin-top:10px;padding:12px">
+        <div style="font-weight:800;font-size:13px;margin-bottom:2px">⚡ LinksMate の回線を取り込む</div>
+        <div class="small muted" style="margin-bottom:10px">マイページにログインすると、契約中の回線（電話番号・グループ・SIM種別）を自動で取り込みます。</div>
+        <button class="btn primary wide" data-act="linksFetch">⚡ LinksからSIM情報を取得</button>
+        <button class="btn wide" style="margin-top:8px" data-act="linksMnp">📱 MNP予約番号を発行する</button>
+        <button class="btn wide" style="margin-top:8px" data-act="linksPrefill">既知の3回線を今すぐ登録</button>
+        <div class="hintbox" style="margin-top:8px">グループ20 <b>080-1689-2382</b> / グループ21 <b>080-8023-0469</b> / グループ22 <b>070-4235-5385</b></div>
+      </div>` : ""}
     <button class="btn wide primary" style="margin-top:8px" data-act="addSim">＋ SIMを追加</button>
     <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。</div>`;
 }
@@ -1068,7 +1339,9 @@ function simRow(s) {
   return `<article class="card" style="padding:0;margin-bottom:8px">
     <div class="sim-row" data-act="openSim" data-id="${esc(s.id)}">
       <span class="sim-mark">${canceled ? "✖" : "☆"}</span>
-      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}</span></div>
+      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}</span>
+        ${s.mnpNumber ? `<span class="mnp-chip" data-act="copy" data-label="MNP予約番号" data-text="${esc(s.mnpNumber)}" role="button">MNP ${esc(s.mnpNumber)} コピー</span>` : ""}
+      </div>
       <div class="sim-elapsed"><b>${days == null ? "—" : (days < 0 ? "0" : days)}日</b>${canceled ? "解約済" : "経過"}</div>
     </div>
   </article>`;
@@ -1245,7 +1518,7 @@ function openSettings() {
   const m = S.meta || {};
   openSheet(`<div class="sheet-head"><h2>設定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
-      <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.0")} (v${esc(m.versionCode || 2)})</span></div>
+      <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.1")} (v${esc(m.versionCode || 3)})</span></div>
       <div class="kv"><span class="k">データ元</span><span>${esc(m.dataSource === "asset" ? "同梱データ" : m.dataSource === "cache" ? "端末キャッシュ" : "プレビュー")}</span></div>
       <div class="kv"><span class="k">UI更新</span><span>${esc(m.uiSource || "assets/web/index.html")}</span></div>
       <div class="form-row" style="margin-top:14px"><label>GitHubトークン（任意・非公開リポジトリ用）</label>
@@ -1256,8 +1529,56 @@ function openSettings() {
         <button class="btn wide" data-act="savePat">トークンを保存</button>
         <button class="btn wide" data-act="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg>最新データを取得</button>
       </div>
+      ${gmailBlock()}
       <div class="hintbox" style="margin-top:14px">個人情報（アカウント・SIM・抽選状況）はこの端末のアプリ内領域だけに保存され、GitHubには一切送信されません。</div>
     </div>`);
+}
+
+function gmailStatusObj() {
+  if (!hasBridge()) return { available: false };
+  try {
+    const raw = bridge("gmailStatus");
+    return raw ? JSON.parse(raw) : { available: true };
+  } catch (e) {
+    return { available: true };
+  }
+}
+
+function gmailBlock() {
+  const st = gmailStatusObj();
+  if (st.available === false) {
+    return `<div style="font-weight:700;font-size:12.5px;margin:18px 0 6px">📧 Gmailパスコード自動取得</div>
+      <div class="hintbox">Gmail連携はアプリ版でのみ設定できます。</div>`;
+  }
+  const state = st.connected
+    ? "連携済み（" + esc(st.email || "Gmail") + "）"
+    : (st.configured ? "未接続（クライアントID設定済み）" : "未設定");
+  return `
+    <div style="font-weight:700;font-size:12.5px;margin:18px 0 6px">📧 Gmailパスコード自動取得</div>
+    <div class="kv"><span class="k">状態</span><span>${state}</span></div>
+    <div class="form-row" style="margin-top:10px"><label>Google OAuth クライアントID${st.configured ? "（設定済み・変更する時のみ入力）" : ""}</label>
+      <input id="set-gmail-id" placeholder="xxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row"><label>クライアントシークレット（デスクトップアプリの場合）</label>
+      <input id="set-gmail-secret" placeholder="GOCSPX-..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="stack" style="gap:6px">
+      <button class="btn primary wide" data-act="gmailConnect">Googleでログイン（Gmail連携）</button>
+      <button class="btn wide" data-act="gmailTest">最新のパスコードを取得</button>
+      <button class="btn wide" data-act="gmailDisconnect">連携を解除</button>
+    </div>
+    <div class="hintbox" style="margin-top:10px">
+      <b>初回だけ必要な設定（約3分）</b><br>
+      1. Google Cloud Console でプロジェクトを作成 →「Gmail API」を有効化<br>
+      2. 「OAuth 同意画面」: 外部/テスト → 自分のGmailをテストユーザーに追加（スコープ: gmail.readonly）<br>
+      3. 「認証情報」→ OAuth クライアント ID → 種類「デスクトップ アプリ」<br>
+      4. 表示された ID（とシークレット）を上に貼り付けて「Googleでログイン」
+    </div>
+    <div class="hintbox" style="margin-top:8px">
+      連携すると、ログインブラウザの「⚡ コード」でパスコード画面に6桁コードを自動入力します（送信はしません）。<br>
+      未連携でも、Gmailのコードをコピーしてから「⚡ コード」を押せば入力できます。<br>
+      refresh_token は端末内（アプリ専用領域）にのみ保存されます。
+    </div>`;
 }
 
 /* ================= sheet ================= */
@@ -1295,6 +1616,55 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "copyJan": copy("JANコード", t.dataset.jan); break;
+    case "addScanned": addScannedItem(); break;
+    case "lookupJan": openJanSheet(t.dataset.jan || S.ui.janQuery); break;
+    case "askRemoveCustom": {
+      const c = (S.store.customItems || []).filter((x) => x.id === id)[0];
+      confirmSheet("利益表から削除", (c ? c.model : "この商品") + " をスキャン追加リストから削除します。", "doRemoveCustom", id);
+      break;
+    }
+    case "doRemoveCustom": {
+      S.store.customItems = (S.store.customItems || []).filter((x) => x.id !== id);
+      saveStore("customItems"); closeSheet(); render(); toast("削除しました");
+      break;
+    }
+    case "gmailConnect": {
+      if (!hasBridge()) { toast("アプリ版でのみ使えます"); break; }
+      const cid = ($("#set-gmail-id") || {}).value || "";
+      const sec = ($("#set-gmail-secret") || {}).value || "";
+      bridge("gmailConnect", cid.trim(), sec.trim());
+      toast("ブラウザでGoogleにログインしてください");
+      break;
+    }
+    case "gmailTest": {
+      if (!hasBridge()) { toast("アプリ版でのみ使えます"); break; }
+      bridge("gmailLatestCode");
+      toast("Gmailから最新のパスコードを確認中…");
+      break;
+    }
+    case "gmailDisconnect": {
+      if (!hasBridge()) { toast("アプリ版でのみ使えます"); break; }
+      bridge("gmailDisconnect");
+      closeSheet();
+      toast("Gmail連携を解除しました");
+      break;
+    }
+    case "linksFetch": {
+      const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
+      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate" });
+      const r = bridge("openLinksImport", payload);
+      if (r === null) { openUrl("https://linksmate.jp/mypage/"); toast("回線の自動取り込みはアプリ版で使えます"); }
+      break;
+    }
+    case "linksPrefill": prefillLinksSims(); break;
+    case "linksMnp": {
+      const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
+      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate" });
+      const r = bridge("openLogin", "https://linksmate.jp/mypage/mnp/issue/", payload);
+      if (r === null) openUrl("https://linksmate.jp/mypage/mnp/issue/");
+      toast("LinksMateにログインしてMNP予約番号を発行できます");
+      break;
+    }
     case "scan": {
       const r = bridge("scanJan");
       if (r === null) toast("JANスキャンはアプリ版で使えます");
@@ -1407,11 +1777,12 @@ document.addEventListener("click", (e) => {
     case "openShop": openShop(t.dataset.shop, t.dataset.q); break;
     case "janSearch": {
       const jan = t.dataset.jan, model = t.dataset.model || "";
+      if (jan) { openJanSheet(jan); break; }
       openSheet(`<div class="sheet-head"><h2>価格を調べる</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
-        <div class="sheet-body"><div class="hintbox">${esc(model)}${jan ? "<br>JAN: " + esc(jan) : ""}</div>
+        <div class="sheet-body"><div class="hintbox">${esc(model)}</div>
         <div class="stack" style="margin-top:12px">
-          <button class="btn wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(jan || model)}">Amazonで検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent((jan || "") + " " + model)}">Googleで検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(model)}">Amazonで検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent(model)}">Googleで検索</button>
         </div></div>`);
       break;
     }

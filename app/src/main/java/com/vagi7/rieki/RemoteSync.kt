@@ -59,12 +59,25 @@ class RemoteSync(private val context: Context) {
         return Result(htmlChanged, fetched, failed, if (fetched == 0) lastError else null)
     }
 
+    /**
+     * 1回の sync で使うキャッシュ破棄トークン。
+     * raw.githubusercontent.com は CDN が最大5分ほど同じ内容を返すため、
+     * クエリに ?t=<現在時刻> を足して必ず別URLとして取得する（↻ を押した瞬間に反映させる）。
+     */
+    private val cacheBust = System.currentTimeMillis().toString()
+
+    private fun withCacheBust(url: String): String =
+        url + (if (url.contains("?")) "&" else "?") + "t=" + cacheBust
+
     private fun download(url: String, token: String): ByteArray? {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = URL(withCacheBust(url)).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 15000
         conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "RiekiApp/2.0 (Android)")
+        conn.useCaches = false
+        conn.setRequestProperty("User-Agent", "RiekiApp/2.1 (Android)")
+        conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
+        conn.setRequestProperty("Pragma", "no-cache")
         if (token.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $token")
         return try {
             if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
@@ -76,13 +89,15 @@ class RemoteSync(private val context: Context) {
     /** 非公開リポジトリ用: GitHub Contents API で raw を取得。 */
     private fun downloadApi(path: String, token: String): ByteArray? {
         if (token.isBlank()) return null
-        val conn = URL("$apiBase/$path?ref=$BRANCH").openConnection() as HttpURLConnection
+        val conn = URL(withCacheBust("$apiBase/$path?ref=$BRANCH")).openConnection() as HttpURLConnection
         conn.connectTimeout = 8000
         conn.readTimeout = 20000
+        conn.useCaches = false
         conn.setRequestProperty("Accept", "application/vnd.github.raw")
         conn.setRequestProperty("Authorization", "Bearer $token")
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-        conn.setRequestProperty("User-Agent", "RiekiApp/2.0 (Android)")
+        conn.setRequestProperty("Cache-Control", "no-cache")
+        conn.setRequestProperty("User-Agent", "RiekiApp/2.1 (Android)")
         return try {
             if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
         } finally {

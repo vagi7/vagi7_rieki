@@ -45,8 +45,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private lateinit var store: LocalStore
     private val worker = Executors.newSingleThreadExecutor()
+    private val networkPool = Executors.newCachedThreadPool()
+    private val gmail by lazy { GmailAuth(this) }
 
-    private var reloadedForNewHtml = false
+    /** 新しい web/index.html を読み込み直した後、読み終わってから onRefresh を配るための保留分。 */
+    private var pendingRefreshMeta: String? = null
     private var syncStarted = false
     private var lastSyncError: String? = null
     private var lastSyncOk: Int = 0
@@ -73,6 +76,14 @@ class MainActivity : ComponentActivity() {
     private val ocrLauncher = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
         runOcr(uri)
+    }
+
+    /** ログインブラウザから戻ったとき（LinksMateの回線取り込み） */
+    private val loginLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val sims = result.data?.getStringExtra(LoginBrowserActivity.EXTRA_SIMS)
+        if (result.resultCode == RESULT_OK && !sims.isNullOrBlank()) {
+            callJs("window.RiekiWeb&&window.RiekiWeb.onLinksImport(${JSONObject.quote(sims)})")
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,6 +120,11 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
+                    val pending = pendingRefreshMeta
+                    if (pending != null) {
+                        pendingRefreshMeta = null
+                        callJs("window.RiekiWeb&&window.RiekiWeb.onRefresh(${JSONObject.quote(pending)})")
+                    }
                     if (!syncStarted) {
                         syncStarted = true
                         startSync(manual = false)
@@ -142,6 +158,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         worker.shutdownNow()
+        networkPool.shutdownNow()
         webView.destroy()
         super.onDestroy()
     }
@@ -180,15 +197,14 @@ class MainActivity : ComponentActivity() {
             lastSyncOk = result.fetched
             fetchedAt = System.currentTimeMillis()
             online = result.fetched > 0
-            val shouldReload = result.htmlChanged && !reloadedForNewHtml
+            // v2.1: 新しい HTML を取れたら、手動/自動を問わず必ず読み込み直す（↻ ですぐ画面に反映）
+            val shouldReload = result.htmlChanged
             runOnUiThread {
                 if (shouldReload) {
-                    reloadedForNewHtml = true
+                    pendingRefreshMeta = metaJson().toString()
                     loadWebUi()
-                }
-                if (manual || result.fetched > 0) {
-                    val meta = metaJson()
-                    callJs("window.RiekiWeb&&window.RiekiWeb.onRefresh(${JSONObject.quote(meta.toString())})")
+                } else if (manual || result.fetched > 0) {
+                    callJs("window.RiekiWeb&&window.RiekiWeb.onRefresh(${JSONObject.quote(metaJson().toString())})")
                 }
                 if (manual && result.fetched == 0) {
                     toast(if (result.error != null) "更新できませんでした（保存データを表示中）" else "更新できるデータがありませんでした")
@@ -221,7 +237,7 @@ class MainActivity : ComponentActivity() {
     fun setStore(key: String, value: String) {
         val allowed = setOf(
             "accounts", "sims", "lottery", "customCampaigns", "services",
-            "carriers", "campaignMeta", "pat"
+            "carriers", "campaignMeta", "pat", "customItems"
         )
         if (key !in allowed) return
         store.putString(key, value)
@@ -269,8 +285,67 @@ class MainActivity : ComponentActivity() {
             val intent = Intent(this, LoginBrowserActivity::class.java)
                 .putExtra(LoginBrowserActivity.EXTRA_URL, url)
                 .putExtra(LoginBrowserActivity.EXTRA_FIELDS, fieldsJson)
-            startActivity(intent)
+            loginLauncher.launch(intent)
         }
+    }
+
+    /** v2.1: LinksMate マイページを開いて、ログイン後の画面から回線を取り込む。 */
+    fun launchLinksImport(fieldsJson: String) {
+        runOnUiThread {
+            val intent = Intent(this, LoginBrowserActivity::class.java)
+                .putExtra(LoginBrowserActivity.EXTRA_URL, "https://linksmate.jp/mypage/")
+                .putExtra(LoginBrowserActivity.EXTRA_FIELDS, fieldsJson)
+                .putExtra(LoginBrowserActivity.EXTRA_MODE, LoginBrowserActivity.MODE_LINKSMATE)
+            loginLauncher.launch(intent)
+        }
+    }
+
+    // ---- v2.1: JAN のその場検索 ------------------------------------------
+
+    fun lookupJan(jan: String) {
+        val code = jan.filter { it.isDigit() }
+        if (code.length < 8) {
+            callJs("window.RiekiWeb&&window.RiekiWeb.onJanLookup(${JSONObject.quote(JSONObject().put("ok", false).put("jan", jan).put("error", "JANの桁数が足りません").toString())})")
+            return
+        }
+        networkPool.execute {
+            val result = JanLookup().lookup(code)
+            callJs("window.RiekiWeb&&window.RiekiWeb.onJanLookup(${JSONObject.quote(result.toString())})")
+        }
+    }
+
+    // ---- v2.1: Gmail パスコード ------------------------------------------
+
+    fun gmailStatus(): String = gmail.statusJson().toString()
+
+    fun gmailConnect(clientId: String, clientSecret: String) {
+        toast("ブラウザでGoogleにログインしてください")
+        networkPool.execute {
+            val result = gmail.connect(clientId, clientSecret)
+            callJs("window.RiekiWeb&&window.RiekiWeb.onGmailAuth(${JSONObject.quote(result.toString())})")
+            if (result.optBoolean("ok")) toast("Gmail連携が完了しました") else toast(result.optString("error"))
+        }
+    }
+
+    fun gmailDisconnect() {
+        gmail.disconnect()
+        toast("Gmail連携を解除しました")
+    }
+
+    fun gmailLatestCode() {
+        networkPool.execute {
+            val result = gmail.latestCode()
+            callJs("window.RiekiWeb&&window.RiekiWeb.onGmailCode(${JSONObject.quote(result.toString())})")
+        }
+    }
+
+    fun clipboardCode(): String {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = cm.primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return ""
+        val m = Regex("(?<!\\d)(\\d{6})(?!\\d)").find(text) ?: return ""
+        return m.groupValues[1]
     }
 
     fun launchImageViewer(url: String) {
@@ -326,6 +401,9 @@ class RiekiBridge(private val activity: MainActivity) {
     fun openLogin(url: String, fieldsJson: String) = activity.launchLogin(url, fieldsJson)
 
     @JavascriptInterface
+    fun openLinksImport(fieldsJson: String) = activity.launchLinksImport(fieldsJson)
+
+    @JavascriptInterface
     fun openUrl(url: String) = activity.openExternal(url)
 
     @JavascriptInterface
@@ -336,6 +414,24 @@ class RiekiBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun toast(message: String) = activity.toast(message)
+
+    @JavascriptInterface
+    fun lookupJan(jan: String) = activity.lookupJan(jan)
+
+    @JavascriptInterface
+    fun gmailStatus(): String = activity.gmailStatus()
+
+    @JavascriptInterface
+    fun gmailConnect(clientId: String, clientSecret: String) = activity.gmailConnect(clientId, clientSecret)
+
+    @JavascriptInterface
+    fun gmailDisconnect() = activity.gmailDisconnect()
+
+    @JavascriptInterface
+    fun gmailLatestCode() = activity.gmailLatestCode()
+
+    @JavascriptInterface
+    fun clipboardCode(): String = activity.clipboardCode()
 
     @JavascriptInterface
     fun version(): String = BuildConfig.VERSION_NAME

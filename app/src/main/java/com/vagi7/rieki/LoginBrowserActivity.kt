@@ -3,6 +3,7 @@ package com.vagi7.rieki
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -23,10 +24,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
+import java.util.concurrent.Executors
 
 /**
  * アプリ内ログインブラウザ。
- * 上に「ワンタップコピー」チップと「自動入力」ボタンを置き、下で対象サイトを開く。
+ * 上に「⚡ コード入力」と「ワンタップコピー」チップと「自動入力」ボタンを置き、下で対象サイトを開く。
+ * パスコード画面（パスコード / 認証コード / one-time-code）を検出すると、
+ * Gmail連携済みなら最新メールの6桁コードを自動入力する（送信はしない）。
  * Cookie は開くたび・クリアボタンで消せる（複数アカウントの使い分け用）。
  */
 class LoginBrowserActivity : ComponentActivity() {
@@ -35,6 +39,11 @@ class LoginBrowserActivity : ComponentActivity() {
     private var fields = Fields()
     private var root: LinearLayout? = null
     private var autoFilled = false
+    private var passcodeTried = false
+    private var mode: String = ""
+    private var linksNotified = false
+    private val bg = Executors.newSingleThreadExecutor()
+    private val gmail by lazy { GmailAuth(this) }
 
     private data class Fields(
         val email: String = "",
@@ -49,6 +58,7 @@ class LoginBrowserActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         fields = parseFields(intent.getStringExtra(EXTRA_FIELDS))
+        mode = intent.getStringExtra(EXTRA_MODE) ?: ""
         val url = intent.getStringExtra(EXTRA_URL) ?: "https://www.google.com/"
 
         val container = LinearLayout(this).apply {
@@ -81,6 +91,29 @@ class LoginBrowserActivity : ComponentActivity() {
                     // アカウントから開いた場合は、ログイン画面が現れるまで自動入力を試す
                     if (!autoFilled && (fields.email.isNotBlank() || fields.password.isNotBlank())) {
                         autofill(silent = true)
+                    }
+                    // パスコード画面なら、Gmail連携済みのときだけ自動で拾う
+                    if (!passcodeTried) {
+                        view.evaluateJavascript("($PASS_INPUT_JS)?'yes':'no'") { result ->
+                            if (result?.contains("yes") == true) {
+                                passcodeTried = true
+                                if (gmail.isConnected()) {
+                                    view.postDelayed({ fillPasscode(auto = true) }, 900)
+                                }
+                            }
+                        }
+                    }
+                    // LinksMate: マイページ内の回線数を予備検出してチップに出す
+                    if (mode == MODE_LINKSMATE && !linksNotified) {
+                        view.evaluateJavascript(LINKSMATE_JS) { result ->
+                            val count = runCatching {
+                                org.json.JSONArray(decodeJsString(result)).length()
+                            }.getOrDefault(0)
+                            if (count > 0) {
+                                linksNotified = true
+                                toast("${count}件の回線を検出。「⚡ 回線を取り込む」で登録できます")
+                            }
+                        }
                     }
                 }
             }
@@ -123,6 +156,9 @@ class LoginBrowserActivity : ComponentActivity() {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        bar.addView(chipButton(if (mode == MODE_LINKSMATE) "⚡ 回線を取り込む" else "⚡ コード", primary = false) {
+            if (mode == MODE_LINKSMATE) extractLinksmate() else fillPasscode()
         })
         bar.addView(chipButton("自動入力", primary = true) { autofill() })
         bar.addView(chipButton("🍪 クリア", primary = false) { clearCookies() })
@@ -233,8 +269,109 @@ class LoginBrowserActivity : ComponentActivity() {
         }
     }
 
-    private fun clearCookies() {
-        val cm = CookieManager.getInstance()
+    // ---- v2.1: パスコード（⚡ コード入力） -------------------------------
+
+    /**
+     * パスコード入力欄を埋める。
+     * Gmail連携済み → 最新メールから6桁コードを取得。未連携 → クリップボードの6桁コード。
+     */
+    private fun fillPasscode(auto: Boolean = false) {
+        if (gmail.isConnected()) {
+            if (!auto) toast("Gmailから最新のパスコードを取得中…")
+            bg.execute {
+                val r = gmail.latestCode()
+                runOnUiThread {
+                    if (r.optBoolean("ok")) {
+                        injectPasscode(r.optString("code")) { filled ->
+                            if (filled) toast("パスコード ${r.optString("code")} を入力しました（送信はしていません）")
+                            else toast("パスコードは取得できましたが、入力欄が見つかりません。\n${r.optString("code")} をコピーしました")
+                        }
+                    } else {
+                        toast(r.optString("error"))
+                    }
+                }
+            }
+            return
+        }
+        val code = clipboardCode()
+        if (code != null) {
+            injectPasscode(code) { filled ->
+                if (filled) toast("クリップボードの $code を入力しました（送信はしていません）")
+                else toast("入力欄が見つかりませんでした（$code）")
+            }
+        } else {
+            toast("Gmail未連携です。設定 → Gmail連携 でつなぐと自動で拾えます（コードをコピーして⚡でもOK）")
+        }
+    }
+
+    private fun injectPasscode(code: String, onDone: (Boolean) -> Unit) {
+        if (code.isBlank()) { onDone(false); return }
+        val js = """
+            (function(){
+              var el = ($PASS_INPUT_JS);
+              if(!el){
+                try{ navigator.clipboard.writeText(${JSONObject.quote(code)}); }catch(e){}
+                return 'notfound';
+              }
+              try { el.focus(); } catch(e) {}
+              var proto = Object.getPrototypeOf(el);
+              var d = Object.getOwnPropertyDescriptor(proto,'value');
+              if (d && d.set) { d.set.call(el, ${JSONObject.quote(code)}); } else { el.value = ${JSONObject.quote(code)}; }
+              el.dispatchEvent(new Event('input',{bubbles:true}));
+              el.dispatchEvent(new Event('change',{bubbles:true}));
+              el.dispatchEvent(new KeyboardEvent('keyup',{bubbles:true}));
+              return 'filled';
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(js) { result -> onDone(result?.contains("filled") == true) }
+    }
+
+    private fun clipboardCode(): String? {        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = cm.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return null
+        return Regex("(?<![0-9])([0-9]{6})(?![0-9])").find(text)?.groupValues?.get(1)
+    }
+
+    // ---- v2.1: LinksMate の回線取り込み -----------------------------------
+
+    private fun extractLinksmate() {
+        webView.evaluateJavascript(LINKSMATE_JS) { result ->
+            val json = decodeJsString(result)
+            val arr = runCatching { org.json.JSONArray(json) }.getOrNull()
+            if (arr == null || arr.length() == 0) {
+                toast("回線を検出できませんでした。LinksMateにログインしてマイページを開いてから押してください")
+                return@evaluateJavascript
+            }
+            val out = org.json.JSONArray()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val num = o.optString("number")
+                if (num.isBlank()) continue
+                out.put(org.json.JSONObject().apply {
+                    put("number", num)
+                    put("group", o.optString("group"))
+                    put("simType", o.optString("simType"))
+                    put("status", o.optString("status", "active"))
+                })
+            }
+            if (out.length() == 0) { toast("回線番号を読み取れませんでした"); return@evaluateJavascript }
+            setResult(RESULT_OK, Intent().putExtra(EXTRA_SIMS, out.toString()))
+            finish()
+        }
+    }
+
+    /** evaluateJavascript はJSON文字列を二重引用符で返すので外す。 */
+    private fun decodeJsString(raw: String?): String {
+        if (raw == null) return "[]"
+        val t = raw.trim()
+        if (t.startsWith("\"") && t.endsWith("\"")) {
+            return runCatching { org.json.JSONTokener(t).nextValue() as? String ?: "[]" }.getOrDefault("[]")
+        }
+        return t
+    }
+
+    private fun clearCookies() {        val cm = CookieManager.getInstance()
         cm.removeAllCookies {
             runOnUiThread {
                 cm.flush()
@@ -250,6 +387,7 @@ class LoginBrowserActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        bg.shutdownNow()
         webView.destroy()
         super.onDestroy()
     }
@@ -271,8 +409,59 @@ class LoginBrowserActivity : ComponentActivity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
+    private fun toast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
     companion object {
         const val EXTRA_URL = "url"
         const val EXTRA_FIELDS = "fields"
+        const val EXTRA_MODE = "mode"
+        const val EXTRA_SIMS = "sims"
+        const val MODE_LINKSMATE = "linksmate"
+
+        /**
+         * LinksMate マイページの本文から回線番号・グループ・SIM種別を拾う。
+         * 番号の前後の行を文脈にして、グループ番号や eSIM/物理SIM を推定する。
+         */
+        private const val LINKSMATE_JS = """(function(){
+          try {
+            var txt = document.body ? document.body.innerText : '';
+            if (!txt) return '[]';
+            var lines = txt.split(/\n+/).map(function(s){return s.replace(/\s+/g,' ').trim();}).filter(Boolean);
+            var out = [], seen = {};
+            for (var i=0;i<lines.length;i++){
+              var m = lines[i].match(/0\d{1,4}-\d{2,4}-\d{3,4}/);
+              if (!m) continue;
+              var num = m[0];
+              if (seen[num]) continue;
+              seen[num] = 1;
+              var ctx = [lines[i-2]||'', lines[i-1]||'', lines[i], lines[i+1]||'', lines[i+2]||''].join(' ');
+              var grp = ctx.match(/グループ\s*([0-9]{1,3})/);
+              var typ = /eSIM|e-sim/i.test(ctx) ? 'eSIM' : ((/物理|SIMカード/.test(ctx)) ? '物理SIM' : '');
+              var canceled = /解約|停止|利用停止/.test(ctx);
+              out.push({number:num, group: grp ? grp[1] : '', simType: typ, status: canceled ? 'canceled' : 'active'});
+            }
+            return JSON.stringify(out);
+          } catch(e) { return '[]'; }
+        })()"""
+
+        /** パスコード入力欄を返す JS 式（見つからなければ null）。 */
+        private const val PASS_INPUT_JS = """(function(){
+          function vis(e){ return e && e.offsetParent !== null; }
+          var byOtp = document.querySelector('input[autocomplete="one-time-code"],input[autocomplete=one-time-code]');
+          if (vis(byOtp)) return byOtp;
+          var inputs = document.querySelectorAll('input');
+          var re = /(pass|code|otp|verif|auth|pin|認証|パス|ワンタイム)/i;
+          for (var i=0;i<inputs.length;i++){
+            var el = inputs[i];
+            if (!vis(el)) continue;
+            var t = el.type || 'text';
+            if (t === 'hidden' || t === 'password') continue;
+            var hay = [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), el.className].join(' ');
+            if (re.test(hay) && (t === 'tel' || t === 'text' || t === 'number')) return el;
+          }
+          return null;
+        })()"""
     }
 }
