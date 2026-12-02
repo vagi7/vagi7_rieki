@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FF7A1A">
+<meta name="theme-color" content="#FFFFFF">
 <title>リエキ手帳</title>
 <style>
 :root{
-  --bg:#F4F6F2; --surface:#FFFFFF; --surface2:#FAFBF9; --line:#E4E9E2;
-  --ink:#16201A; --muted:#6C7B72; --accent:#FF7A1A; --accent-ink:#B34E00;
-  --accent-soft:#FFF1E6; --green:#0E8F5B; --green-soft:#E7F6EE;
-  --red:#D64545; --red-soft:#FDECEC; --blue:#2563C9; --blue-soft:#EAF1FD;
-  --amber:#A86A00; --amber-soft:#FFF6E0;
-  --radius:16px; --shadow:0 2px 10px rgba(22,32,26,.06);
+  --bg:#F5F5F3; --surface:#FFFFFF; --surface2:#FAFAF8; --line:#E1E1DC;
+  --ink:#111111; --muted:#6B6B6B; --accent:#111111; --accent-ink:#111111;
+  --accent-soft:#F0F0ED; --green:#0E7A4E; --green-soft:#EAF4EE;
+  --red:#B3261E; --red-soft:#F8ECEA; --blue:#111111; --blue-soft:#F0F0ED;
+  --amber:#4A4A4A; --amber-soft:#F0F0ED;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -24,7 +24,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
-a{color:var(--blue);text-decoration:none}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
 .small{font-size:12px}
@@ -32,35 +32,36 @@ a{color:var(--blue);text-decoration:none}
 .green{color:var(--green)} .red{color:var(--red)}
 .num{font-variant-numeric:tabular-nums}
 
-/* ---------- header ---------- */
+/* ---------- header（白黒・コンパクト） ---------- */
 header{
   position:sticky;top:0;z-index:30;
-  background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
-  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  padding:calc(5px + env(safe-area-inset-top)) 12px 5px;
 }
-.brand{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
-.logo{
-  width:34px;height:34px;border-radius:10px;flex:none;
-  background:linear-gradient(145deg,#FFA13D,#FF5A1F);
-  display:grid;place-items:center;color:#fff;font-size:18px;
-  box-shadow:0 2px 6px rgba(255,90,31,.35)
-}
-.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.02em}
-.brand .sub{font-size:11px;color:var(--muted);margin-top:-1px}
+.brand{display:flex;align-items:center;gap:6px;max-width:760px;margin:0 auto;min-height:30px}
 .brand .spacer{flex:1}
-.icon-btn{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  font-size:17px;background:var(--surface2);border:1px solid var(--line)
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);
+  font-size:11px;font-weight:600;color:#333;letter-spacing:.01em;white-space:nowrap;
+  max-width:62vw;overflow:hidden;text-overflow:ellipsis
 }
-.icon-btn:active{background:#EEF2EC}
+.pill:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ink);flex:none;opacity:.75}
+.icon-btn{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:var(--surface);border:1px solid var(--line);color:var(--ink)
+}
+.icon-btn svg{width:15px;height:15px;display:block}
+.icon-btn{font-size:14px;line-height:1}
+.icon-btn:active{background:#EDEDE9}
 
 /* ---------- layout ---------- */
-main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
+main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .pad{padding:0}
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:14px;margin-bottom:10px
+  box-shadow:var(--shadow);padding:13px;margin-bottom:8px
 }
 .row{display:flex;align-items:center;gap:8px}
 .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -76,26 +77,35 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
   background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap
 }
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip.accent.on{background:var(--accent);border-color:var(--accent)}
+.chip.accent.on{background:var(--ink);border-color:var(--ink)}
 .chip:active{transform:scale(.98)}
+.chip{padding:7px 13px;font-size:12.5px}
 
 /* ---------- toolbar ---------- */
-.toolbar{display:flex;gap:8px;margin-bottom:10px}
+.toolbar{display:flex;gap:8px;margin-bottom:8px}
+.sort{
+  -webkit-appearance:none;appearance:none;
+  padding:6px 26px 6px 10px;border-radius:8px;border:1px solid var(--line);
+  background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.4' stroke-linecap='round'/></svg>") no-repeat right 8px center;
+  background-size:9px 6px;font-size:11.5px;font-weight:700;color:#111
+}
 .search{position:relative;flex:1}
 .search input{
-  width:100%;padding:11px 12px 11px 36px;border-radius:13px;border:1px solid var(--line);
-  background:var(--surface);outline:none;font-size:14px
+  width:100%;padding:9px 12px 9px 34px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);outline:none;font-size:13.5px
 }
-.search input:focus{border-color:#FFB27A;box-shadow:0 0 0 3px var(--accent-soft)}
-.search .mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+.search input:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07)}
+.search .mag{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#777;display:block}
+.search .mag svg{width:14px;height:14px;display:block}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:11px 14px;border-radius:13px;border:1px solid var(--line);
-  background:var(--surface);font-weight:700;font-size:13px;white-space:nowrap
+  padding:9px 13px;border-radius:10px;border:1px solid #111;
+  background:var(--surface);color:#111;font-weight:700;font-size:12.5px;white-space:nowrap
 }
-.btn:active{background:#EEF2EC}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(255,122,26,.3)}
-.btn.primary:active{background:#F06A0C}
+.btn:active{background:#EDEDE9}
+.btn svg{width:15px;height:15px;flex:none}
+.btn.primary{background:#111;border-color:#111;color:#fff;box-shadow:none}
+.btn.primary:active{background:#2A2A2A}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);padding:8px 10px;font-size:12px}
 .btn.danger{color:var(--red);border-color:#F3C9C9;background:#fff}
@@ -103,12 +113,6 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
 .btn.sm{padding:7px 10px;font-size:12px;border-radius:10px}
 
 /* ---------- profit ---------- */
-.summary{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px
-}
-.summary .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.summary .kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
-.summary .kpi span{font-size:11px;color:var(--muted)}
 .item{padding:0;overflow:hidden}
 .item-head{display:flex;gap:10px;padding:13px 14px 6px;align-items:flex-start}
 .item-title{flex:1;min-width:0}
@@ -136,22 +140,22 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
 .trend{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px}
 .trend .t-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px}
 .trend svg{display:block;width:100%;height:48px}
-.jan-hit{outline:2px solid var(--accent);outline-offset:1px;animation:pulse 1.2s ease-in-out 2}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,26,.3)}50%{box-shadow:0 0 0 8px rgba(255,122,26,0)}}
-.notice{background:var(--accent-soft);border:1px solid #FFD9BC;color:#8A4A10;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:10px}
+.jan-hit{outline:2px solid #111;outline-offset:1px;animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(17,17,17,.18)}50%{box-shadow:0 0 0 8px rgba(17,17,17,0)}}
+.notice{background:#F5F5F3;border:1px solid var(--line);color:#333;border-radius:10px;padding:8px 11px;font-size:11.5px;margin-bottom:8px}
 .empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:13px;line-height:1.7}
 
 /* ---------- lottery ---------- */
-.subtabs{display:flex;gap:6px;background:#EAEEE7;padding:4px;border-radius:13px;margin-bottom:12px}
+.subtabs{display:flex;gap:6px;background:#EDEDE9;padding:3px;border-radius:11px;margin-bottom:10px}
 .subtabs button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted)}
 .subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .camp{padding:12px 13px}
 .camp-top{display:flex;gap:8px;align-items:flex-start}
-.store-badge{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--blue-soft);color:var(--blue);margin-top:2px}
-.store-badge.amazon{background:#FFF3E0;color:#9A5B00}
-.store-badge.pokecen{background:#FDECEC;color:#B63131}
-.store-badge.prebans{background:#F3EBFF;color:#6B3FA0}
-.store-badge.other{background:#EEF2EC;color:#4A5A50}
+.store-badge{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--ink);color:#fff;margin-top:2px}
+.store-badge.amazon{background:#2A2A2A;color:#fff}
+.store-badge.pokecen{background:#2A2A2A;color:#fff}
+.store-badge.prebans{background:#2A2A2A;color:#fff}
+.store-badge.other{background:#EDEDE9;color:#333}
 .camp h3{font-size:14px;margin:0;line-height:1.4;flex:1;word-break:break-word}
 .camp-dates{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:8px 0 4px}
 .camp-dates b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
@@ -161,12 +165,12 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
 .acc-row:last-child{border-bottom:none}
 .acc-row .nm{font-size:13px;font-weight:700;min-width:64px}
 .status{
-  font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid transparent
+  font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid var(--line)
 }
-.st-unapplied{background:#EEF2EC;color:#5C6B62}
-.st-applied{background:var(--blue-soft);color:var(--blue)}
-.st-won{background:var(--green-soft);color:var(--green)}
-.st-lost{background:var(--red-soft);color:var(--red)}
+.st-unapplied{background:#F5F5F3;color:#555}
+.st-applied{background:#111;color:#fff;border-color:#111}
+.st-won{background:var(--green-soft);color:var(--green);border-color:#CFE6D8}
+.st-lost{background:var(--red-soft);color:var(--red);border-color:#EDD3CF}
 .camp-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px}
 .camp-foot a{font-weight:600}
 .archived{opacity:.72}
@@ -175,7 +179,7 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
 .acc-card{padding:0;overflow:hidden}
 .acc-head{display:flex;align-items:center;gap:10px;padding:12px 13px}
 .acc-badge{
-  font-size:12px;font-weight:800;padding:5px 10px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);flex:none
+  font-size:12px;font-weight:800;padding:5px 10px;border-radius:7px;background:var(--ink);color:#fff;flex:none
 }
 .acc-head .who{flex:1;min-width:0}
 .acc-head .who b{display:block;font-size:14px}
@@ -187,13 +191,14 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
 .field .val{flex:1;font-size:13.5px;word-break:break-all;font-variant-numeric:tabular-nums;min-width:0}
 .field .val.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .copy{
-  flex:none;font-size:15px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#111;
   background:#fff;border:1px solid var(--line)
 }
-.copy:active{background:var(--accent-soft)}
+.copy svg{width:15px;height:15px}
+.copy:active{background:#EDEDE9}
 .acc-actions{display:flex;gap:8px;margin-top:10px}
 .acc-actions .btn{flex:1}
-.pass-toggle{font-size:13px;color:var(--muted);padding:4px 6px}
+.pass-toggle{font-size:11px;font-weight:700;color:#333;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:#fff}
 
 /* ---------- sim ---------- */
 .carrier-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
@@ -204,7 +209,8 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
   font-weight:800;font-size:13px;line-height:1.1
 }
 .ctab small{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.ctab.on{color:#fff;border-color:transparent}
+.ctab.on{color:#fff;border-color:#111;background:#111}
+.ctab.on small{color:rgba(255,255,255,.72)}
 .ctab .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
 .sim-row{display:flex;align-items:center;gap:10px;padding:12px 13px}
 .sim-mark{font-size:15px;width:22px;text-align:center;flex:none}
@@ -234,7 +240,7 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
   width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;outline:none;font-size:14px
 }
 .form-row textarea{min-height:72px;resize:vertical}
-.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#FFB27A;box-shadow:0 0 0 3px var(--accent-soft)}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hintbox{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
@@ -248,10 +254,11 @@ nav{
   padding:6px 8px calc(6px + env(safe-area-inset-bottom));
 }
 .tabs{display:flex;max-width:760px;margin:0 auto}
-.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:#8A968D;font-size:10.5px;font-weight:700}
-.tabs button .ic{font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.65}
-.tabs button.on{color:var(--accent-ink)}
-.tabs button.on .ic{filter:none;opacity:1}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;color:#8A8A86;font-size:10.5px;font-weight:700}
+.tabs button .ic{display:block;width:20px;height:20px;line-height:1;opacity:.7}
+.tabs button .ic svg{width:20px;height:20px;display:block}
+.tabs button.on{color:var(--ink)}
+.tabs button.on .ic{opacity:1}
 
 /* ---------- toast ---------- */
 #toast{
@@ -266,14 +273,10 @@ nav{
 <body>
 <header>
   <div class="brand">
-    <div class="logo">⚡</div>
-    <div>
-      <h1 id="app-title">リエキ手帳</h1>
-      <div class="sub" id="app-sub">利益表・抽選・アカウント・SIM</div>
-    </div>
+    <span class="pill" id="app-sub">利益表・抽選・アカウント・SIM</span>
     <div class="spacer"></div>
-    <button class="icon-btn" data-act="refresh" title="最新データに更新">🔄</button>
-    <button class="icon-btn" data-act="settings" title="設定">⚙️</button>
+    <button class="icon-btn" data-act="refresh" title="最新データに更新" aria-label="最新データに更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg></button>
+    <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg></button>
   </div>
 </header>
 
@@ -281,10 +284,10 @@ nav{
 
 <nav>
   <div class="tabs" id="tabbar">
-    <button data-act="tab" data-tab="profit" class="on"><span class="ic">📊</span>利益表</button>
-    <button data-act="tab" data-tab="lottery"><span class="ic">🎟️</span>抽選</button>
-    <button data-act="tab" data-tab="accounts"><span class="ic">👤</span>アカウント</button>
-    <button data-act="tab" data-tab="sim"><span class="ic">📶</span>SIM</button>
+    <button data-act="tab" data-tab="profit" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>利益表</button>
+    <button data-act="tab" data-tab="lottery"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4Z"/><path d="M12 7.5v1M12 11.5v1M12 15.5v1"/></svg></span>抽選</button>
+    <button data-act="tab" data-tab="accounts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>アカウント</button>
+    <button data-act="tab" data-tab="sim"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M7.5 14.5v-2M11 14.5v-4M14.5 14.5v-3M18 14.5v-5"/></svg></span>SIM</button>
   </div>
 </nav>
 
@@ -338,7 +341,7 @@ const SHOPS = {
   "買取wiki": { site: "kaitori.wiki", home: "https://kaitori.wiki/" }
 };
 
-const STATUS_LABEL = { unapplied: "未応募", applied: "応募済み", won: "当選🎉", lost: "落選" };
+const STATUS_LABEL = { unapplied: "未応募", applied: "応募済み", won: "当選", lost: "落選" };
 const STATUS_ORDER = ["unapplied", "applied", "won", "lost"];
 
 /* ---------------- state ---------------- */
@@ -351,7 +354,7 @@ const S = {
   store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null },
   meta: {},
   ui: {
-    q: "", cat: "すべて", sort: "rate", expanded: {},
+    q: "", cat: "すべて", sort: "model", expanded: {},
     lot: "open", service: null, carrier: null,
     jan: null, janQuery: "", showPass: {}
   }
@@ -503,26 +506,20 @@ function render() {
 
 /* ================= TAB 1: 利益表 ================= */
 function renderProfit() {
-  const items = S.profit.items || [];
-  const pos = items.filter((i) => (i.profit || 0) > 0).length;
   $("#view").innerHTML = `
     <div class="toolbar">
-      <div class="search"><span class="mag">🔍</span><input id="q" placeholder="機種・型番で検索" value="${esc(S.ui.q)}"></div>
+      <div class="search"><span class="mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><input id="q" placeholder="機種・型番で検索" value="${esc(S.ui.q)}"></div>
     </div>
     <div class="toolbar">
-      <button class="btn primary" style="flex:1" data-act="scan">📷 JANスキャン</button>
-      <button class="btn" style="flex:1" data-act="showImage">🖼️ 一覧画像</button>
-    </div>
-    <div class="summary">
-      <div class="kpi"><b>${items.length}</b><span>監視中の銘柄</span></div>
-      <div class="kpi"><b class="green">${pos}</b><span>プラス利益</span></div>
-      <div class="kpi"><b>${esc(jpDate(S.profit.date))}</b><span>基準日</span></div>
+      <button class="btn primary" style="flex:1" data-act="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1L8 4h8l1.5 2h1A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>JANスキャン</button>
+      <button class="btn" style="flex:1" data-act="showImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4 17l4.8-4.6 3.4 3.2 2.6-2.3L20 17"/></svg>一覧画像</button>
     </div>
     <div class="chips" id="cat-chips">${["すべて", "スマホ", "ゲーム機", "家電"].map((c) =>
       `<button class="chip ${S.ui.cat === c ? "on" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-    <div class="between" style="margin:2px 2px 10px">
+    <div class="between" style="margin:0 2px 8px">
       <span class="small muted" id="count-line"></span>
-      <select id="sort" class="small" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff">
+      <select id="sort" class="sort" aria-label="並び替え">
+        <option value="model" ${S.ui.sort === "model" ? "selected" : ""}>機種順</option>
         <option value="rate" ${S.ui.sort === "rate" ? "selected" : ""}>利益率順</option>
         <option value="profit" ${S.ui.sort === "profit" ? "selected" : ""}>利益額順</option>
         <option value="price" ${S.ui.sort === "price" ? "selected" : ""}>価格順</option>
@@ -549,12 +546,15 @@ function syncLine() {
 }
 function filteredItems() {
   const q = (S.ui.q || "").trim().toLowerCase();
-  return (S.profit.items || []).filter((it) => {
+  const list = (S.profit.items || []).filter((it) => {
     if (S.ui.cat !== "すべて" && itemCategory(it.id, it) !== S.ui.cat) return false;
     if (!q) return true;
     const w = (S.watchlist.items || []).filter((x) => x.id === it.id)[0] || {};
     return ((it.model || "") + " " + (it.spec || "") + " " + (w.jan || "")).toLowerCase().indexOf(q) >= 0;
-  }).sort((a, b) => {
+  });
+  // 機種順: profit-latest.json（毎朝の表と同じ並び）をそのまま使う
+  if (S.ui.sort === "model") return list;
+  return list.sort((a, b) => {
     if (S.ui.sort === "profit") return (b.profit == null ? -1e15 : b.profit) - (a.profit == null ? -1e15 : a.profit);
     if (S.ui.sort === "price") return (a.cheapest_retail == null ? 1e15 : a.cheapest_retail) - (b.cheapest_retail == null ? 1e15 : b.cheapest_retail);
     return (b.rate == null ? -1e15 : b.rate) - (a.rate == null ? -1e15 : a.rate);
@@ -617,8 +617,8 @@ function profitCard(it, forOther) {
         ${sparkline(hist)}
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}">🔗 ${esc(it.best_buyback_shop || "買取店")}で見る</button>
-        <button class="btn sm" data-act="janSearch" data-jan="${esc((S.watchlist.items || []).filter(w => w.id === it.id)[0] || {}).jan || ""}" data-model="${esc(it.model)}">🔍 価格を調べる</button>
+        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
+        <button class="btn sm" data-act="janSearch" data-jan="${esc((S.watchlist.items || []).filter(w => w.id === it.id)[0] || {}).jan || ""}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
       </div>
     </div>` : ""}
   </article>`;
@@ -668,8 +668,8 @@ window.RiekiWeb.onJan = function (jan) {
       <div class="sheet-body">
         <div class="hintbox">監視リストにこのJANの商品はまだありません。<br>Amazonで価格を確認するか、次の毎朝の利益表に追加できます。</div>
         <div class="stack" style="margin-top:12px">
-          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(code)}">🛒 Amazonで検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent(code + " 価格")}">🔍 Googleで価格を調べる</button>
+          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(code)}">Amazonで検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent(code + " 価格")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Googleで価格を調べる</button>
         </div>
       </div>`);
   }
@@ -735,7 +735,7 @@ function renderLottery() {
     <div class="subtabs">${subs.map((s) => `<button class="${S.ui.lot === s[0] ? "on" : ""}" data-act="lotTab" data-sub="${s[0]}">${s[1]} <span class="tiny">${groups[s[0]].length}</span></button>`).join("")}</div>
     <div class="row" style="margin-bottom:10px">
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
-      <button class="btn" data-act="accountTab">👤 アカウント</button>
+      <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
     ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から14日で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
     ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の抽選はありません" : S.ui.lot === "waiting" ? "結果待ちの抽選はありません" : "過去の抽選はありません"}</div>`}`;
@@ -767,9 +767,9 @@ function campCard(c) {
       }).join("") : `<div class="small muted" style="padding:8px 0">${esc(svcAliases(c.store).join(" / "))} のアカウントが未登録です。「アカウント」タブで追加すると、ここから1タップでログインできます。</div>`}
     </div>
     <div class="camp-foot">
-      <a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">🔗 応募ページ</a>
+      <a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>
       <span class="row" style="gap:6px">
-        <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">📅 期間を編集</button>
+        <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">期間を編集</button>
         ${c.local ? `<button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>` : ""}
       </span>
     </div>
@@ -839,7 +839,7 @@ function renderAccounts() {
     <div class="section-title">${esc(svc)} のアカウント ${list.length ? "(" + list.length + ")" : ""}</div>
     ${list.length ? list.map(accCard).join("") : `<div class="empty">${esc(svc)} のアカウントはまだありません<br><span class="small">「＋ サブ垢を追加する」から登録できます</span></div>`}
     <button class="btn wide" style="margin-top:6px" data-act="addAccount">＋ サブ垢を追加する</button>
-    <div class="hintbox" style="margin-top:14px">🔒 入力した電話番号・パスワード・住所は端末内（アプリの非公開領域）にだけ保存され、GitHubには送信されません。</div>`;
+    <div class="hintbox" style="margin-top:14px">入力した電話番号・パスワード・住所は端末内（アプリの非公開領域）にだけ保存され、GitHubには送信されません。</div>`;
 }
 function accCard(a) {
   const open = !!S.ui.expanded["acc-" + a.id];
@@ -861,11 +861,11 @@ function accCard(a) {
       ${accField("住所", a.address, a.address)}
       ${a.memo ? `<div class="field"><span class="lbl">メモ</span><span class="val small">${esc(a.memo)}</span></div>` : ""}
       <div class="acc-actions">
-        <button class="btn" data-act="ocr" data-id="${esc(a.id)}">📷 スクショから自動入力</button>
+        <button class="btn" data-act="ocr" data-id="${esc(a.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1L8 4h8l1.5 2h1A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>スクショから自動入力</button>
         <button class="btn" data-act="editAccount" data-id="${esc(a.id)}">✏️ 編集</button>
       </div>
       <div class="acc-actions">
-        <button class="btn primary wide" data-act="loginAcc" data-acc="${esc(a.id)}">🔑 このアカウントでログインする</button>
+        <button class="btn primary wide" data-act="loginAcc" data-acc="${esc(a.id)}">このアカウントでログインする</button>
       </div>
     </div>` : ""}
   </article>`;
@@ -875,8 +875,8 @@ function accField(label, display, raw, kind, id) {
   return `<div class="field">
     <span class="lbl">${esc(label)}</span>
     <span class="val ${isPass ? "mono" : ""}">${display ? esc(display) : '<span class="muted small">未登録</span>'}</span>
-    ${isPass ? `<button class="pass-toggle" data-act="togglePass" data-id="${esc(id)}">${display && display !== "••••••••" ? "🙈" : "👁"}</button>` : ""}
-    <button class="copy" data-act="copy" data-label="${esc(label)}" data-text="${esc(raw || "")}">📋</button>
+    ${isPass ? `<button class="pass-toggle" data-act="togglePass" data-id="${esc(id)}">${display && display !== "••••••••" ? "隠す" : "表示"}</button>` : ""}
+    <button class="copy" data-act="copy" data-label="${esc(label)}" data-text="${esc(raw || "")}" aria-label="${esc(label)}をコピー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
   </div>`;
 }
 function openAccountForm(accountId) {
@@ -886,7 +886,7 @@ function openAccountForm(accountId) {
   openSheet(`<div class="sheet-head"><h2>${a ? "アカウントを編集" : "アカウントを追加"}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
       <div class="row" style="gap:8px;margin-bottom:12px">
-        <button class="btn" style="flex:1" data-act="ocr" data-id="${esc(accountId || "")}">📷 スクショから自動入力</button>
+        <button class="btn" style="flex:1" data-act="ocr" data-id="${esc(accountId || "")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1L8 4h8l1.5 2h1A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>スクショから自動入力</button>
       </div>
       <div class="form-grid">
         <div class="form-row"><label>ラベル</label><input id="af-label" placeholder="本垢 / サブ1" value="${esc(a ? a.label : defaultLabel(svc))}"></div>
@@ -993,7 +993,7 @@ function renderSims() {
     <div class="carrier-tabs">
       ${carriers.map((c) => {
         const on = c.id === S.ui.carrier;
-        return `<button class="ctab ${on ? "on" : ""}" style="${on ? `background:${c.color};color:${c.ink || "#fff"}` : ""}" data-act="carrier" data-id="${esc(c.id)}">
+        return `<button class="ctab ${on ? "on" : ""}" data-act="carrier" data-id="${esc(c.id)}">
           <span>${esc(c.short || c.name)}</span><small>${on ? "選択中" : esc(c.name)}</small></button>`;
       }).join("")}
       <button class="ctab" data-act="addCarrier"><span>＋</span><small>追加</small></button>
@@ -1044,8 +1044,8 @@ function openSimForm(simId, presetCarrier) {
       <div class="form-row"><label>メモ</label><textarea id="sf-memo">${esc(s ? s.memo : "")}</textarea></div>
       ${s && s.history && s.history.length ? `<div class="form-row"><label>履歴</label><div class="hintbox">${s.history.map((h) => esc((h.date || "") + " " + (h.action || ""))).join("<br>")}</div></div>` : ""}
       ${s ? `<div class="stack" style="margin-top:6px">
-        <button class="btn wide" data-act="mnp" data-id="${esc(s.id)}">📄 MNP番号を発行する（${esc(carrierById(s.carrier).name)}）</button>
-        <button class="btn wide" data-act="switchCarrier" data-id="${esc(s.id)}">🔀 キャリア切替（番号ごとMNP）</button>
+        <button class="btn wide" data-act="mnp" data-id="${esc(s.id)}">MNP番号を発行する（${esc(carrierById(s.carrier).name)}）</button>
+        <button class="btn wide" data-act="switchCarrier" data-id="${esc(s.id)}">キャリア切替（番号ごとMNP）</button>
       </div>` : ""}
     </div>
     <div class="sheet-foot">
@@ -1197,7 +1197,7 @@ function openSettings() {
       <div class="hintbox">トークンは端末内にのみ保存されます。公開リポジトリなら空のままで最新データを取得できます。</div>
       <div class="stack" style="margin-top:14px">
         <button class="btn wide" data-act="savePat">トークンを保存</button>
-        <button class="btn wide" data-act="refresh">🔄 最新データを取得</button>
+        <button class="btn wide" data-act="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg>最新データを取得</button>
       </div>
       <div class="hintbox" style="margin-top:14px">個人情報（アカウント・SIM・抽選状況）はこの端末のアプリ内領域だけに保存され、GitHubには一切送信されません。</div>
     </div>`);

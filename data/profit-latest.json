@@ -84,49 +84,26 @@
       }
     },
     {
-      "id": "ip17e-256",
-      "model": "iPhone 17e 256GB",
-      "spec": "MHRQ4J/A",
-      "best_buyback": 115800,
+      "id": "ip17promax-256",
+      "model": "iPhone 17 Pro Max 256GB",
+      "spec": "MFY84J/A",
+      "best_buyback": 196000,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": 124800,
-      "cheapest_retail_shop": "ヤマダ",
-      "profit": -9000,
-      "rate": -7.21,
-      "buyback": {
-        "買取一丁目": 110000,
-        "買取商店": null,
-        "森森買取": 111000,
-        "携帯空間": 115800,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 131040,
-        "ビック": null,
-        "ヤマダ": 124800
-      }
-    },
-    {
-      "id": "ipduo-256",
-      "model": "iPhone Duo 256GB（折りたたみ）",
-      "spec": "MK244J/A",
-      "best_buyback": 354000,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 383040,
+      "cheapest_retail": 225540,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -29040,
-      "rate": -7.58,
+      "profit": -29540,
+      "rate": -13.1,
       "buyback": {
-        "買取一丁目": 354000,
+        "買取一丁目": 194000,
         "買取商店": null,
-        "森森買取": 354000,
-        "携帯空間": null,
+        "森森買取": null,
+        "携帯空間": 196000,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 383040,
+        "ヨドバシ": 225540,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 225540
       }
     },
     {
@@ -153,26 +130,26 @@
       }
     },
     {
-      "id": "ip17promax-256",
-      "model": "iPhone 17 Pro Max 256GB",
-      "spec": "MFY84J/A",
-      "best_buyback": 196000,
+      "id": "ip17e-256",
+      "model": "iPhone 17e 256GB",
+      "spec": "MHRQ4J/A",
+      "best_buyback": 115800,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": 225540,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -29540,
-      "rate": -13.1,
+      "cheapest_retail": 124800,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -9000,
+      "rate": -7.21,
       "buyback": {
-        "買取一丁目": 194000,
+        "買取一丁目": 110000,
         "買取商店": null,
-        "森森買取": null,
-        "携帯空間": 196000,
+        "森森買取": 111000,
+        "携帯空間": 115800,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 225540,
+        "ヨドバシ": 131040,
         "ビック": null,
-        "ヤマダ": 225540
+        "ヤマダ": 124800
       }
     },
     {
@@ -199,208 +176,24 @@
       }
     },
     {
-      "id": "ps5-pro",
-      "model": "PS5 Pro",
-      "spec": "CFI-7100B01",
-      "best_buyback": 235000,
+      "id": "ipduo-256",
+      "model": "iPhone Duo 256GB（折りたたみ）",
+      "spec": "MK244J/A",
+      "best_buyback": 354000,
       "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 137980,
+      "cheapest_retail": 383040,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 97020,
-      "rate": 70.31,
+      "profit": -29040,
+      "rate": -7.58,
       "buyback": {
-        "買取一丁目": 235000,
+        "買取一丁目": 354000,
         "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": 232700
-      },
-      "retail": {
-        "ヨドバシ": 137980,
-        "ビック": 137980,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "xbox-s-512",
-      "model": "Xbox Series S 512GB",
-      "spec": "EP2-10065",
-      "best_buyback": 79800,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 54900,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 24900,
-      "rate": 45.36,
-      "buyback": {
-        "買取一丁目": 79800,
-        "買取商店": null,
-        "森森買取": null,
+        "森森買取": 354000,
         "携帯空間": null,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 54900,
-        "ビック": null,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "switch-v2-grey",
-      "model": "Switch バッテリー強化版 グレー",
-      "spec": "HAD-S-KAAAA",
-      "best_buyback": 42000,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 32970,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 9030,
-      "rate": 27.39,
-      "buyback": {
-        "買取一丁目": 42000,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 32970,
-        "ビック": null,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "xbox-x",
-      "model": "Xbox Series X 1TB ディスクドライブ",
-      "spec": "EP2-63835 / RRT-00015",
-      "best_buyback": 124300,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 117980,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 6320,
-      "rate": 5.36,
-      "buyback": {
-        "買取一丁目": 124300,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 117980,
-        "ビック": null,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "switch-lite-grey",
-      "model": "Switch Lite グレー",
-      "spec": "HDH-S-GAZAA",
-      "best_buyback": 29500,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 29730,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -230,
-      "rate": -0.77,
-      "buyback": {
-        "買取一丁目": 29500,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 29730,
-        "ビック": null,
-        "ヤマダ": 29980
-      }
-    },
-    {
-      "id": "switch-lite-turquoise",
-      "model": "Switch Lite ターコイズ",
-      "spec": "HDH-S-BAZAA",
-      "best_buyback": 29000,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 29980,
-      "cheapest_retail_shop": "ヤマダ",
-      "profit": -980,
-      "rate": -3.27,
-      "buyback": {
-        "買取一丁目": 29000,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": null,
-        "ビック": null,
-        "ヤマダ": 29980
-      }
-    },
-    {
-      "id": "switch-oled-neon",
-      "model": "Switch 有機EL ネオン",
-      "spec": "HEG-S-KABAA",
-      "best_buyback": 44000,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 47980,
-      "cheapest_retail_shop": "ヤマダ",
-      "profit": -3980,
-      "rate": -8.3,
-      "buyback": {
-        "買取一丁目": 44000,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": 42500
-      },
-      "retail": {
-        "ヨドバシ": null,
-        "ビック": null,
-        "ヤマダ": 47980
-      }
-    },
-    {
-      "id": "xbox-s-1tb",
-      "model": "Xbox Series S 1TB",
-      "spec": "EP2-00650",
-      "best_buyback": 88500,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 97480,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -8980,
-      "rate": -9.21,
-      "buyback": {
-        "買取一丁目": 88500,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 97480,
-        "ビック": null,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "quest3-512",
-      "model": "Meta Quest 3 512GB",
-      "spec": "899-00594-01",
-      "best_buyback": 92500,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 102300,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -9800,
-      "rate": -9.58,
-      "buyback": {
-        "買取一丁目": 92500,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 102300,
+        "ヨドバシ": 383040,
         "ビック": null,
         "ヤマダ": null
       }
@@ -452,26 +245,49 @@
       }
     },
     {
-      "id": "ps5-de",
-      "model": "PS5 デジタル・エディション 825GB",
-      "spec": "CFI-2200B01 / 日本語専用",
-      "best_buyback": 48700,
+      "id": "switch2-za",
+      "model": "Switch 2 Pokemon LEGENDS Z-A セット",
+      "spec": "BEE-S-KB6PC",
+      "best_buyback": 56300,
       "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 55000,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -6300,
-      "rate": -11.45,
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 48700,
+        "買取一丁目": 56300,
         "買取商店": null,
         "森森買取": null,
         "携帯空間": null,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 55000,
+        "ヨドバシ": null,
         "ビック": null,
-        "ヤマダ": 55000
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "switch-oled-neon",
+      "model": "Switch 有機EL ネオン",
+      "spec": "HEG-S-KABAA",
+      "best_buyback": 44000,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 47980,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -3980,
+      "rate": -8.3,
+      "buyback": {
+        "買取一丁目": 44000,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": 42500
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": 47980
       }
     },
     {
@@ -498,24 +314,231 @@
       }
     },
     {
-      "id": "quest3s-128",
-      "model": "Meta Quest 3S 128GB",
-      "spec": "SK-1000204-01",
-      "best_buyback": 48300,
+      "id": "switch-v2-grey",
+      "model": "Switch バッテリー強化版 グレー",
+      "spec": "HAD-S-KAAAA",
+      "best_buyback": 42000,
       "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 57000,
+      "cheapest_retail": 32970,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -8700,
-      "rate": -15.26,
+      "profit": 9030,
+      "rate": 27.39,
       "buyback": {
-        "買取一丁目": 48300,
+        "買取一丁目": 42000,
         "買取商店": null,
         "森森買取": null,
         "携帯空間": null,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 57000,
+        "ヨドバシ": 32970,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "switch-lite-grey",
+      "model": "Switch Lite グレー",
+      "spec": "HDH-S-GAZAA",
+      "best_buyback": 29500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 29730,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -230,
+      "rate": -0.77,
+      "buyback": {
+        "買取一丁目": 29500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 29730,
+        "ビック": null,
+        "ヤマダ": 29980
+      }
+    },
+    {
+      "id": "switch-lite-turquoise",
+      "model": "Switch Lite ターコイズ",
+      "spec": "HDH-S-BAZAA",
+      "best_buyback": 29000,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 29980,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -980,
+      "rate": -3.27,
+      "buyback": {
+        "買取一丁目": 29000,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": 29980
+      }
+    },
+    {
+      "id": "ps5-pro",
+      "model": "PS5 Pro",
+      "spec": "CFI-7100B01",
+      "best_buyback": 235000,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 137980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 97020,
+      "rate": 70.31,
+      "buyback": {
+        "買取一丁目": 235000,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": 232700
+      },
+      "retail": {
+        "ヨドバシ": 137980,
+        "ビック": 137980,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "ps5-slim-disc",
+      "model": "PS5 Slim ディスクドライブ 1TB",
+      "spec": "CFI-2000A01",
+      "best_buyback": 122500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 122500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "ps5-de",
+      "model": "PS5 デジタル・エディション 825GB",
+      "spec": "CFI-2200B01 / 日本語専用",
+      "best_buyback": 48700,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 55000,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -6300,
+      "rate": -11.45,
+      "buyback": {
+        "買取一丁目": 48700,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 55000,
+        "ビック": null,
+        "ヤマダ": 55000
+      }
+    },
+    {
+      "id": "xbox-x",
+      "model": "Xbox Series X 1TB ディスクドライブ",
+      "spec": "EP2-63835 / RRT-00015",
+      "best_buyback": 124300,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 117980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 6320,
+      "rate": 5.36,
+      "buyback": {
+        "買取一丁目": 124300,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 117980,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "xbox-s-1tb",
+      "model": "Xbox Series S 1TB",
+      "spec": "EP2-00650",
+      "best_buyback": 88500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 97480,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -8980,
+      "rate": -9.21,
+      "buyback": {
+        "買取一丁目": 88500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 97480,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "xbox-s-512",
+      "model": "Xbox Series S 512GB",
+      "spec": "EP2-10065",
+      "best_buyback": 79800,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 54900,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 24900,
+      "rate": 45.36,
+      "buyback": {
+        "買取一丁目": 79800,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 54900,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "quest3-512",
+      "model": "Meta Quest 3 512GB",
+      "spec": "899-00594-01",
+      "best_buyback": 92500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 102300,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -9800,
+      "rate": -9.58,
+      "buyback": {
+        "買取一丁目": 92500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 102300,
         "ビック": null,
         "ヤマダ": null
       }
@@ -544,40 +567,40 @@
       }
     },
     {
-      "id": "switch2-za",
-      "model": "Switch 2 Pokemon LEGENDS Z-A セット",
-      "spec": "BEE-S-KB6PC",
-      "best_buyback": 56300,
+      "id": "quest3s-128",
+      "model": "Meta Quest 3S 128GB",
+      "spec": "SK-1000204-01",
+      "best_buyback": 48300,
       "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 57000,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -8700,
+      "rate": -15.26,
       "buyback": {
-        "買取一丁目": 56300,
+        "買取一丁目": 48300,
         "買取商店": null,
         "森森買取": null,
         "携帯空間": null,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 57000,
         "ビック": null,
         "ヤマダ": null
       }
     },
     {
-      "id": "ps5-slim-disc",
-      "model": "PS5 Slim ディスクドライブ 1TB",
-      "spec": "CFI-2000A01",
-      "best_buyback": 122500,
+      "id": "steamdeck-oled-1tb",
+      "model": "Steam Deck OLED 1TB",
+      "spec": "Steam直販",
+      "best_buyback": 164900,
       "best_buyback_shop": "買取一丁目",
       "cheapest_retail": null,
       "cheapest_retail_shop": null,
       "profit": null,
       "rate": null,
       "buyback": {
-        "買取一丁目": 122500,
+        "買取一丁目": 164900,
         "買取商店": null,
         "森森買取": null,
         "携帯空間": null,
@@ -601,29 +624,6 @@
       "rate": null,
       "buyback": {
         "買取一丁目": 138100,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": null,
-        "ビック": null,
-        "ヤマダ": null
-      }
-    },
-    {
-      "id": "steamdeck-oled-1tb",
-      "model": "Steam Deck OLED 1TB",
-      "spec": "Steam直販",
-      "best_buyback": 164900,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
-      "buyback": {
-        "買取一丁目": 164900,
         "買取商店": null,
         "森森買取": null,
         "携帯空間": null,

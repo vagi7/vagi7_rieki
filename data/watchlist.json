@@ -1,5 +1,5 @@
 {
-  "_comment": "毎朝の定点観測リスト（2026-12-02 v2：スマホ→ゲーム機→家電）。ここを直せば翌朝から表の銘柄が変わる。price_hint は前回実測の目安（初回検索用）。",
+  "_comment": "毎朝の定点観測リスト（2026-12-02 v3：スマホ→ゲーム機は機種順、家電は利益率順で表示）。ここを直せば翌朝から表の銘柄と並び順が変わる。price_hint は前回実測の目安（初回検索用）。items の並び順が スマホ・ゲーム機 の「機種順」になります。",
   "shops_retail": [
     "ヨドバシ",
     "ビック",
@@ -14,17 +14,6 @@
   ],
   "items": [
     {
-      "id": "ip18promax-256",
-      "category": "スマホ",
-      "model": "iPhone 18 Pro Max 256GB",
-      "spec": "MJX54J/A",
-      "jan": "",
-      "yamada_q": "MJX54J/A",
-      "bic_q": "MJX54J/A",
-      "yodo_q": "iPhone 18 Pro Max 256GB",
-      "chome_q": "MJX54J/A"
-    },
-    {
       "id": "ip18pro-256",
       "category": "スマホ",
       "model": "iPhone 18 Pro 256GB",
@@ -36,26 +25,15 @@
       "chome_q": "MJR74J/A"
     },
     {
-      "id": "ipduo-256",
+      "id": "ip18promax-256",
       "category": "スマホ",
-      "model": "iPhone Duo 256GB（折りたたみ）",
-      "spec": "MK244J/A",
+      "model": "iPhone 18 Pro Max 256GB",
+      "spec": "MJX54J/A",
       "jan": "",
-      "yamada_q": "MK244J/A",
-      "bic_q": "MK244J/A",
-      "yodo_q": "iPhone Duo 256GB（折りたたみ）",
-      "chome_q": "MK244J/A"
-    },
-    {
-      "id": "ip17promax-256",
-      "category": "スマホ",
-      "model": "iPhone 17 Pro Max 256GB",
-      "spec": "MFY84J/A",
-      "jan": "",
-      "yamada_q": "MFY84J/A",
-      "bic_q": "MFY84J/A",
-      "yodo_q": "iPhone 17 Pro Max 256GB",
-      "chome_q": "MFY84J/A"
+      "yamada_q": "MJX54J/A",
+      "bic_q": "MJX54J/A",
+      "yodo_q": "iPhone 18 Pro Max 256GB",
+      "chome_q": "MJX54J/A"
     },
     {
       "id": "ip17pro-256",
@@ -67,6 +45,17 @@
       "bic_q": "MG874J/A",
       "yodo_q": "iPhone 17 Pro 256GB",
       "chome_q": "MG874J/A"
+    },
+    {
+      "id": "ip17promax-256",
+      "category": "スマホ",
+      "model": "iPhone 17 Pro Max 256GB",
+      "spec": "MFY84J/A",
+      "jan": "",
+      "yamada_q": "MFY84J/A",
+      "bic_q": "MFY84J/A",
+      "yodo_q": "iPhone 17 Pro Max 256GB",
+      "chome_q": "MFY84J/A"
     },
     {
       "id": "ip17-256",
@@ -100,6 +89,17 @@
       "bic_q": "MG274J/A",
       "yodo_q": "iPhone Air 256GB",
       "chome_q": "MG274J/A"
+    },
+    {
+      "id": "ipduo-256",
+      "category": "スマホ",
+      "model": "iPhone Duo 256GB（折りたたみ）",
+      "spec": "MK244J/A",
+      "jan": "",
+      "yamada_q": "MK244J/A",
+      "bic_q": "MK244J/A",
+      "yodo_q": "iPhone Duo 256GB（折りたたみ）",
+      "chome_q": "MK244J/A"
     },
     {
       "id": "switch2",
@@ -138,6 +138,18 @@
       "chome_q": "BEE-S-KB6PC"
     },
     {
+      "id": "switch-oled-neon",
+      "category": "ゲーム機",
+      "model": "Switch 有機EL ネオン",
+      "spec": "HEG-S-KABAA",
+      "jan": "4902370548501",
+      "yamada_q": "HEG-S-KABAA",
+      "bic_q": "HEG-S-KABAA",
+      "yodo_q": "Switch 有機EL ネオン",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_q": "HEG-S-KABAA"
+    },
+    {
       "id": "switch-oled-white",
       "category": "ゲーム機",
       "model": "Switch 有機EL ホワイト",
@@ -150,16 +162,16 @@
       "chome_q": "HEG-S-KAAAA"
     },
     {
-      "id": "switch-oled-neon",
+      "id": "switch-v2-grey",
       "category": "ゲーム機",
-      "model": "Switch 有機EL ネオン",
-      "spec": "HEG-S-KABAA",
-      "jan": "4902370548501",
-      "yamada_q": "HEG-S-KABAA",
-      "bic_q": "HEG-S-KABAA",
-      "yodo_q": "Switch 有機EL ネオン",
+      "model": "Switch バッテリー強化版 グレー",
+      "spec": "HAD-S-KAAAA",
+      "jan": "4902370551198",
+      "yamada_q": "HAD-S-KAAAA",
+      "bic_q": "HAD-S-KAAAA",
+      "yodo_q": "Switch バッテリー強化版 グレー",
       "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HEG-S-KABAA"
+      "chome_q": "HAD-S-KAAAA"
     },
     {
       "id": "switch-lite-grey",
@@ -186,29 +198,6 @@
       "chome_q": "HDH-S-BAZAA"
     },
     {
-      "id": "switch-v2-grey",
-      "category": "ゲーム機",
-      "model": "Switch バッテリー強化版 グレー",
-      "spec": "HAD-S-KAAAA",
-      "jan": "4902370551198",
-      "yamada_q": "HAD-S-KAAAA",
-      "bic_q": "HAD-S-KAAAA",
-      "yodo_q": "Switch バッテリー強化版 グレー",
-      "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HAD-S-KAAAA"
-    },
-    {
-      "id": "ps5-de",
-      "category": "ゲーム機",
-      "model": "PS5 デジタル・エディション 825GB",
-      "spec": "CFI-2200B01",
-      "jan": "4948872417419",
-      "yamada_q": "CFI-2200B01",
-      "bic_q": "CFI-2200B01",
-      "yodo_q": "PS5 デジタル・エディション 825GB 日本語専用",
-      "chome_q": "CFI-2200B01"
-    },
-    {
       "id": "ps5-pro",
       "category": "ゲーム機",
       "model": "PS5 Pro",
@@ -231,6 +220,17 @@
       "chome_q": "CFI-2000A01"
     },
     {
+      "id": "ps5-de",
+      "category": "ゲーム機",
+      "model": "PS5 デジタル・エディション 825GB",
+      "spec": "CFI-2200B01",
+      "jan": "4948872417419",
+      "yamada_q": "CFI-2200B01",
+      "bic_q": "CFI-2200B01",
+      "yodo_q": "PS5 デジタル・エディション 825GB 日本語専用",
+      "chome_q": "CFI-2200B01"
+    },
+    {
       "id": "xbox-x",
       "category": "ゲーム機",
       "model": "Xbox Series X 1TB ディスクドライブ",
@@ -241,18 +241,6 @@
       "yodo_q": "Xbox Series X 1TB ディスクドライブ",
       "chome_cat": "20507183",
       "chome_q": "EP2-63835 / RRT-00015"
-    },
-    {
-      "id": "xbox-s-512",
-      "category": "ゲーム機",
-      "model": "Xbox Series S 512GB",
-      "spec": "EP2-10065",
-      "jan": "4549576250632",
-      "yamada_q": "EP2-10065",
-      "bic_q": "EP2-10065",
-      "yodo_q": "Xbox Series S 512GB",
-      "chome_cat": "20507183",
-      "chome_q": "EP2-10065"
     },
     {
       "id": "xbox-s-1tb",
@@ -267,6 +255,18 @@
       "chome_q": "EP2-00650"
     },
     {
+      "id": "xbox-s-512",
+      "category": "ゲーム機",
+      "model": "Xbox Series S 512GB",
+      "spec": "EP2-10065",
+      "jan": "4549576250632",
+      "yamada_q": "EP2-10065",
+      "bic_q": "EP2-10065",
+      "yodo_q": "Xbox Series S 512GB",
+      "chome_cat": "20507183",
+      "chome_q": "EP2-10065"
+    },
+    {
       "id": "quest3-512",
       "category": "ゲーム機",
       "model": "Meta Quest 3 512GB",
@@ -277,18 +277,6 @@
       "yodo_q": "Meta Quest 3 512GB",
       "chome_cat": "20374643",
       "chome_q": "899-00594-01"
-    },
-    {
-      "id": "quest3s-128",
-      "category": "ゲーム機",
-      "model": "Meta Quest 3S 128GB",
-      "spec": "SK-1000204-01",
-      "jan": "0815820025238",
-      "yamada_q": "SK-1000204-01",
-      "bic_q": "SK-1000204-01",
-      "yodo_q": "Meta Quest 3S 128GB",
-      "chome_cat": "20374643",
-      "chome_q": "SK-1000204-01"
     },
     {
       "id": "quest3s-256",
@@ -303,15 +291,16 @@
       "chome_q": "SK-1000210-01"
     },
     {
-      "id": "steamdeck-oled-512",
+      "id": "quest3s-128",
       "category": "ゲーム機",
-      "model": "Steam Deck OLED 512GB",
-      "spec": "Steam直販",
-      "jan": "0814585022605",
-      "yamada_q": "Steam Deck OLED 512GB",
-      "bic_q": "Steam Deck OLED 512GB",
-      "yodo_q": "Steam Deck OLED 512GB",
-      "chome_q": "Steam直販"
+      "model": "Meta Quest 3S 128GB",
+      "spec": "SK-1000204-01",
+      "jan": "0815820025238",
+      "yamada_q": "SK-1000204-01",
+      "bic_q": "SK-1000204-01",
+      "yodo_q": "Meta Quest 3S 128GB",
+      "chome_cat": "20374643",
+      "chome_q": "SK-1000204-01"
     },
     {
       "id": "steamdeck-oled-1tb",
@@ -322,6 +311,17 @@
       "yamada_q": "Steam Deck OLED 1TB",
       "bic_q": "Steam Deck OLED 1TB",
       "yodo_q": "Steam Deck OLED 1TB",
+      "chome_q": "Steam直販"
+    },
+    {
+      "id": "steamdeck-oled-512",
+      "category": "ゲーム機",
+      "model": "Steam Deck OLED 512GB",
+      "spec": "Steam直販",
+      "jan": "0814585022605",
+      "yamada_q": "Steam Deck OLED 512GB",
+      "bic_q": "Steam Deck OLED 512GB",
+      "yodo_q": "Steam Deck OLED 512GB",
       "chome_q": "Steam直販"
     },
     {
