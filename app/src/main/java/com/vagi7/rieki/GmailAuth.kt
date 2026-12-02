@@ -70,9 +70,11 @@ class GmailAuth(context: Context) {
      * UI スレッド以外から呼ぶこと。結果は JSON で返す。
      */
     fun connect(clientId: String, clientSecret: String): JSONObject {
-        val cid = clientId.trim()
+        // 設定画面で空のまま押された場合は、保存済みのID/シークレットを使う
+        val cid = clientId.trim().ifBlank { this.clientId() }
+        val secret = clientSecret.trim().ifBlank { prefs.getString(KEY_CLIENT_SECRET, "") ?: "" }
         if (cid.isBlank()) return error("クライアントIDが未入力です（設定 → Gmail連携）")
-        saveClient(cid, clientSecret)
+        saveClient(cid, secret)
 
         val verifier = randomUrlSafe(64)
         val challenge = base64Url(sha256(verifier))
@@ -157,12 +159,12 @@ class GmailAuth(context: Context) {
                 return error("state が一致しません（もう一度お試しください）")
             }
 
-            val token = exchangeCode(cid, clientSecret.trim(), code, verifier, redirect)
+            val token = exchangeCode(cid, secret, code, verifier, redirect)
             if (token == null) return error("トークン交換に失敗しました。クライアントID/シークレットと、OAuthクライアントの種類（デスクトップ アプリ）を確認してください")
             val email = fetchEmail(token.access)
             prefs.edit()
                 .putString(KEY_CLIENT_ID, cid)
-                .putString(KEY_CLIENT_SECRET, clientSecret.trim())
+                .putString(KEY_CLIENT_SECRET, secret)
                 .putString(KEY_ACCESS, token.access)
                 .putString(KEY_REFRESH, token.refresh)
                 .putLong(KEY_EXPIRES, token.expiresAt)
