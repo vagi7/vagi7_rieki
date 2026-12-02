@@ -7,3 +7,4 @@ captures/
 .DS_Store
 *.jks
 *.keystore
+.kotlin/

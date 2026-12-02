@@ -6,8 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -42,6 +44,7 @@ class LoginBrowserActivity : ComponentActivity() {
     private var autoFilled = false
     private var passcodeTried = false
     private var mode: String = ""
+    private var startUrl: String = ""
     private var linksPending = false
     private var linksAttemptSilent = false
     private var linksAutoRetries = 0
@@ -51,13 +54,26 @@ class LoginBrowserActivity : ComponentActivity() {
     private val bg = Executors.newSingleThreadExecutor()
     private val gmail by lazy { GmailAuth(this) }
 
+    // v2.3: クリップボードの6桁コードをブラウザ画面へ自動入力する
+    private var autoCodeEnabled = true
+    private var lastAutoCode: String? = null
+    private var passHint: LinearLayout? = null
+    private lateinit var clipManager: ClipboardManager
+
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
+        if (!autoCodeEnabled) return@OnPrimaryClipChangedListener
+        // コピー直後はアプリにフォーカスが無く読めない端末があるので、戻ってから再確認する
+        if (this@LoginBrowserActivity::webView.isInitialized) webView.post { tryClipboardPasscode() }
+    }
+
     private data class Fields(
         val email: String = "",
         val password: String = "",
         val phone: String = "",
         val name: String = "",
         val birthday: String = "",
-        val label: String = ""
+        val label: String = "",
+        val keepSession: Boolean = false
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +82,9 @@ class LoginBrowserActivity : ComponentActivity() {
         fields = parseFields(intent.getStringExtra(EXTRA_FIELDS))
         mode = intent.getStringExtra(EXTRA_MODE) ?: ""
         val url = intent.getStringExtra(EXTRA_URL) ?: "https://www.google.com/"
+        // 設定の「コードをコピーしたら自動入力」を尊重（既定はON）
+        autoCodeEnabled = getSharedPreferences(LocalStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString("autoPasscode", null)?.trim() != "false"
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -75,6 +94,7 @@ class LoginBrowserActivity : ComponentActivity() {
 
         container.addView(buildTopBar())
         container.addView(buildChipRow())
+        container.addView(buildPassHint())
 
         webView = WebView(this).apply {
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
@@ -94,19 +114,22 @@ class LoginBrowserActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
+                    if (fields.keepSession) CookieManager.getInstance().flush()
                     // アカウントから開いた場合は、ログイン画面が現れるまで自動入力を試す
                     if (!autoFilled && (fields.email.isNotBlank() || fields.password.isNotBlank())) {
                         autofill(silent = true)
                     }
-                    // パスコード画面なら、Gmail連携済みのときだけ自動で拾う
-                    if (!passcodeTried) {
-                        view.evaluateJavascript("($PASS_INPUT_JS)?'yes':'no'") { result ->
-                            if (result?.contains("yes") == true) {
-                                passcodeTried = true
-                                if (gmail.isConnected()) {
-                                    view.postDelayed({ fillPasscode(auto = true) }, 900)
-                                }
-                            }
+                    // パスコード画面かを毎回見て、ヒントバーとクリップボード自動入力を出す
+                    view.evaluateJavascript("($PASS_INPUT_JS)?'yes':'no'") { result ->
+                        val hasPass = result?.contains("yes") == true
+                        passHint?.visibility = if (hasPass) View.VISIBLE else View.GONE
+                        if (hasPass && !passcodeTried && gmail.isConnected()) {
+                            // Gmail連携済みなら最新メールの6桁コード（従来の動き）
+                            passcodeTried = true
+                            view.postDelayed({ fillPasscode(auto = true) }, 900)
+                        } else if (hasPass) {
+                            // 未連携でも、コピー済みの6桁コードがあればすぐ入れる
+                            tryClipboardPasscode()
                         }
                     }
                     // LinksMate: ログイン後のマイページに来たら自動で回線を取り込む
@@ -126,22 +149,51 @@ class LoginBrowserActivity : ComponentActivity() {
         container.addView(webView)
         setContentView(container)
 
+        clipManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipManager.addPrimaryClipChangedListener(clipListener)
+
         ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
-        // セッション分離: 開くたびに Cookie を消してから読み込む
+        // セッション分離: Amazon/プレバンなど「1アカウントだけ」のサイトは
+        // Cookieを絶対に消さずログイン状態を維持する（keepSession）。
+        // それ以外（ポケセンのアカウント切替など）も、開くサイトのCookieだけ消して
+        // 他のサイトのログインが巻き添えで消えないようにする。
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.setAcceptThirdPartyCookies(webView, true)
-        cm.removeAllCookies {
-            runOnUiThread {
-                cm.flush()
-                webView.loadUrl(url)
+        if (fields.keepSession) {
+            webView.loadUrl(url)
+        } else {
+            runCatching { clearSiteCookies(url) }
+            cm.flush()
+            webView.loadUrl(url)
+        }
+    }
+
+    /** url のホストに属するCookieだけを期限切れにする（他サイトのセッションは残す）。 */
+    private fun clearSiteCookies(url: String) {
+        if (!url.startsWith("http")) return
+        val host = runCatching { Uri.parse(url).host ?: "" }.getOrDefault("")
+        if (host.isBlank()) return
+        val cm = CookieManager.getInstance()
+        val cookies = cm.getCookie(url) ?: return
+        val names = cookies.split(";").map { it.trim().substringBefore("=") }.filter { it.isNotBlank() }.distinct()
+        if (names.isEmpty()) return
+        val parts = host.split(".")
+        val domains = linkedSetOf(host)
+        if (parts.size >= 2) domains.add(parts.takeLast(2).joinToString("."))
+        if (parts.size >= 3) domains.add(parts.takeLast(3).joinToString("."))
+        names.forEach { name ->
+            domains.forEach { d ->
+                cm.setCookie("https://$d/", "$name=; Max-Age=0; Path=/")
+                cm.setCookie("https://$d/", "$name=; Max-Age=0; Path=/; Domain=.$d")
             }
         }
+        cm.flush()
     }
 
     private fun buildTopBar(): LinearLayout {
@@ -163,10 +215,33 @@ class LoginBrowserActivity : ComponentActivity() {
         bar.addView(chipButton(if (mode == MODE_LINKSMATE) "⚡ 回線を取り込む" else "⚡ コード", primary = false) {
             if (mode == MODE_LINKSMATE) extractLinksmate() else fillPasscode()
         })
+        if (mode != MODE_LINKSMATE) {
+            bar.addView(chipButton("📧 Gmail", primary = false) { openGmail() })
+        }
         bar.addView(chipButton("自動入力", primary = true) { autofill() })
-        bar.addView(chipButton("🍪 クリア", primary = false) { clearCookies() })
+        bar.addView(chipButton("🍪", primary = false) { clearCookies() })
         bar.addView(chipButton("✕", primary = false) { finish() })
         return bar
+    }
+
+    /** パスコード画面で出すヒント行。Gmailでコードを見てコピー→戻るだけで入力できる。 */
+    private fun buildPassHint(): LinearLayout {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(6), dp(8), dp(6))
+            setBackgroundColor(Color.parseColor("#FFF3D6"))
+            visibility = View.GONE
+        }
+        row.addView(TextView(this).apply {
+            text = "📧 6桁コードをコピーすると自動入力されます"
+            textSize = 11.5f
+            setTextColor(Color.parseColor("#7A5200"))
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        row.addView(chipButton("Gmailを開く", primary = false) { openGmail() })
+        passHint = row
+        return row
     }
 
     private fun buildChipRow(): HorizontalScrollView {
@@ -303,7 +378,7 @@ class LoginBrowserActivity : ComponentActivity() {
                 else toast("入力欄が見つかりませんでした（$code）")
             }
         } else {
-            toast("Gmail未連携です。設定 → Gmail連携 でつなぐと自動で拾えます（コードをコピーして⚡でもOK）")
+            toast("メールで届いた6桁コードをコピーしてから、もう一度お試しください（コピーすると自動入力されます）")
         }
     }
 
@@ -329,11 +404,47 @@ class LoginBrowserActivity : ComponentActivity() {
         webView.evaluateJavascript(js) { result -> onDone(result?.contains("filled") == true) }
     }
 
-    private fun clipboardCode(): String? {        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = cm.primaryClip ?: return null
+    private fun clipboardCode(): String? {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = try { cm.primaryClip } catch (e: Exception) { null } ?: return null
         if (clip.itemCount == 0) return null
         val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return null
         return Regex("(?<![0-9])([0-9]{6})(?![0-9])").find(text)?.groupValues?.get(1)
+    }
+
+    /** クリップボードの6桁コードを、パスコード入力欄に自動で入れる（v2.3）。 */
+    private fun tryClipboardPasscode() {
+        if (!autoCodeEnabled) return
+        val code = clipboardCode() ?: return
+        if (code == lastAutoCode) return
+        webView.evaluateJavascript("($PASS_INPUT_JS)?'yes':'no'") { result ->
+            if (result?.contains("yes") != true) return@evaluateJavascript
+            lastAutoCode = code
+            injectPasscode(code) { filled ->
+                if (filled) {
+                    passHint?.visibility = View.GONE
+                    toast("認証コード $code を自動入力しました（送信はしていません）")
+                }
+            }
+        }
+    }
+
+    /** Gmailを外部ブラウザで開く。ログイン済みのChromeならそのまま受信トレイが出る。 */
+    private fun openGmail() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mail.google.com/")))
+            toast("Gmailで6桁コードをコピーして戻ってください。自動で入力します")
+        } catch (e: Exception) {
+            toast("ブラウザを開けませんでした。メールアプリからコードをコピーしてください")
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Gmail等から戻ってきた瞬間にクリップボードを確認する
+        if (hasFocus && autoCodeEnabled && this@LoginBrowserActivity::webView.isInitialized) {
+            webView.postDelayed({ tryClipboardPasscode() }, 300)
+        }
     }
 
     // ---- v2.1: LinksMate の回線取り込み -----------------------------------
@@ -414,23 +525,51 @@ class LoginBrowserActivity : ComponentActivity() {
         return true
     }
 
-    private fun clearCookies() {        val cm = CookieManager.getInstance()
-        cm.removeAllCookies {
-            runOnUiThread {
-                cm.flush()
-                webView.clearCache(true)
-                webView.reload()
-                Toast.makeText(this, "Cookieを削除しました", Toast.LENGTH_SHORT).show()
-            }
+    private fun clearCookies() {
+        // ログイン維持サイトは、誤タップでログアウトしないよう確認してから解除する
+        if (fields.keepSession) {
+            confirmLogout()
+            return
         }
+        val cm = CookieManager.getInstance()
+        val url = webView.url ?: startUrl
+        runCatching { clearSiteCookies(url) }
+        cm.flush()
+        webView.reload()
+        Toast.makeText(this, "このサイトのCookieを削除しました", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun confirmLogout() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("ログアウト")
+            .setMessage("このサイトのログイン状態を解除しますか？\n（次回もう一度ログインが必要になります。保存したID・メモは残ります）")
+            .setPositiveButton("ログアウト") { _, _ ->
+                runCatching { clearSiteCookies(webView.url ?: startUrl) }
+                CookieManager.getInstance().flush()
+                webView.reload()
+                toast("ログアウトしました")
+            }
+            .setNegativeButton("キャンセル", null)
+            .show()
     }
 
     override fun onBackPressed() {
         if (webView.canGoBack()) webView.goBack() else finish()
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (fields.keepSession) runCatching { CookieManager.getInstance().flush() }
+    }
+
+    override fun finish() {
+        if (fields.keepSession) runCatching { CookieManager.getInstance().flush() }
+        super.finish()
+    }
+
     override fun onDestroy() {
         bg.shutdownNow()
+        runCatching { clipManager.removePrimaryClipChangedListener(clipListener) }
         webView.destroy()
         super.onDestroy()
     }
@@ -445,7 +584,8 @@ class LoginBrowserActivity : ComponentActivity() {
                 phone = o.optString("phone"),
                 name = o.optString("name"),
                 birthday = o.optString("birthday"),
-                label = o.optString("label")
+                label = o.optString("label"),
+                keepSession = o.optBoolean("keepSession", false)
             )
         }.getOrElse { Fields() }
     }

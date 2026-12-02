@@ -184,7 +184,15 @@ class BarcodeScannerActivity : ComponentActivity() {
     }
 }
 
-/** ML Kit バーコード解析（EAN-13/JAN・EAN-8・UPC）。 */
+/**
+ * ML Kit バーコード解析（EAN-13/JAN・EAN-8・UPC）。
+ *
+ * 8桁（EAN-8）は、13桁JANの部分読み（先頭8桁だけ）でもチェックデジットが
+ * 偶然正しくなってしまうことがあり、誤った商品を開いてしまう。
+ * そのため
+ *  - 13桁EAN-13 / UPC-A(12桁) を最優先（同じフレームにあればそちらを採用）
+ *  - 8桁は「続けて2回同じ値」が読めたときだけ採用する
+ */
 private class BarcodeAnalyzer(private val onFound: (String) -> Unit) : ImageAnalysis.Analyzer {
 
     private val scanner = BarcodeScanning.getClient(
@@ -197,6 +205,8 @@ private class BarcodeAnalyzer(private val onFound: (String) -> Unit) : ImageAnal
             .build()
     )
     private var busy = false
+    private var eightCandidate: String? = null
+    private var eightCount = 0
 
     override fun analyze(imageProxy: ImageProxy) {
         if (busy) { imageProxy.close(); return }
@@ -205,12 +215,41 @@ private class BarcodeAnalyzer(private val onFound: (String) -> Unit) : ImageAnal
         busy = true
         val input = InputImage.fromMediaImage(media, imageProxy.imageInfo.rotationDegrees)
         scanner.process(input)
-            .addOnSuccessListener { codes ->
-                codes.firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue?.let(onFound)
-            }
+            .addOnSuccessListener { codes -> handle(codes) }
             .addOnCompleteListener {
                 busy = false
                 imageProxy.close()
             }
+    }
+
+    private fun handle(codes: List<Barcode>) {
+        val reads = codes.mapNotNull { b ->
+            val v = b.rawValue?.trim()?.replace(" ", "") ?: return@mapNotNull null
+            if (v.isBlank() || v.any { !it.isDigit() }) null else Triple(b.format, v, v.length)
+        }
+        if (reads.isEmpty()) {
+            eightCandidate = null
+            eightCount = 0
+            return
+        }
+        // 13桁（EAN-13/GTIN）を最優先。UPC-Aは先頭に0を付けて13桁として扱う。
+        reads.firstOrNull { it.third == 13 }?.let {
+            if (it.first == Barcode.FORMAT_EAN_13 || it.first == Barcode.FORMAT_UPC_A) { onFound(it.second); return }
+        }
+        reads.firstOrNull { it.third == 12 && it.first == Barcode.FORMAT_UPC_A }?.let { onFound(it.second); return }
+        // 8桁は部分読みの可能性があるので、連続2回同じ値を要求する
+        val eight = reads.firstOrNull { it.third == 8 }?.second
+        if (eight == null) {
+            eightCandidate = null
+            eightCount = 0
+            return
+        }
+        if (!eight.equals(eightCandidate)) {
+            eightCandidate = eight
+            eightCount = 1
+            return
+        }
+        eightCount++
+        if (eightCount >= 2) onFound(eight)
     }
 }
