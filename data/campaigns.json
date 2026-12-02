@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "updated_at": "2026-12-02T17:45:00+09:00",
   "campaigns": [
     {
       "id": "pokecen-lottery-list",
@@ -18,28 +19,68 @@
       "note": "電話番号認証や応募手順の確認用。"
     },
     {
-      "id": "amazon-pokeca-invite",
-      "title": "Amazon ポケモンカード 招待販売",
+      "id": "amazon-B0GXCRBL5J",
+      "title": "ポケカ 30th CELEBRATION BOX（¥7,216）",
       "store": "Amazon",
       "type": "招待",
-      "url": "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0",
-      "note": "「招待をリクエストする」ボタンがある商品を探す。"
+      "url": "https://www.amazon.co.jp/dp/B0GXCRBL5J",
+      "note": "12/2 新規リクエスト済み（招待メールは48時間有効・12か月間対象）"
     },
     {
-      "id": "amazon-onepiece-invite",
-      "title": "Amazon ONE PIECEカード 招待販売",
+      "id": "amazon-B0GXCM4BCZ",
+      "title": "ポケカ 30th プレミアムデッキセット エーフィ・ブラッキー（¥6,201）",
       "store": "Amazon",
       "type": "招待",
-      "url": "https://www.amazon.co.jp/s?k=ONE+PIECE+%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0",
-      "note": "BOX販売の招待リクエストをチェック。"
+      "url": "https://www.amazon.co.jp/dp/B0GXCM4BCZ",
+      "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）"
     },
     {
-      "id": "amazon-op15",
-      "title": "ONE PIECE OP-15 BOX（招待販売）",
+      "id": "amazon-B0F18J2CJF",
+      "title": "ポケカ メガブレイブ BOX（¥5,412）",
       "store": "Amazon",
       "type": "招待",
-      "url": "https://www.amazon.co.jp/dp/B0G2VKBZML/",
-      "note": "出荷元・販売元がAmazon.co.jpの出品で招待をリクエスト。"
+      "url": "https://www.amazon.co.jp/dp/B0F18J2CJF",
+      "note": "12/2 すでにリクエスト済みを確認（72時間有効・12か月間対象）"
+    },
+    {
+      "id": "amazon-B0FLCWJ1VK",
+      "title": "ポケカ MEGAドリームex BOX（¥5,500）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0FLCWJ1VK",
+      "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）"
+    },
+    {
+      "id": "amazon-B0GXCPF84C",
+      "title": "ポケカ 30th カードセット モクロー・ニャビー・アシマリ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCPF84C",
+      "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）"
+    },
+    {
+      "id": "amazon-B0HMZ9WLVZ",
+      "title": "ワンピカ EAST BLUE【EB-06】BOX（¥5,782）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0HMZ9WLVZ",
+      "note": "12/2 新規リクエスト済み（予約商品・78時間有効・12か月間対象）"
+    },
+    {
+      "id": "amazon-B0FX7X71KK",
+      "title": "ワンピカ 受け継がれる意志【OP-13】BOX（¥5,280）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0FX7X71KK",
+      "note": "12/2 新規リクエスト済み（48時間有効・12か月間対象）"
+    },
+    {
+      "id": "amazon-B0G6J9VPN2",
+      "title": "ワンピカ スタートデッキEX ルフィ＆エース【ST-30】（¥1,980）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0G6J9VPN2",
+      "note": "12/2 新規リクエスト済み（48時間有効・12か月間対象）"
     }
   ]
 }
