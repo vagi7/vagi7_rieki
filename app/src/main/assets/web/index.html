@@ -1404,13 +1404,18 @@ window.RiekiWeb.onLinksImport = function (json) {
       if (code) { ex.mnpCode = code; ex.mnpNumber = code; }
       if (x.mnpExpiry) ex.mnpExpiry = x.mnpExpiry;
       if (ex.mnpCode && ex.status !== "canceled") ex.status = "mnp";
-      if (!ex.label || /^グループ\d*$/.test(ex.label)) ex.label = x.group ? "グループ" + x.group : ex.label;
+      if (x.group) ex.group = String(x.group).replace(/^グループ\s*/, "");
+      if (!ex.label || /^(グループ\d*|Links\s+0[6-9]0-.*)$/.test(ex.label)) {
+        ex.label = ex.group ? "グループ" + ex.group : ex.label;
+      }
       updated++;
       return;
     }
+    const grp = x.group ? String(x.group).replace(/^グループ\s*/, "") : "";
     S.store.sims.push({
       id: uid(), carrier: "linksmate",
-      label: x.group ? "グループ" + x.group : "Links " + num,
+      label: grp ? "グループ" + grp : "Links " + num,
+      group: grp,
       number: num, simType: x.simType || "", contractDate: todayStr(),
       store: "", ownerName: "", deviceName: "", mnpNumber: code, mnpCode: code,
       mnpExpiry: x.mnpExpiry || "",
@@ -1502,10 +1507,11 @@ function simRow(s) {
   const mark = canceled ? "✖" : (mnp ? "★" : "☆");
   const code = simMnpCode(s);
   const days = daysSince(s.contractDate);
+  const grpTxt = s.group ? " ・ グループ" + s.group : "";
   return `<article class="card" style="padding:0;margin-bottom:8px">
     <div class="sim-row ${mnp ? "mnp" : ""}" data-act="openSim" data-id="${esc(s.id)}">
       <span class="sim-mark ${mnp ? "mnp" : ""}">${mark}</span>
-      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}</span>
+      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}${esc(grpTxt)}</span>
         ${mnp && code ? `<span class="mnp-chip" data-act="copy" data-label="MNP予約番号" data-text="${esc(code)}" role="button">MNP ${esc(code)} コピー${s.mnpExpiry ? "・期限 " + esc(s.mnpExpiry) : ""}</span>` : ""}
       </div>
       <div class="sim-elapsed"><b>${days == null ? "—" : (days < 0 ? "0" : days)}日</b>${canceled ? "解約済" : "経過"}</div>
