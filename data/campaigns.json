@@ -63,7 +63,8 @@
       "note": "12/2 新規リクエスト済み（招待メールは48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0GXCRBL5J",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCRBL5J.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCRBL5J.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0GXCM4BCZ",
@@ -74,7 +75,8 @@
       "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0GXCM4BCZ",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCM4BCZ.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCM4BCZ.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0F18J2CJF",
@@ -85,7 +87,8 @@
       "note": "12/2 すでにリクエスト済みを確認（72時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0F18J2CJF",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0F18J2CJF.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0F18J2CJF.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0FLCWJ1VK",
@@ -96,7 +99,8 @@
       "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0FLCWJ1VK",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FLCWJ1VK.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FLCWJ1VK.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0GXCPF84C",
@@ -107,7 +111,8 @@
       "note": "12/2 すでにリクエスト済みを確認（48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0GXCPF84C",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCPF84C.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCPF84C.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0HMZ9WLVZ",
@@ -118,7 +123,8 @@
       "note": "12/2 新規リクエスト済み（予約商品・78時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0HMZ9WLVZ",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0HMZ9WLVZ.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0HMZ9WLVZ.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0FX7X71KK",
@@ -129,7 +135,8 @@
       "note": "12/2 新規リクエスト済み（48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0FX7X71KK",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FX7X71KK.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FX7X71KK.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     },
     {
       "id": "amazon-B0G6J9VPN2",
@@ -140,7 +147,8 @@
       "note": "12/2 新規リクエスト済み（48時間有効・12か月間対象）",
       "date": "2026-12-02",
       "asin": "B0G6J9VPN2",
-      "image": "https://images-na.ssl-images-amazon.com/images/P/B0G6J9VPN2.09.MZZZZZZZ.jpg"
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0G6J9VPN2.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
     }
   ]
 }
