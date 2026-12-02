@@ -46,6 +46,7 @@ class LoginBrowserActivity : ComponentActivity() {
     private var linksAttemptSilent = false
     private var linksAutoRetries = 0
     private var linksFinishing = false
+    private var linksNavigatedSim = false
     private val autoTriedUrls = mutableSetOf<String>()
     private val bg = Executors.newSingleThreadExecutor()
     private val gmail by lazy { GmailAuth(this) }
@@ -389,6 +390,12 @@ class LoginBrowserActivity : ComponentActivity() {
     /** 取れなかったとき: 自動実行なら少し待って再試行し、それでもダメならヒントを出す。 */
     private fun onLinksFailed(silent: Boolean) {
         if (linksFinishing) return
+        // 自動実行で取れないときは、SIM一覧ページを実際に開いて描画後のDOMから拾い直す
+        if (silent && !linksNavigatedSim) {
+            linksNavigatedSim = true
+            webView.loadUrl("https://linksmate.jp/mypage/sim/")
+            return
+        }
         if (silent && linksAutoRetries < 2) {
             linksAutoRetries++
             webView.postDelayed({ extractLinksmate(silent = true) }, 2500)
