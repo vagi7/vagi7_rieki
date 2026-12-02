@@ -1072,7 +1072,7 @@ function campCard(c) {
     ${c.note ? `<div class="camp-note">${esc(c.note)}</div>` : ""}
     <div class="acc-list">
       ${isSingleAccountService(c.store) && !accs.length
-        ? `<button class="btn primary wide" data-act="campSingleLogin" data-camp="${esc(c.id)}">🔑 ログインして応募ページを開く</button>`
+        ? `<button class="btn primary wide" data-act="campSingleLogin" data-camp="${esc(c.id)}">${sessionLoggedIn(c.store) ? "応募ページを開く" : "🔑 ログインして応募ページを開く"}</button>`
         : accs.length ? accs.map((a) => {
         const st = statusOf(c.id, a.id);
         return `<div class="acc-row">
@@ -1083,7 +1083,7 @@ function campCard(c) {
       }).join("") : `<div class="small muted" style="padding:8px 0">${esc(svcAliases(c.store).join(" / "))} のアカウントが未登録です。「アカウント」タブで追加すると、ここから1タップでログインできます。</div>`}
     </div>
     <div class="camp-foot">
-      <a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>
+      ${isSingleAccountService(c.store) && !accs.length ? `<span></span>` : `<a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>`}
       <span class="row" style="gap:6px">
         <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">期間を編集</button>
         ${c.local ? `<button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>` : ""}
