@@ -675,13 +675,29 @@ window.RiekiWeb.onJan = function (jan) {
     toast((it ? it.model : "該当商品") + " を開きました");
   } else {
     S.ui.janQuery = code;
+    const qEnc = encodeURIComponent(code);
     openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
       <div class="sheet-body">
-        <div class="hintbox">監視リストにこのJANの商品はまだありません。<br>Amazonで価格を確認するか、次の毎朝の利益表に追加できます。</div>
-        <div class="stack" style="margin-top:12px">
-          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${encodeURIComponent(code)}">Amazonで検索</button>
-          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${encodeURIComponent(code + " 価格")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Googleで価格を調べる</button>
+        <div class="hintbox">
+          <b>未登録のJANコードです</b><br>
+          ワンタップで各ショップの相場や買取価格を調べられます。
         </div>
+        <div style="font-weight:700;font-size:12.5px;margin:14px 0 6px">🛒 販売・相場を調べる</div>
+        <div class="stack" style="gap:6px">
+          <button class="btn primary wide" data-act="openUrl" data-url="https://www.amazon.co.jp/s?k=${qEnc}">Amazon で相場を見る</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://search.rakuten.co.jp/search/mall/${qEnc}/">楽天市場 で価格を見る</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://shopping.yahoo.co.jp/search?p=${qEnc}">Yahoo!ショッピング で見る</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://kakaku.com/search_results/${qEnc}/">価格.com で最安を見る</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=${qEnc}+価格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Google で全体検索</button>
+        </div>
+        <div style="font-weight:700;font-size:12.5px;margin:16px 0 6px">🏪 買取価格を調べる</div>
+        <div class="stack" style="gap:6px">
+          <button class="btn wide" data-act="openUrl" data-url="https://www.1-chome.com/search?keyword=${qEnc}">買取一丁目 で検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://kaitori.wiki/search?keyword=${qEnc}">買取wiki で検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=site:kaitorishouten-co.jp+${qEnc}">買取商店 で検索</button>
+          <button class="btn wide" data-act="openUrl" data-url="https://www.google.com/search?q=site:morimori-kaitori.jp+${qEnc}">森森買取 で検索</button>
+        </div>
+        <button class="btn wide ghost" style="margin-top:14px" data-act="copyJan" data-jan="${esc(code)}">JANコード（${esc(code)}）をコピー</button>
       </div>`);
   }
 };
@@ -1271,6 +1287,7 @@ document.addEventListener("click", (e) => {
       renderProfitList();
       break;
     }
+    case "copyJan": copy("JANコード", t.dataset.jan); break;
     case "scan": {
       const r = bridge("scanJan");
       if (r === null) toast("JANスキャンはアプリ版で使えます");
