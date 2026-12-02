@@ -748,8 +748,27 @@ const SHOP_SEARCH = {
   "携帯空間": (q) => "https://www.keitaispace.co.jp/product/?kw=" + encodeURIComponent(q),
   "買取wiki": (q) => "https://kaitori.wiki/search?keyword=" + encodeURIComponent(q)
 };
+/* 買取一丁目: 商品URL(directUrl)が無いときは検索APIで goodsId を引いて商品ページへ直行する（JANスキャンなど） */
+function openIchomeShop(q) {
+  const kw = String(q || "").trim();
+  const fallback = () => openUrl("https://www.1-chome.com/index");
+  if (!kw) { fallback(); return; }
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 2500);
+  fetch("https://www.1-chome.com/api/index/findByKeyword?keyword=" + encodeURIComponent(kw), {
+    method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined
+  }).then((res) => (res && res.ok ? res.json() : null)).then((data) => {
+    clearTimeout(timer);
+    const list = data && (data.content || (data.data && data.data.content));
+    const hit = list && list[0];
+    const goodsId = hit && hit.goodsId;
+    if (goodsId) openUrl("https://www.1-chome.com/wineDetail/" + goodsId + "/" + goodsId);
+    else fallback();
+  }).catch(() => { clearTimeout(timer); fallback(); });
+}
 function openShop(shop, q, directUrl) {
   if (directUrl) { openUrl(directUrl); return; }
+  if (shop === "買取一丁目" && q) { openIchomeShop(q); return; }
   const f = SHOP_SEARCH[shop];
   if (f && q) { openUrl(f(q)); return; }
   const s = SHOPS[shop];

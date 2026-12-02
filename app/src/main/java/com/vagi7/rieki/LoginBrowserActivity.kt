@@ -476,12 +476,13 @@ class LoginBrowserActivity : ComponentActivity() {
         if (!silent) toast("回線情報を取得しています…")
         // 結果は LinksBridge.onLinksExtracted 経由で戻る（fetch を待つため）
         webView.evaluateJavascript(LINKSMATE_JS) { _ -> }
+        // v2.5: 全グループ分（グループ切り替え＋SIM一覧＋MNP）を回るので待ち時間を延ばす
         webView.postDelayed({
             if (linksPending) {
                 linksPending = false
                 onLinksFailed(silent)
             }
-        }, 15000)
+        }, 45000)
     }
 
     /** JSブリッジ: 抽出結果のJSON配列を受け取る。 */
@@ -630,185 +631,253 @@ class LoginBrowserActivity : ComponentActivity() {
         const val MODE_LINKSMATE = "linksmate"
 
         /**
-         * LinksMate マイページから回線番号・グループ・SIM種別・状態を取るJS。
-         * 1) 現在のページ（document）を解析し、
-         * 2) 0件なら /mypage/simcardlist/ などを fetch（Cookie同送）して解析する。
+         * LinksMate マイページから回線番号・グループ・SIM種別・MNP予約番号を取るJS（v2.5）。
+         * 1) いま開いているページ（document）を解析し、
+         * 2) ヘッダーの「グループ選択:」(#header-group-select) の全グループを順に切り替えて
+         *    /mypage/simcardlist/（電話番号・SIMサイズ）と /mypage/mnp/（MNP予約番号・有効期限）を取得する。
+         *    グループ切り替えは <form action="/mypage/group_change/" method="post"> の
+         *    csrf_name / csrf_value / group_id をPOSTする（ページ内のトークンを毎回読み直す）。
+         * 3) 最後に元のグループへ戻す（マイページの表示グループを変えない）。
          * 結果は window.LinksBridge.onLinksExtracted(JSON) で返す。
          * 番号はハイフンあり（080-1234-5678）となし（08012345678）の両方に対応。
          */
         internal const val LINKSMATE_JS = """(async function(){
-          function linksDigits(s){
-            return String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
-          }
-          function linksFmt(d){
-            if (/^0[6-9]0[0-9]{8}$/.test(d)) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
-            return d;
-          }
-          function linksRe(){ return /0[6-9]0[\-\s]?[0-9]{4}[\-\s]?[0-9]{4}(?![0-9])/g; }
-          function linksGroupOf(s){
-            var t = String(s == null ? '' : s);
-            var g = t.match(/グループ\s*([0-9]{1,3})/) || t.match(/group\s*([0-9]{1,3})/i);
-            return g ? g[1] : '';
-          }
-          function linksTypeOf(s){
-            var t = String(s == null ? '' : s);
-            if (/e[\s-]?sim|ｅｓｉｍ/i.test(t)) return 'eSIM';
-            if (/物理|SIMカード|プラスチック/.test(t)) return '物理SIM';
-            return '';
-          }
-          function linksMnpCodeOf(s){
-            var t = String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
-            var m = t.match(/(?:MNP\s*(?:予約番号|番号)?|予約番号)\s*[:：]?\s*([0-9]{10})(?![0-9])/i);
-            return m ? m[1] : '';
-          }
-          function linksMnpExpiryOf(s){
-            var t = String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
-            var m = t.match(/(?:有効期限|期限)\s*[:：]?\s*(20[0-9]{2})[-\/年.]\s*([0-9]{1,2})[-\/月.]\s*([0-9]{1,2})/);
-            if (!m) return '';
-            var mm = ('0' + m[2]).slice(-2), dd = ('0' + m[3]).slice(-2);
-            return m[1] + '-' + mm + '-' + dd;
-          }
-          function linksAdd(out, seen, num, ctxNear, ctxFar, confident){
-            var d = linksDigits(num).replace(/[^0-9]/g, '');
-            if (d.length !== 11 || !/^0[6-9]0/.test(d)) return;
-            var near = String(ctxNear == null ? '' : ctxNear);
-            var far = String(ctxFar == null ? ctxNear : ctxFar);
-            var grp = linksGroupOf(near) || linksGroupOf(far);
-            var typ = linksTypeOf(near) || linksTypeOf(far);
-            var mnp = linksMnpCodeOf(near) || linksMnpCodeOf(far);
-            var exp = linksMnpExpiryOf(near) || linksMnpExpiryOf(far);
-            var canceled = /解約|利用停止|停止中|休止中|MNP転出/.test(near);
-            var active = /利用中|契約中|ご利用中|アクティブ/.test(near);
-            if (seen[d] !== undefined){
-              var e = out[seen[d]];
-              if (!e.group && grp) e.group = grp;
-              if (!e.simType && typ) e.simType = typ;
-              if (!e.mnpCode && mnp) e.mnpCode = mnp;
-              if (!e.mnpExpiry && exp) e.mnpExpiry = exp;
-              if (!confident && !e.confident && canceled && !active) e.status = 'canceled';
-              if (confident) e.confident = true;
-              return;
-            }
-            seen[d] = out.length;
-            out.push({ number: linksFmt(d), group: grp, simType: typ, status: (canceled && !active) ? 'canceled' : 'active', confident: !!confident, mnpCode: mnp, mnpExpiry: exp });
-          }
-          function linksTextOf(doc){
-            var skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, SVG: 1, HEAD: 1 };
-            var parts = [];
-            function walk(node){
-              if (!node) return;
-              if (node.nodeType === 3){ parts.push(node.nodeValue); return; }
-              if (node.nodeType !== 1) return;
-              var tag = node.tagName ? node.tagName.toUpperCase() : '';
-              if (skip[tag]) return;
-              if (tag === 'BR'){ parts.push('\n'); return; }
-              var block = /^(P|DIV|LI|UL|OL|TR|TD|TH|TABLE|TBODY|THEAD|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|DL|DT|DD|LABEL|SPAN|A|BUTTON|OPTION|SELECT)$/.test(tag);
-              if (block) parts.push('\n');
-              for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
-              if (block) parts.push('\n');
-            }
-            walk(doc.body || doc.documentElement);
-            return parts.join('').replace(/\u00a0/g, ' ');
-          }
-          function linksParseText(text, out, seen){
-            var lines = linksDigits(text).split(/\r?\n+/).map(function(s){ return s.replace(/[\s\u3000]+/g, ' ').trim(); }).filter(Boolean);
-            for (var i = 0; i < lines.length; i++){
-              var re = linksRe(), m;
-              while ((m = re.exec(lines[i])) !== null){
-                var near = [lines[i-2], lines[i-1], lines[i], lines[i+1], lines[i+2]].filter(Boolean).join(' ');
-                var far = [lines[i-4], lines[i-3], lines[i-2], lines[i-1], lines[i], lines[i+1], lines[i+2], lines[i+3], lines[i+4]].filter(Boolean).join(' ');
-                linksAdd(out, seen, m[0], near, far, false);
-              }
-            }
-            return out;
-          }
-          function linksParseDoc(doc){
-            var out = [], seen = {};
-            if (!doc || !doc.body) return out;
-            var nodes = doc.querySelectorAll('tr, li, dl, p, section, article, div');
-            for (var i = 0; i < nodes.length; i++){
-              var el = nodes[i];
-              var t = (el.textContent || '').replace(/[\s\u3000]+/g, ' ').trim();
-              if (!t || t.length > 500) continue;
-              var re = linksRe(), m, nums = [];
-              while ((m = re.exec(t)) !== null) nums.push(m[0]);
-              if (!nums.length || nums.length > 2) continue;
-              for (var j = 0; j < nums.length; j++) linksAdd(out, seen, nums[j], t, t, true);
-            }
-            linksParseText(linksTextOf(doc), out, seen);
-            return out;
-          }
-          function linksAttachMnp(doc, out){
-            if (!doc || !doc.body || !out || !out.length) return;
-            var nodes = doc.querySelectorAll('tr, li, dl, p, section, article, div');
-            for (var i = 0; i < nodes.length; i++){
-              var t = (nodes[i].textContent || '').replace(/[\s\u3000]+/g, ' ').trim();
-              if (!t || t.length > 800) continue;
-              var code = linksMnpCodeOf(t);
-              if (!code) continue;
-              var exp = linksMnpExpiryOf(t);
-              var re = linksRe(), m, nums = [];
-              while ((m = re.exec(t)) !== null) nums.push(m[0]);
-              if (!nums.length) continue;
-              for (var j = 0; j < nums.length; j++){
-                var d = linksDigits(nums[j]).replace(/[^0-9]/g, '');
-                for (var k = 0; k < out.length; k++){
-                  if (String(out[k].number || '').replace(/[^0-9]/g, '') === d){
-                    if (!out[k].mnpCode) out[k].mnpCode = code;
-                    if (!out[k].mnpExpiry && exp) out[k].mnpExpiry = exp;
-                  }
-                }
-              }
-            }
-            // ページ全体にMNPが1件だけしか無いときは、未取得の回線が1本のときだけ割り当てる
-            var pageText = (doc.body.textContent || '').replace(/[\s\u3000]+/g, ' ');
-            var single = linksMnpCodeOf(pageText);
-            if (single){
-              var singleExp = linksMnpExpiryOf(pageText);
-              var missing = out.filter(function(o){ return !o.mnpCode; });
-              if (missing.length === 1){
-                missing[0].mnpCode = single;
-                if (!missing[0].mnpExpiry && singleExp) missing[0].mnpExpiry = singleExp;
-              }
-            }
-          }
-          var out = [];
-          try {
-            out = linksParseDoc(document);
-            if (!out.length){
-              var paths = ['/mypage/simcardlist/', '/mypage/'];
-              for (var i = 0; i < paths.length; i++){
-                try {
-                  var res = await fetch(paths[i], { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'text/html,application/xhtml+xml' } });
-                  if (!res || !res.ok) continue;
-                  if (/login|signin/i.test(res.url || '')) continue;
-                  var html = await res.text();
-                  if (!html || html.length < 200) continue;
-                  var got = linksParseDoc(new DOMParser().parseFromString(html, 'text/html'));
-                  if (got.length){ out = got; break; }
-                } catch (e) {}
-              }
-            }
-            // MNP予約番号・有効期限が取れていない回線は、MNP/履歴ページも見に行く
-            if (out.length && out.some(function(o){ return !o.mnpCode; })){
-              var mpaths = ['/mypage/mnp/', '/mypage/history/'];
-              for (var k = 0; k < mpaths.length; k++){
-                try {
-                  var mres = await fetch(mpaths[k], { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'text/html,application/xhtml+xml' } });
-                  if (!mres || !mres.ok) continue;
-                  if (/login|signin/i.test(mres.url || '')) continue;
-                  var mhtml = await mres.text();
-                  if (!mhtml || mhtml.length < 200) continue;
-                  linksAttachMnp(new DOMParser().parseFromString(mhtml, 'text/html'), out);
-                  if (!out.some(function(o){ return !o.mnpCode; })) break;
-                } catch (e) {}
-              }
-            }
-          } catch (e) { out = out || []; }
-          var json = JSON.stringify(out || []);
-          window.__linksResult = json;
-          try { if (window.LinksBridge && window.LinksBridge.onLinksExtracted) window.LinksBridge.onLinksExtracted(json); } catch (e) {}
-        })();"""
+  function lkNorm(s){
+    return String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  }
+  function lkDigits(s){ return lkNorm(s).replace(/[^0-9]/g, ''); }
+  function lkFmt(d){
+    if (/^0[6-9]0[0-9]{8}$/.test(d)) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+    return d;
+  }
+  function lkFirstPhone(s){
+    var m = String(s == null ? '' : s).match(/0[6-9]0[\-\s()]?[0-9]{4}[\-\s()]?[0-9]{4}(?![0-9])/);
+    return m ? lkDigits(m[0]) : '';
+  }
+  function lkGroupNum(s){
+    var m = String(s == null ? '' : s).match(/グループ\s*([0-9]{1,3})/);
+    return m ? m[1] : '';
+  }
+  function lkSimType(s){
+    var t = String(s == null ? '' : s);
+    if (/e[\s\-]?sim|ｅｓｉｍ/i.test(t)) return 'eSIM';
+    if (/nano|micro|標準|物理|プラスチック/i.test(t)) return '物理SIM';
+    return '';
+  }
+  // MNP予約番号: ラベル付きでも、番号だけのセルでも拾う（携帯番号・日付は除外）
+  function lkMnpCode(s){
+    var t = lkNorm(s);
+    var m = t.match(/(?:MNP\s*(?:予約番号|番号)?|予約番号)\s*[:：]?\s*([0-9]{10})(?![0-9])/i);
+    if (m) return m[1];
+    var re = /(^|[^0-9])([0-9]{10})(?![0-9])/g, x;
+    while ((x = re.exec(t)) !== null){
+      var d = x[2];
+      if (/^0[6-9]0/.test(d)) continue;
+      if (/^(19|20)[0-9]{2}(0[1-9]|1[0-2])/.test(d)) continue;
+      return d;
+    }
+    return '';
+  }
+  function lkMnpExpiry(s){
+    var t = lkNorm(s);
+    var m = t.match(/(20[0-9]{2})\s*[-\/年.]\s*([0-9]{1,2})\s*[-\/月.]\s*([0-9]{1,2})/);
+    if (!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+  function lkCells(tr){
+    var cells = [], ch = tr.children || [];
+    for (var i = 0; i < ch.length; i++){
+      var tag = ch[i].tagName ? ch[i].tagName.toUpperCase() : '';
+      if (tag !== 'TD' && tag !== 'TH') continue;
+      cells.push({ tag: tag, text: lkNorm(ch[i].textContent || '').replace(/[\s\u3000]+/g, ' ').trim() });
+    }
+    return cells;
+  }
+  // /mypage/mnp/ の「ご利用中のSIMカード一覧」を行ごとに読む
+  function lkMnpRows(doc){
+    var rows = [];
+    if (!doc) return rows;
+    var trs = doc.querySelectorAll('table.mypage-mnp__table tbody tr');
+    if (!trs || !trs.length) trs = doc.querySelectorAll('table tr');
+    for (var i = 0; i < trs.length; i++){
+      var cells = lkCells(trs[i]);
+      var phone = '', code = '', exp = '';
+      for (var c = 0; c < cells.length; c++){
+        if (cells[c].tag !== 'TD') continue;
+        var p = lkFirstPhone(cells[c].text);
+        if (p && !phone) phone = p;
+        var cd = lkMnpCode(cells[c].text);
+        if (cd && !code) code = cd;
+        var ex = lkMnpExpiry(cells[c].text);
+        if (ex && !exp) exp = ex;
+      }
+      if (!phone) continue;
+      rows.push({ phone: phone, code: code, exp: exp });
+    }
+    return rows;
+  }
+  // /mypage/simcardlist/ の「ご利用中のSIMカード一覧」を行ごとに読む
+  function lkSimRows(doc){
+    var rows = [];
+    if (!doc) return rows;
+    var trs = doc.querySelectorAll('table.simcardlist__table tbody tr');
+    if (!trs || !trs.length) trs = doc.querySelectorAll('table tr');
+    for (var i = 0; i < trs.length; i++){
+      var cells = lkCells(trs[i]);
+      var phone = '', typ = '';
+      for (var c = 0; c < cells.length; c++){
+        if (cells[c].tag !== 'TD') continue;
+        var p = lkFirstPhone(cells[c].text);
+        if (p && !phone) phone = p;
+        var t2 = lkSimType(cells[c].text);
+        if (t2 && !typ) typ = t2;
+      }
+      if (!phone) continue;
+      rows.push({ phone: phone, simType: typ });
+    }
+    return rows;
+  }
+  function lkGroupSelect(doc){
+    if (!doc) return null;
+    return doc.querySelector('#header-group-select') || doc.querySelector('select[name="group_id"]');
+  }
+  function lkGroups(doc){
+    var sel = lkGroupSelect(doc), list = [];
+    if (!sel || !sel.options) return list;
+    for (var i = 0; i < sel.options.length; i++){
+      var o = sel.options[i];
+      list.push({ value: o.value || '', label: (o.textContent || '').replace(/[\s\u3000]+/g, ' ').trim(), selected: !!o.selected });
+    }
+    return list;
+  }
+  function lkSelectedValue(doc){
+    var list = lkGroups(doc);
+    for (var i = 0; i < list.length; i++) if (list[i].selected) return list[i].value;
+    return '';
+  }
+  function lkCsrf(doc){
+    if (!doc) return null;
+    var n = doc.querySelector('input[name="csrf_name"]');
+    var v = doc.querySelector('input[name="csrf_value"]');
+    if (!n || !v || !n.value || !v.value) return null;
+    return { name: n.value, value: v.value };
+  }
+  function lkAbort(ms){
+    if (typeof AbortController === 'undefined') return { signal: null, done: function(){} };
+    var c = new AbortController();
+    var t = setTimeout(function(){ try { c.abort(); } catch (e) {} }, ms);
+    return { signal: c.signal, done: function(){ try { clearTimeout(t); } catch (e) {} } };
+  }
+  async function lkGetDoc(path){
+    var a = lkAbort(9000);
+    try {
+      var res = await fetch(path, { credentials: 'include', cache: 'no-store', signal: a.signal || undefined, headers: { 'Accept': 'text/html,application/xhtml+xml' } });
+      if (!res || !res.ok) return null;
+      if (/\/login|signin/i.test(res.url || '')) return null;
+      var html = await res.text();
+      if (!html || html.length < 200) return null;
+      return new DOMParser().parseFromString(html, 'text/html');
+    } catch (e) { return null; }
+    finally { a.done(); }
+  }
+  // グループ選択（/mypage/group_change/ に POST）して、切り替え後のHTMLを返す
+  async function lkSwitchGroup(value, csrf){
+    if (!csrf || !value) return null;
+    var a = lkAbort(9000);
+    try {
+      var body = 'csrf_name=' + encodeURIComponent(csrf.name) + '&csrf_value=' + encodeURIComponent(csrf.value) + '&group_id=' + encodeURIComponent(value);
+      var res = await fetch('/mypage/group_change/', {
+        method: 'POST', credentials: 'include', cache: 'no-store', redirect: 'follow', signal: a.signal || undefined,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'text/html,application/xhtml+xml' },
+        body: body
+      });
+      if (!res || !res.ok) return null;
+      if (/\/login|signin/i.test(res.url || '')) return null;
+      var html = await res.text();
+      if (!html || html.length < 200) return null;
+      return new DOMParser().parseFromString(html, 'text/html');
+    } catch (e) { return null; }
+    finally { a.done(); }
+  }
+  var out = [], seen = {}, csrf = null;
+  // CSRFトークンはページ読み込みごとに変わるので、取得したHTMLから毎回読み直す
+  function lkTakeCsrf(doc){ var c = lkCsrf(doc); if (c) csrf = c; }
+  function lkAdd(num, group, simType){
+    var d = lkDigits(num);
+    if (d.length !== 11 || !/^0[6-9]0/.test(d)) return null;
+    if (seen[d] !== undefined){
+      var e0 = out[seen[d]];
+      if (!e0.group && group) e0.group = group;
+      if (!e0.simType && simType) e0.simType = simType;
+      return e0;
+    }
+    var e = { number: lkFmt(d), group: group || '', simType: simType || '', status: 'active', mnpCode: '', mnpExpiry: '' };
+    seen[d] = out.length;
+    out.push(e);
+    return e;
+  }
+  function lkApplySims(doc, groupNum){
+    var rows = lkSimRows(doc);
+    for (var i = 0; i < rows.length; i++) lkAdd(rows[i].phone, groupNum, rows[i].simType);
+    return rows.length;
+  }
+  function lkApplyMnp(doc, groupNum){
+    var rows = lkMnpRows(doc), n = 0;
+    for (var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      var e = lkAdd(r.phone, groupNum, '');
+      if (!e) continue;
+      if (r.code && !e.mnpCode){ e.mnpCode = r.code; n++; }
+      if (r.exp && !e.mnpExpiry) e.mnpExpiry = r.exp;
+    }
+    return n;
+  }
+  try {
+    var groups = lkGroups(document);
+    var activeValue = lkSelectedValue(document);
+    lkTakeCsrf(document);
+    var t0 = (new Date()).getTime();
+    // いま開いているページ自体からも拾う（/mypage/mnp/ を直接開いた場合など）
+    var activeNum = '';
+    for (var gi = 0; gi < groups.length; gi++) if (groups[gi].selected) activeNum = lkGroupNum(groups[gi].label);
+    lkApplySims(document, activeNum);
+    lkApplyMnp(document, activeNum);
+    var switched = false;
+    if (groups.length){
+      for (var i = 0; i < groups.length; i++){
+        if ((new Date()).getTime() - t0 > 40000) break;
+        var g = groups[i];
+        if (!g.value) continue;
+        if (!g.selected){
+          var swDoc = await lkSwitchGroup(g.value, csrf);
+          if (!swDoc) continue;
+          lkTakeCsrf(swDoc);
+          var got = lkSelectedValue(swDoc);
+          if (got && got !== g.value) continue;
+          switched = true;
+        }
+        var gnum = lkGroupNum(g.label);
+        var simDoc = await lkGetDoc('/mypage/simcardlist/');
+        if (simDoc){ lkTakeCsrf(simDoc); lkApplySims(simDoc, gnum); }
+        var mnpDoc = await lkGetDoc('/mypage/mnp/');
+        if (mnpDoc){ lkTakeCsrf(mnpDoc); lkApplyMnp(mnpDoc, gnum); }
+      }
+      // 元のグループに戻す（マイページの表示グループを勝手に変えない）
+      if (switched && activeValue){
+        var backDoc = await lkSwitchGroup(activeValue, csrf);
+        if (backDoc) lkTakeCsrf(backDoc);
+      }
+    } else {
+      var simDoc2 = await lkGetDoc('/mypage/simcardlist/');
+      if (simDoc2) lkApplySims(simDoc2, '');
+      var mnpDoc2 = await lkGetDoc('/mypage/mnp/');
+      if (mnpDoc2) lkApplyMnp(mnpDoc2, '');
+    }
+  } catch (e) {}
+  var json = JSON.stringify(out || []);
+  window.__linksResult = json;
+  try { if (window.LinksBridge && window.LinksBridge.onLinksExtracted) window.LinksBridge.onLinksExtracted(json); } catch (e) {}
+})();"""
 
         /** v2.4: ログイン済みページかを判定する JS（サインアウト等のリンクがあるか）。 */
         private const val LOGGED_IN_PROBE_JS = """(function(){try{var t=document.documentElement?document.documentElement.textContent:'';return /サインアウト|ログアウト|ログイン中/.test(t)?'yes':'no';}catch(e){return 'no';}})()"""
