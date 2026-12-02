@@ -49,7 +49,7 @@ gradle assembleDebug
 # 出力: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`versionCode 7` / `versionName 2.5` / `applicationId com.vagi7.rieki`（v1/v2と同じ署名なので上書き更新可）。
+`versionCode 8` / `versionName 2.5.1` / `applicationId com.vagi7.rieki`（v1/v2と同じ署名なので上書き更新可）。
 
 ## 毎朝のデータ更新
 
