@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "campaigns": [
+    {
+      "id": "pokecen-lottery-list",
+      "title": "ポケモンセンター 抽選販売一覧",
+      "store": "ポケセン",
+      "type": "抽選",
+      "url": "https://www.pokemoncenter-online.com/on/demandware.store/Sites-POL-Site/ja_JP/Search-ShowAjax?q=%E6%8A%BD%E9%81%B8%E8%B2%A9%E5%A3%B2&srule=top-new-product",
+      "note": "受付中の抽選商品をまとめて確認。ログインしてから応募へ。"
+    },
+    {
+      "id": "pokecen-lottery-guide",
+      "title": "ポケセン 抽選のご案内・応募の流れ",
+      "store": "ポケセン",
+      "type": "抽選",
+      "url": "https://www.pokemoncenter-online.com/guide/guide-lottery.html",
+      "note": "電話番号認証や応募手順の確認用。"
+    },
+    {
+      "id": "amazon-pokeca-invite",
+      "title": "Amazon ポケモンカード 招待販売",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/s?k=%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0",
+      "note": "「招待をリクエストする」ボタンがある商品を探す。"
+    },
+    {
+      "id": "amazon-onepiece-invite",
+      "title": "Amazon ONE PIECEカード 招待販売",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/s?k=ONE+PIECE+%E3%82%AB%E3%83%BC%E3%83%89%E3%82%B2%E3%83%BC%E3%83%A0",
+      "note": "BOX販売の招待リクエストをチェック。"
+    },
+    {
+      "id": "amazon-op15",
+      "title": "ONE PIECE OP-15 BOX（招待販売）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0G2VKBZML/",
+      "note": "出荷元・販売元がAmazon.co.jpの出品で招待をリクエスト。"
+    }
+  ]
+}

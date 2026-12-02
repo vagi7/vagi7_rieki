@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-02",
+  "captured_at": "2026-12-02T12:05:00+09:00",
+  "shops_retail": [
+    "ヨドバシ",
+    "ビック",
+    "ヤマダ"
+  ],
+  "shops_buyback": [
+    "買取一丁目",
+    "買取商店",
+    "森森買取",
+    "携帯空間",
+    "買取wiki"
+  ],
+  "items": [
+    {
+      "id": "switch-lite-grey",
+      "model": "Switch Lite グレー",
+      "spec": "HDH-S-GAZAA",
+      "best_buyback": 29300,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 29730,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -430,
+      "rate": -1.45,
+      "buyback": {
+        "買取一丁目": 29300,
+        "買取商店": 29300,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 29730,
+        "ビック": null,
+        "ヤマダ": 29980
+      }
+    },
+    {
+      "id": "ip18pro-256",
+      "model": "iPhone 18 Pro 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 209500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 219800,
+      "cheapest_retail_shop": "ビック",
+      "profit": -10300,
+      "rate": -4.69,
+      "buyback": {
+        "買取一丁目": 209500,
+        "買取商店": 209500,
+        "森森買取": 209500,
+        "携帯空間": 208500,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 230790,
+        "ビック": 219800,
+        "ヤマダ": 219800
+      }
+    },
+    {
+      "id": "ip17pro-256",
+      "model": "iPhone 17 Pro 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 181900,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 194800,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -12900,
+      "rate": -6.62,
+      "buyback": {
+        "買取一丁目": 178000,
+        "買取商店": null,
+        "森森買取": 178000,
+        "携帯空間": 181900,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 204540,
+        "ビック": null,
+        "ヤマダ": 194800
+      }
+    },
+    {
+      "id": "switch-oled-white",
+      "model": "Switch 有機EL ホワイト",
+      "spec": "HEG-S-KAAAA",
+      "best_buyback": 44800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 47980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -3180,
+      "rate": -6.63,
+      "buyback": {
+        "買取一丁目": 42400,
+        "買取商店": 44300,
+        "森森買取": 42500,
+        "携帯空間": 44800,
+        "買取wiki": 42500
+      },
+      "retail": {
+        "ヨドバシ": 47980,
+        "ビック": 47980,
+        "ヤマダ": 47980
+      }
+    },
+    {
+      "id": "switch-oled-neon",
+      "model": "Switch 有機EL ネオン",
+      "spec": "HEG-S-KABAA",
+      "best_buyback": 44800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 47980,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -3180,
+      "rate": -6.63,
+      "buyback": {
+        "買取一丁目": 44000,
+        "買取商店": 44300,
+        "森森買取": null,
+        "携帯空間": 44800,
+        "買取wiki": 42500
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": 47980
+      }
+    },
+    {
+      "id": "ip17e-256",
+      "model": "iPhone 17e 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 115500,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 124800,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -9300,
+      "rate": -7.45,
+      "buyback": {
+        "買取一丁目": 110000,
+        "買取商店": null,
+        "森森買取": 111000,
+        "携帯空間": 115500,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 131040,
+        "ビック": null,
+        "ヤマダ": 124800
+      }
+    },
+    {
+      "id": "switch2-mk",
+      "model": "Switch 2 マリオカート セット",
+      "spec": "—",
+      "best_buyback": 58900,
+      "best_buyback_shop": "買取wiki",
+      "cheapest_retail": 63980,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -5080,
+      "rate": -7.94,
+      "buyback": {
+        "買取一丁目": 57000,
+        "買取商店": 58700,
+        "森森買取": 55900,
+        "携帯空間": null,
+        "買取wiki": 58900
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": 63980
+      }
+    },
+    {
+      "id": "switch2",
+      "model": "Nintendo Switch 2 国内専用",
+      "spec": "BEE-S-KB6CA",
+      "best_buyback": 54200,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 59980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -5780,
+      "rate": -9.64,
+      "buyback": {
+        "買取一丁目": 54200,
+        "買取商店": 54000,
+        "森森買取": 53600,
+        "携帯空間": null,
+        "買取wiki": 54200
+      },
+      "retail": {
+        "ヨドバシ": 59980,
+        "ビック": 59980,
+        "ヤマダ": 59980
+      }
+    },
+    {
+      "id": "ip17-256",
+      "model": "iPhone 17 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 144000,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 159800,
+      "cheapest_retail_shop": "ビック",
+      "profit": -15800,
+      "rate": -9.89,
+      "buyback": {
+        "買取一丁目": 140000,
+        "買取商店": 140000,
+        "森森買取": 140000,
+        "携帯空間": 144000,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 167790,
+        "ビック": 159800,
+        "ヤマダ": 159800
+      }
+    },
+    {
+      "id": "ip16-128",
+      "model": "iPhone 16 128GB",
+      "spec": "SIMフリー",
+      "best_buyback": 119200,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": 139800,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -20600,
+      "rate": -14.74,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": 119200,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 146790,
+        "ビック": null,
+        "ヤマダ": 139800
+      }
+    },
+    {
+      "id": "wh1000xm6",
+      "model": "SONY WH-1000XM6",
+      "spec": "WH-1000XM6 B",
+      "best_buyback": 50000,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 59400,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -9400,
+      "rate": -15.82,
+      "buyback": {
+        "買取一丁目": 50000,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 59400,
+        "ビック": 59400,
+        "ヤマダ": 59400
+      }
+    },
+    {
+      "id": "hotcook",
+      "model": "シャープ ホットクック 1.0L",
+      "spec": "KN-HW10G-W",
+      "best_buyback": 27500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 35820,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -8320,
+      "rate": -23.23,
+      "buyback": {
+        "買取一丁目": 27500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 39800,
+        "ビック": null,
+        "ヤマダ": 35820
+      }
+    },
+    {
+      "id": "pixel11-256",
+      "model": "Google Pixel 11 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 103000,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": 136800,
+      "cheapest_retail_shop": "ヤマダ",
+      "profit": -33800,
+      "rate": -24.71,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": 103000,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": 136800
+      }
+    },
+    {
+      "id": "switch2-za",
+      "model": "Switch 2 ポケモンZA セット",
+      "spec": "—",
+      "best_buyback": 56300,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 56300,
+        "買取商店": 56100,
+        "森森買取": 54800,
+        "携帯空間": null,
+        "買取wiki": 56300
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    },
+    {
+      "id": "air-256",
+      "model": "iPhone Air 256GB",
+      "spec": "SIMフリー",
+      "best_buyback": 135200,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 134500,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": 135200,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      }
+    }
+  ]
+}
