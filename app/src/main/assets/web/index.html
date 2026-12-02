@@ -1660,8 +1660,8 @@ document.addEventListener("click", (e) => {
     case "linksMnp": {
       const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
       const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate" });
-      const r = bridge("openLogin", "https://linksmate.jp/mypage/mnp/issue/", payload);
-      if (r === null) openUrl("https://linksmate.jp/mypage/mnp/issue/");
+      const r = bridge("openLogin", "https://linksmate.jp/mypage/mnp/", payload);
+      if (r === null) openUrl("https://linksmate.jp/mypage/mnp/");
       toast("LinksMateにログインしてMNP予約番号を発行できます");
       break;
     }
