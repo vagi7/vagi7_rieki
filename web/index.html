@@ -276,7 +276,7 @@ nav{
     <span class="pill" id="app-sub">利益表・抽選・アカウント・SIM</span>
     <div class="spacer"></div>
     <button class="icon-btn" data-act="refresh" title="最新データに更新" aria-label="最新データに更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg></button>
-    <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg></button>
+    <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h9M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9.5" cy="12" r="2.2"/><circle cx="15.5" cy="18" r="2.2"/></svg></button>
   </div>
 </header>
 
@@ -364,7 +364,11 @@ const S = {
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const yen = (n) => (n == null || n === "" || isNaN(n)) ? "—" : "¥" + Number(n).toLocaleString("ja-JP");
+const yen = (n) => {
+  if (n == null || n === "" || isNaN(n)) return "—";
+  const v = Number(n);
+  return (v < 0 ? "-¥" : "¥") + Math.abs(v).toLocaleString("ja-JP");
+};
 const pct = (n) => (n == null || n === "" || isNaN(n)) ? "—" : (Number(n) > 0 ? "+" : "") + Number(n).toFixed(1) + "%";
 const uid = () => "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const todayStr = () => {
