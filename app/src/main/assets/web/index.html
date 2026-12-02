@@ -286,8 +286,8 @@ nav{
   <div class="tabs" id="tabbar">
     <button data-act="tab" data-tab="profit" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>利益表</button>
     <button data-act="tab" data-tab="lottery"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4Z"/><path d="M12 7.5v1M12 11.5v1M12 15.5v1"/></svg></span>抽選</button>
-    <button data-act="tab" data-tab="accounts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>アカウント</button>
     <button data-act="tab" data-tab="sim"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M7.5 14.5v-2M11 14.5v-4M14.5 14.5v-3M18 14.5v-5"/></svg></span>SIM</button>
+    <button data-act="tab" data-tab="accounts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>アカウント</button>
   </div>
 </nav>
 
@@ -422,7 +422,7 @@ function accountsForStore(store) {
   return S.store.accounts.filter((a) => al.indexOf(a.service) >= 0);
 }
 function carrierList() {
-  return (S.store.carriers && S.store.carriers.length) ? S.store.carriers : DEFAULT_CARRIERS.slice();
+  return Array.isArray(S.store.carriers) ? S.store.carriers : [];
 }
 function carrierById(id) {
   return carrierList().filter((c) => c.id === id)[0] || { id: id, name: id, short: id.slice(0, 3), color: "#6C7B72", mnp: "" };
@@ -989,6 +989,16 @@ window.RiekiWeb.onOcr = function (json) {
 /* ================= TAB 4: SIM ================= */
 function renderSims() {
   const carriers = carrierList();
+  if (!carriers.length) {
+    S.ui.carrier = "";
+    $("#view").innerHTML = `
+      <div class="carrier-tabs">
+        <button class="ctab" data-act="addCarrier"><span>＋ キャリアを追加</span></button>
+      </div>
+      <div class="empty">まだキャリアがありません<br><span class="small">「＋ キャリアを追加」から使うキャリアを選んで追加してください</span></div>
+      <button class="btn wide primary" style="margin-top:8px" data-act="addCarrier">＋ キャリアを追加</button>`;
+    return;
+  }
   if (!S.ui.carrier || !carriers.filter((c) => c.id === S.ui.carrier).length) S.ui.carrier = carriers[0].id;
   const simsAll = S.store.sims || [];
   const sims = simsAll.filter((s) => s.carrier === S.ui.carrier);
@@ -998,9 +1008,9 @@ function renderSims() {
       ${carriers.map((c) => {
         const on = c.id === S.ui.carrier;
         return `<button class="ctab ${on ? "on" : ""}" data-act="carrier" data-id="${esc(c.id)}">
-          <span>${esc(c.short || c.name)}</span><small>${on ? "選択中" : esc(c.name)}</small></button>`;
+          <span>${esc(c.short || c.name)}</span></button>`;
       }).join("")}
-      <button class="ctab" data-act="addCarrier"><span>＋</span><small>追加</small></button>
+      <button class="ctab" data-act="addCarrier"><span>＋</span></button>
     </div>
     <div class="between" style="margin:2px 2px 8px">
       <span class="small muted">${esc(carrierById(S.ui.carrier).name)}：契約中 ${active}件 / 全${sims.length}件</span>
