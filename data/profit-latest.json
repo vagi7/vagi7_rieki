@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-02",
-  "captured_at": "2026-12-02T22:10:00+09:00",
+  "date": "2026-12-03",
+  "captured_at": "2026-12-03T01:10:00+09:00",
   "shops_retail": [
     "ヨドバシ",
     "ビック",
@@ -45,16 +45,16 @@
       "id": "ip18promax-256",
       "model": "iPhone 18 Pro Max 256GB",
       "spec": "MJX54J/A",
-      "best_buyback": 228000,
-      "best_buyback_shop": "森森買取",
+      "best_buyback": 227000,
+      "best_buyback_shop": "買取一丁目",
       "cheapest_retail": 239800,
       "cheapest_retail_shop": "ビック",
-      "profit": -11800,
-      "rate": -4.92,
+      "profit": -12800,
+      "rate": -5.34,
       "buyback": {
         "買取一丁目": 227000,
         "買取商店": 222000,
-        "森森買取": 228000,
+        "森森買取": 224000,
         "携帯空間": 223000,
         "買取wiki": null
       },
@@ -232,7 +232,7 @@
     },
     {
       "id": "switch2",
-      "model": "Nintendo Switch 2 国内専用",
+      "model": "Nintendo Switch 2 日本語",
       "spec": "BEE-S-KB6CA",
       "best_buyback": 54200,
       "best_buyback_shop": "買取一丁目",
@@ -249,68 +249,109 @@
       },
       "retail": {
         "ヨドバシ": 59980,
-        "ビック": 59980,
-        "ヤマダ": 59980
+        "ビック": null,
+        "ヤマダ": 59980,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370553024",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7048/7048"
       }
     },
     {
       "id": "switch2-mk",
-      "model": "Switch 2 マリオカート ワールド セット",
-      "spec": "BEE-S-KB6MA",
-      "best_buyback": 57000,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 63980,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -6980,
-      "rate": -10.91,
-      "buyback": {
-        "買取一丁目": 57000,
-        "買取商店": 57000,
-        "森森買取": 56000,
-        "携帯空間": 53900,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": 63980,
-        "ビック": null,
-        "ヤマダ": 63980
-      }
-    },
-    {
-      "id": "switch2-za",
-      "model": "Switch 2 Pokemon LEGENDS Z-A セット",
-      "spec": "BEE-S-KB6PC",
-      "best_buyback": 56300,
-      "best_buyback_shop": "買取一丁目",
+      "model": "Nintendo Switch 2 マリオカート 日本語",
+      "spec": "BEE-S-KB6PA",
+      "best_buyback": 58700,
+      "best_buyback_shop": "買取商店",
       "cheapest_retail": null,
       "cheapest_retail_shop": null,
       "profit": null,
       "rate": null,
       "buyback": {
-        "買取一丁目": 56300,
-        "買取商店": 56100,
-        "森森買取": 54800,
-        "携帯空間": 55100,
+        "買取一丁目": 57000,
+        "買取商店": 58700,
+        "森森買取": 55900,
+        "携帯空間": 57700,
         "買取wiki": null
       },
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
+      },
+      "jan": "4902370553031",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7049/7049"
+      }
+    },
+    {
+      "id": "switch2-multi",
+      "model": "Nintendo Switch 2 多言語",
+      "spec": "BEE-S-KB6AA",
+      "best_buyback": 82300,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 81000,
+        "買取商店": 82000,
+        "森森買取": 81500,
+        "携帯空間": 82300,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370552683",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7050/7050"
+      }
+    },
+    {
+      "id": "switch-oled-white",
+      "model": "Nintendo Switch EL ホワイト",
+      "spec": "HEG-S-KAAAA",
+      "best_buyback": 42400,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 47980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -5580,
+      "rate": -11.63,
+      "buyback": {
+        "買取一丁目": 42400,
+        "買取商店": 42400,
+        "森森買取": 42200,
+        "携帯空間": 38900,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 47980,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370548495",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1827/1827"
       }
     },
     {
       "id": "switch-oled-neon",
-      "model": "Switch 有機EL ネオン",
+      "model": "Nintendo Switch EL ネオン",
       "spec": "HEG-S-KABAA",
       "best_buyback": 44800,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": 47980,
-      "cheapest_retail_shop": "ヤマダ",
-      "profit": -3180,
-      "rate": -6.63,
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 44000,
+        "買取一丁目": 44600,
         "買取商店": 44300,
         "森森買取": 44800,
         "携帯空間": 44800,
@@ -319,67 +360,188 @@
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
-        "ヤマダ": 47980
+        "ヤマダ": null
+      },
+      "jan": "4902370548501",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1826/1826"
       }
     },
     {
-      "id": "switch-oled-white",
-      "model": "Switch 有機EL ホワイト",
-      "spec": "HEG-S-KAAAA",
-      "best_buyback": 42500,
-      "best_buyback_shop": "買取wiki",
-      "cheapest_retail": 47980,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -5480,
-      "rate": -11.42,
+      "id": "switch-oled-splatoon",
+      "model": "Nintendo Switch EL スプラ",
+      "spec": "HEG-S-KCAAA",
+      "best_buyback": 45500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 42400,
-        "買取商店": 42400,
-        "森森買取": 42200,
-        "携帯空間": 38900,
-        "買取wiki": 42500
+        "買取一丁目": 45500,
+        "買取商店": null,
+        "森森買取": 45500,
+        "携帯空間": 43000,
+        "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 47980,
-        "ビック": 47980,
-        "ヤマダ": 47980
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370549706",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4155/4155"
+      }
+    },
+    {
+      "id": "switch-oled-scarlet",
+      "model": "Nintendo Switch EL スカバイ",
+      "spec": "HEG-S-KEAAA",
+      "best_buyback": 45800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 45500,
+        "買取商店": null,
+        "森森買取": 45500,
+        "携帯空間": 45800,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370550412",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4459/4459"
+      }
+    },
+    {
+      "id": "switch-oled-zelda",
+      "model": "Nintendo Switch EL ゼルダ",
+      "spec": "HEG-S-KDAAA",
+      "best_buyback": 45800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 45500,
+        "買取商店": null,
+        "森森買取": 45500,
+        "携帯空間": 45800,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370550481",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4973/4973"
+      }
+    },
+    {
+      "id": "switch-oled-mario",
+      "model": "Nintendo Switch EL マリオ",
+      "spec": "HEG-S-RAAAA",
+      "best_buyback": 45800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 45500,
+        "買取商店": 44600,
+        "森森買取": 45500,
+        "携帯空間": 45800,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370551495",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5279/5279"
+      }
+    },
+    {
+      "id": "switch-neon",
+      "model": "Nintendo Switch ネオン",
+      "spec": "HAD-S-KABAH",
+      "best_buyback": 42300,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": 42490,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -190,
+      "rate": -0.45,
+      "buyback": {
+        "買取一丁目": 42000,
+        "買取商店": 40000,
+        "森森買取": 42300,
+        "携帯空間": 38100,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 42490,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370550733",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4567/4567"
       }
     },
     {
       "id": "switch-v2-grey",
-      "model": "Switch バッテリー強化版 グレー",
-      "spec": "HAD-S-KAAAA",
+      "model": "Nintendo Switch グレー",
+      "spec": "HAD-S-KAAAH",
       "best_buyback": 42300,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": 32970,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 9330,
-      "rate": 28.3,
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
         "買取一丁目": 42000,
         "買取商店": 39700,
         "森森買取": 42300,
         "携帯空間": 38000,
-        "買取wiki": 41000
+        "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 32970,
+        "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
+      },
+      "jan": "4902370551198",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5020/5020"
       }
     },
     {
       "id": "switch-lite-grey",
-      "model": "Switch Lite グレー",
+      "model": "Nintendo Switch Lite グレー",
       "spec": "HDH-S-GAZAA",
       "best_buyback": 29600,
-      "best_buyback_shop": "森森買取",
+      "best_buyback_shop": "買取一丁目",
       "cheapest_retail": 29730,
       "cheapest_retail_shop": "ヨドバシ",
       "profit": -130,
       "rate": -0.44,
       "buyback": {
-        "買取一丁目": 29500,
+        "買取一丁目": 29600,
         "買取商店": 28800,
         "森森買取": 29600,
         "携帯空間": 25700,
@@ -388,17 +550,49 @@
       "retail": {
         "ヨドバシ": 29730,
         "ビック": null,
-        "ヤマダ": 29980
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370542929",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1119/1119"
+      }
+    },
+    {
+      "id": "switch-lite-yellow",
+      "model": "Nintendo Switch Lite イエロー",
+      "spec": "HDH-S-YAZAA",
+      "best_buyback": 29600,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 29200,
+        "買取商店": 29100,
+        "森森買取": 29600,
+        "携帯空間": 29600,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370542936",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1117/1117"
       }
     },
     {
       "id": "switch-lite-turquoise",
-      "model": "Switch Lite ターコイズ",
+      "model": "Nintendo Switch Lite ターコイズ",
       "spec": "HDH-S-BAZAA",
       "best_buyback": 29400,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 29980,
-      "cheapest_retail_shop": "ヤマダ",
+      "cheapest_retail_shop": "ヨドバシ",
       "profit": -580,
       "rate": -1.93,
       "buyback": {
@@ -406,40 +600,159 @@
         "買取商店": 28500,
         "森森買取": 29400,
         "携帯空間": 25800,
-        "買取wiki": 28500
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 29980,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370542943",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1118/1118"
+      }
+    },
+    {
+      "id": "switch-lite-coral",
+      "model": "Nintendo Switch Lite コーラル",
+      "spec": "HDH-S-PAZAA",
+      "best_buyback": 29400,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": 29720,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -320,
+      "rate": -1.08,
+      "buyback": {
+        "買取一丁目": 29000,
+        "買取商店": 28500,
+        "森森買取": 29400,
+        "携帯空間": 26700,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 29720,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370545302",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1049/1049"
+      }
+    },
+    {
+      "id": "switch-lite-blue",
+      "model": "Nintendo Switch Lite ブルー",
+      "spec": "HDH-S-BBZAA",
+      "best_buyback": 29600,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 29200,
+        "買取商店": 29100,
+        "森森買取": 29600,
+        "携帯空間": 29600,
+        "買取wiki": null
       },
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
-        "ヤマダ": 29980
+        "ヤマダ": null
+      },
+      "jan": "4902370547672",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1384/1384"
+      }
+    },
+    {
+      "id": "switch-lite-hyrule",
+      "model": "Nintendo Switch Lite ハイラル",
+      "spec": "HDH-S-DAZAA",
+      "best_buyback": 30000,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 30000,
+        "買取商店": 29100,
+        "森森買取": 30000,
+        "携帯空間": 30000,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4902370552232",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5858/5858"
+      }
+    },
+    {
+      "id": "alarmo",
+      "model": "Nintendo Switch Alarmo",
+      "spec": "CLO-S-RAAAA",
+      "best_buyback": 10700,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 12380,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -1680,
+      "rate": -13.57,
+      "buyback": {
+        "買取一丁目": 10700,
+        "買取商店": 10700,
+        "森森買取": 10300,
+        "携帯空間": 10200,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 12380,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4902370552195",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6154/6154"
       }
     },
     {
       "id": "ps5-pro",
-      "model": "PS5 Pro",
-      "spec": "CFI-7100B01",
+      "model": "PlayStation 5 Pro",
+      "spec": "CFI-7000B01",
       "best_buyback": 235500,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": 137980,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 97520,
-      "rate": 70.68,
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 235000,
+        "買取一丁目": null,
         "買取商店": 232000,
         "森森買取": 235500,
-        "携帯空間": 235500,
+        "携帯空間": 234000,
         "買取wiki": 232700
       },
       "retail": {
-        "ヨドバシ": 137980,
-        "ビック": 137980,
+        "ヨドバシ": null,
+        "ビック": null,
         "ヤマダ": null
+      },
+      "jan": "4948872416320",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/9840/9840"
       }
     },
     {
       "id": "ps5-slim-disc",
-      "model": "PS5 Slim ディスクドライブ 1TB",
+      "model": "PlayStation 5 ディスク Slim",
       "spec": "CFI-2000A01",
       "best_buyback": 125000,
       "best_buyback_shop": "森森買取",
@@ -452,63 +765,212 @@
         "買取商店": 122200,
         "森森買取": 125000,
         "携帯空間": 125000,
-        "買取wiki": 122200
+        "買取wiki": null
       },
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
+      },
+      "jan": "4948872415934",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5401/5401"
       }
     },
     {
-      "id": "ps5-de",
-      "model": "PS5 デジタル・エディション 825GB",
-      "spec": "CFI-2200B01 / 日本語専用",
-      "best_buyback": 51300,
-      "best_buyback_shop": "買取商店",
-      "cheapest_retail": 55000,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -3700,
-      "rate": -6.73,
+      "id": "ps5-slim-disc-double",
+      "model": "PlayStation 5 ディスク Slim ダブル",
+      "spec": "CFIJ-10018",
+      "best_buyback": 126000,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 48700,
-        "買取商店": 51300,
-        "森森買取": 48400,
-        "携帯空間": 46400,
-        "買取wiki": 51300
+        "買取一丁目": 124700,
+        "買取商店": 123700,
+        "森森買取": 126000,
+        "携帯空間": 125500,
+        "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 55000,
+        "ヨドバシ": null,
         "ビック": null,
-        "ヤマダ": 55000
+        "ヤマダ": null
+      },
+      "jan": "4948872016940",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5403/5403"
+      }
+    },
+    {
+      "id": "ps5-slim-digital",
+      "model": "PlayStation 5 デジタル Slim",
+      "spec": "CFI-2000B01",
+      "best_buyback": 116600,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 115000,
+        "買取商店": 113200,
+        "森森買取": 116600,
+        "携帯空間": 116600,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4948872415910",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5402/5402"
+      }
+    },
+    {
+      "id": "ps5-slim-digital-double",
+      "model": "PlayStation 5 デジタル Slim ダブル",
+      "spec": "CFIJ-10019",
+      "best_buyback": 117000,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 115000,
+        "買取商店": 114200,
+        "森森買取": 117000,
+        "携帯空間": 116500,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4948872016957",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5404/5404"
+      }
+    },
+    {
+      "id": "ps-portal",
+      "model": "PlayStation Portal リモートプレーヤー",
+      "spec": "CFIJ-18000",
+      "best_buyback": 33700,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": 39980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -6280,
+      "rate": -15.71,
+      "buyback": {
+        "買取一丁目": 33000,
+        "買取商店": 33000,
+        "森森買取": 33700,
+        "携帯空間": 30400,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 39980,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4948872017084",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5398/5398"
+      }
+    },
+    {
+      "id": "ps5-disc-drive",
+      "model": "PS5 ディスクドライブ",
+      "spec": "CFI-ZDD1J",
+      "best_buyback": 9400,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 11850,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -2450,
+      "rate": -20.68,
+      "buyback": {
+        "買取一丁目": 9400,
+        "買取商店": 9300,
+        "森森買取": 9300,
+        "携帯空間": 8350,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 11850,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4948872416030",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5526/5526"
+      }
+    },
+    {
+      "id": "xbox-x-1tb",
+      "model": "Xbox Series X 1TB",
+      "spec": "EP2-00708",
+      "best_buyback": 115800,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": 115100,
+        "買取商店": 114300,
+        "森森買取": 115800,
+        "携帯空間": 112000,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4549576247038",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6021/6021"
       }
     },
     {
       "id": "xbox-x",
-      "model": "Xbox Series X 1TB ディスクドライブ",
-      "spec": "EP2-63835 / RRT-00015",
+      "model": "Xbox Series X",
+      "spec": "RRT-00015",
       "best_buyback": 125500,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": 117980,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": 7520,
-      "rate": 6.37,
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 124300,
+        "買取一丁目": 125100,
         "買取商店": 124300,
         "森森買取": 125500,
         "携帯空間": 125300,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 117980,
+        "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
+      },
+      "jan": "4549576161617",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1191/1191"
       }
     },
     {
       "id": "xbox-s-1tb",
-      "model": "Xbox Series S 1TB",
+      "model": "Xbox Series S 1TB 白",
       "spec": "EP2-00650",
       "best_buyback": 88900,
       "best_buyback_shop": "携帯空間",
@@ -526,7 +988,12 @@
       "retail": {
         "ヨドバシ": 97480,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4549576246994",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6020/6020"
       }
     },
     {
@@ -549,53 +1016,39 @@
       "retail": {
         "ヨドバシ": 54900,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "4549576250632",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6284/6284"
       }
     },
     {
-      "id": "quest3-512",
-      "model": "Meta Quest 3 512GB",
-      "spec": "899-00594-01",
-      "best_buyback": 92500,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": 102300,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -9800,
-      "rate": -9.58,
+      "id": "xbox-s-1tb-black",
+      "model": "Xbox Series S 1TB 黒",
+      "spec": "XXU-00015",
+      "best_buyback": 89200,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
       "buyback": {
-        "買取一丁目": 92500,
-        "買取商店": 92500,
-        "森森買取": 92500,
-        "携帯空間": 90300,
+        "買取一丁目": 88500,
+        "買取商店": 88500,
+        "森森買取": 89200,
+        "携帯空間": 89200,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 102300,
+        "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
-      }
-    },
-    {
-      "id": "quest3s-256",
-      "model": "Meta Quest 3S 256GB",
-      "spec": "SK-1000210-01",
-      "best_buyback": 62500,
-      "best_buyback_shop": "買取商店",
-      "cheapest_retail": 77000,
-      "cheapest_retail_shop": "ヨドバシ",
-      "profit": -14500,
-      "rate": -18.83,
-      "buyback": {
-        "買取一丁目": 62300,
-        "買取商店": 62500,
-        "森森買取": 61600,
-        "携帯空間": 61000,
-        "買取wiki": null
       },
-      "retail": {
-        "ヨドバシ": 77000,
-        "ビック": null,
-        "ヤマダ": null
+      "jan": "4549576215563",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5271/5271"
       }
     },
     {
@@ -618,67 +1071,226 @@
       "retail": {
         "ヨドバシ": 57000,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "0815820025238",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6094/6094"
       }
+    },
+    {
+      "id": "quest3s-256",
+      "model": "Meta Quest 3S 256GB",
+      "spec": "SK-1000210-01",
+      "best_buyback": 62500,
+      "best_buyback_shop": "買取商店",
+      "cheapest_retail": 77000,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -14500,
+      "rate": -18.83,
+      "buyback": {
+        "買取一丁目": 62300,
+        "買取商店": 62500,
+        "森森買取": 61600,
+        "携帯空間": 61000,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 77000,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "0815820025290",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6095/6095"
+      }
+    },
+    {
+      "id": "quest3-128",
+      "model": "Meta Quest 3 128GB",
+      "spec": "128GB",
+      "best_buyback": 62000,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": 62000,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "0815820024149"
+    },
+    {
+      "id": "quest3-512",
+      "model": "Meta Quest 3 512GB",
+      "spec": "899-00594-01",
+      "best_buyback": 92500,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 102300,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -9800,
+      "rate": -9.58,
+      "buyback": {
+        "買取一丁目": 92500,
+        "買取商店": 92500,
+        "森森買取": 92500,
+        "携帯空間": 90300,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 102300,
+        "ビック": null,
+        "ヤマダ": null,
+        "ヨドバシ丶": null
+      },
+      "jan": "0815820024170",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5320/5320"
+      }
+    },
+    {
+      "id": "pico4-128",
+      "model": "PICO4 128GB",
+      "spec": "128GB",
+      "best_buyback": 38300,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": 38300,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "6970214572065"
+    },
+    {
+      "id": "pico4-256",
+      "model": "PICO4 256GB",
+      "spec": "256GB",
+      "best_buyback": 43800,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": 43800,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "6970214571532"
+    },
+    {
+      "id": "steamdeck-oled-1tb-white",
+      "model": "Steam Deck 有機EL 1TB WHITE",
+      "spec": "Steam直販",
+      "best_buyback": 120500,
+      "best_buyback_shop": "携帯空間",
+      "cheapest_retail": null,
+      "cheapest_retail_shop": null,
+      "profit": null,
+      "rate": null,
+      "buyback": {
+        "買取一丁目": null,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": 120500,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": null,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "0814585022513"
     },
     {
       "id": "steamdeck-oled-1tb",
-      "model": "Steam Deck OLED 1TB",
+      "model": "Steam Deck 有機EL 1TB",
       "spec": "Steam直販",
-      "best_buyback": 164900,
-      "best_buyback_shop": "買取一丁目",
+      "best_buyback": 165200,
+      "best_buyback_shop": "携帯空間",
       "cheapest_retail": null,
       "cheapest_retail_shop": null,
       "profit": null,
       "rate": null,
       "buyback": {
-        "買取一丁目": 164900,
+        "買取一丁目": null,
         "買取商店": 164900,
         "森森買取": 164500,
-        "携帯空間": 151600,
+        "携帯空間": 165200,
         "買取wiki": null
       },
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
-      }
+      },
+      "jan": "0814585022308"
     },
     {
       "id": "steamdeck-oled-512",
-      "model": "Steam Deck OLED 512GB",
+      "model": "Steam Deck 有機EL 512GB",
       "spec": "Steam直販",
-      "best_buyback": 138100,
-      "best_buyback_shop": "買取一丁目",
+      "best_buyback": 138400,
+      "best_buyback_shop": "携帯空間",
       "cheapest_retail": null,
       "cheapest_retail_shop": null,
       "profit": null,
       "rate": null,
       "buyback": {
-        "買取一丁目": 138100,
+        "買取一丁目": null,
         "買取商店": 138100,
-        "森森買取": 137000,
-        "携帯空間": 134200,
+        "森森買取": 138000,
+        "携帯空間": 138400,
         "買取wiki": null
       },
       "retail": {
         "ヨドバシ": null,
         "ビック": null,
         "ヤマダ": null
-      }
+      },
+      "jan": "0814585022254"
     },
     {
       "id": "x100vi",
       "model": "FUJIFILM X100VI（日本語・英語版）",
       "spec": "X100VI シルバー",
-      "best_buyback": 290000,
-      "best_buyback_shop": "森森買取",
+      "best_buyback": 290300,
+      "best_buyback_shop": "買取一丁目",
       "cheapest_retail": 315700,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -25700,
-      "rate": -8.14,
+      "profit": -25400,
+      "rate": -8.05,
       "buyback": {
-        "買取一丁目": 285800,
+        "買取一丁目": 290300,
         "買取商店": 280000,
         "森森買取": 290000,
         "携帯空間": 290000,
@@ -763,6 +1375,10 @@
         "ヨドバシ": 59400,
         "ビック": 59400,
         "ヤマダ": 59400
+      },
+      "jan": "4548736162600",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7040/7040"
       }
     },
     {
@@ -834,6 +1450,10 @@
         "ヨドバシ": 39800,
         "ビック": null,
         "ヤマダ": 35820
+      },
+      "jan": "4974019187112",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/3076/3076"
       }
     },
     {
@@ -871,7 +1491,7 @@
       "profit": -11500,
       "rate": -26.87,
       "buyback": {
-        "買取一丁目": 30700,
+        "買取一丁目": 30500,
         "買取商店": 30500,
         "森森買取": 31300,
         "携帯空間": 30100,

@@ -1,5 +1,5 @@
 {
-  "_comment": "毎朝の定点観測リスト（2026-12-02 v3：スマホ→ゲーム機は機種順、家電は利益率順で表示）。ここを直せば翌朝から表の銘柄と並び順が変わる。price_hint は前回実測の目安（初回検索用）。items の並び順が スマホ・ゲーム機 の「機種順」になります。",
+  "_comment": "毎朝の定点観測リスト（2026-12-03 v4：ゲーム機をユーザー指定の39機種へ刷新）。ここを直せば翌朝から表の銘柄と並び順が変わる。スマホ→ゲーム機→家電の順、スマホ・ゲーム機は items の並び＝機種順、家電は利益率順。",
   "shops_retail": [
     "ヨドバシ",
     "ビック",
@@ -18,241 +18,562 @@
       "category": "スマホ",
       "model": "iPhone 18 Pro 256GB",
       "spec": "MJR74J/A",
-      "jan": "",
+      "jan": "4549995734164",
       "yamada_q": "MJR74J/A",
       "bic_q": "MJR74J/A",
       "yodo_q": "iPhone 18 Pro 256GB",
-      "chome_q": "MJR74J/A"
+      "chome_q": "MJR74J/A",
+      "ks_q": "MJR74J/A"
     },
     {
       "id": "ip18promax-256",
       "category": "スマホ",
       "model": "iPhone 18 Pro Max 256GB",
       "spec": "MJX54J/A",
-      "jan": "",
+      "jan": "4549995734546",
       "yamada_q": "MJX54J/A",
       "bic_q": "MJX54J/A",
       "yodo_q": "iPhone 18 Pro Max 256GB",
-      "chome_q": "MJX54J/A"
+      "chome_q": "MJX54J/A",
+      "ks_q": "MJX54J/A"
     },
     {
       "id": "ip17pro-256",
       "category": "スマホ",
       "model": "iPhone 17 Pro 256GB",
       "spec": "MG874J/A",
-      "jan": "",
+      "jan": "4549995648317",
       "yamada_q": "MG874J/A",
       "bic_q": "MG874J/A",
       "yodo_q": "iPhone 17 Pro 256GB",
-      "chome_q": "MG874J/A"
+      "chome_q": "MG874J/A",
+      "ks_q": "MG874J/A"
     },
     {
       "id": "ip17promax-256",
       "category": "スマホ",
       "model": "iPhone 17 Pro Max 256GB",
       "spec": "MFY84J/A",
-      "jan": "",
+      "jan": "4549995649284",
       "yamada_q": "MFY84J/A",
       "bic_q": "MFY84J/A",
       "yodo_q": "iPhone 17 Pro Max 256GB",
-      "chome_q": "MFY84J/A"
+      "chome_q": "MFY84J/A",
+      "ks_q": "MFY84J/A"
     },
     {
       "id": "ip17-256",
       "category": "スマホ",
       "model": "iPhone 17 256GB",
       "spec": "MG6A4J/A",
-      "jan": "",
+      "jan": "4549995649185",
       "yamada_q": "MG6A4J/A",
       "bic_q": "MG6A4J/A",
       "yodo_q": "iPhone 17 256GB",
-      "chome_q": "MG6A4J/A"
+      "chome_q": "MG6A4J/A",
+      "ks_q": "MG6A4J/A"
     },
     {
       "id": "ip17e-256",
       "category": "スマホ",
       "model": "iPhone 17e 256GB",
       "spec": "MHRQ4J/A",
-      "jan": "",
+      "jan": "4549995677584",
       "yamada_q": "MHRQ4J/A",
       "bic_q": "MHRQ4J/A",
       "yodo_q": "iPhone 17e 256GB",
-      "chome_q": "MHRQ4J/A"
+      "chome_q": "MHRQ4J/A",
+      "ks_q": "MHRQ4J/A"
     },
     {
       "id": "air-256",
       "category": "スマホ",
       "model": "iPhone Air 256GB",
       "spec": "MG274J/A",
-      "jan": "",
+      "jan": "4549995647501",
       "yamada_q": "MG274J/A",
       "bic_q": "MG274J/A",
       "yodo_q": "iPhone Air 256GB",
-      "chome_q": "MG274J/A"
+      "chome_q": "MG274J/A",
+      "ks_q": "MG274J/A"
     },
     {
       "id": "ipduo-256",
       "category": "スマホ",
       "model": "iPhone Duo 256GB（折りたたみ）",
       "spec": "MK244J/A",
-      "jan": "",
+      "jan": "4549995732641",
       "yamada_q": "MK244J/A",
       "bic_q": "MK244J/A",
       "yodo_q": "iPhone Duo 256GB（折りたたみ）",
-      "chome_q": "MK244J/A"
+      "chome_q": "MK244J/A",
+      "ks_q": "MK244J/A"
     },
     {
       "id": "switch2",
       "category": "ゲーム機",
-      "model": "Nintendo Switch 2 国内専用",
+      "model": "Nintendo Switch 2 日本語",
       "spec": "BEE-S-KB6CA",
       "jan": "4902370553024",
       "yamada_q": "BEE-S-KB6CA",
       "bic_q": "BEE-S-KB6CA",
-      "yodo_q": "Nintendo Switch 2 国内専用",
+      "yodo_q": "Nintendo Switch 2 日本語 国内専用",
+      "chome_q": "4902370553024",
       "chome_cat": "bBNHyqptq0nqvbcg",
-      "chome_q": "BEE-S-KB6CA"
+      "chome_goods_id": 7048,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7048/7048"
+      },
+      "ks_q": "Nintendo Switch 2 日本語・国内専用"
     },
     {
       "id": "switch2-mk",
       "category": "ゲーム機",
-      "model": "Switch 2 マリオカート ワールド セット",
-      "spec": "BEE-S-KB6MA",
-      "jan": "4902370555257",
-      "yamada_q": "BEE-S-KB6MA",
-      "bic_q": "BEE-S-KB6MA",
-      "yodo_q": "Switch 2 マリオカート ワールド セット（選べるソフト）",
+      "model": "Nintendo Switch 2 マリオカート 日本語",
+      "spec": "BEE-S-KB6PA",
+      "jan": "4902370553031",
+      "yamada_q": "BEE-S-KB6PA",
+      "bic_q": "BEE-S-KB6PA",
+      "yodo_q": "Nintendo Switch 2 マリオカート ワールド セット",
+      "chome_q": "4902370553031",
       "chome_cat": "bBNHyqptq0nqvbcg",
-      "chome_q": "BEE-S-KB6MA"
+      "chome_goods_id": 7049,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7049/7049"
+      },
+      "ks_q": "Nintendo Switch 2 マリオカート ワールドセット 日本語・国内専用"
     },
     {
-      "id": "switch2-za",
+      "id": "switch2-multi",
       "category": "ゲーム機",
-      "model": "Switch 2 Pokemon LEGENDS Z-A セット",
-      "spec": "BEE-S-KB6PC",
-      "jan": "4902370553505",
-      "yamada_q": "BEE-S-KB6PC",
-      "bic_q": "BEE-S-KB6PC",
-      "yodo_q": "Switch 2 Pokemon LEGENDS Z-A セット",
+      "model": "Nintendo Switch 2 多言語",
+      "spec": "BEE-S-KB6AA",
+      "jan": "4902370552683",
+      "yamada_q": "BEE-S-KB6AA",
+      "bic_q": "BEE-S-KB6AA",
+      "yodo_q": "Nintendo Switch 2 多言語対応",
+      "chome_q": "4902370552683",
       "chome_cat": "bBNHyqptq0nqvbcg",
-      "chome_q": "BEE-S-KB6PC"
-    },
-    {
-      "id": "switch-oled-neon",
-      "category": "ゲーム機",
-      "model": "Switch 有機EL ネオン",
-      "spec": "HEG-S-KABAA",
-      "jan": "4902370548501",
-      "yamada_q": "HEG-S-KABAA",
-      "bic_q": "HEG-S-KABAA",
-      "yodo_q": "Switch 有機EL ネオン",
-      "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HEG-S-KABAA"
+      "chome_goods_id": 7050,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/7050/7050"
+      },
+      "ks_q": "Nintendo Switch 2 多言語対応"
     },
     {
       "id": "switch-oled-white",
       "category": "ゲーム機",
-      "model": "Switch 有機EL ホワイト",
+      "model": "Nintendo Switch EL ホワイト",
       "spec": "HEG-S-KAAAA",
       "jan": "4902370548495",
       "yamada_q": "HEG-S-KAAAA",
       "bic_q": "HEG-S-KAAAA",
-      "yodo_q": "Switch 有機EL ホワイト",
+      "yodo_q": "Nintendo Switch 有機EL ホワイト",
+      "chome_q": "4902370548495",
       "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HEG-S-KAAAA"
+      "chome_goods_id": 1827,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1827/1827"
+      },
+      "ks_q": "Nintendo Switch 有機ELモデル ホワイト"
+    },
+    {
+      "id": "switch-oled-neon",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch EL ネオン",
+      "spec": "HEG-S-KABAA",
+      "jan": "4902370548501",
+      "yamada_q": "HEG-S-KABAA",
+      "bic_q": "HEG-S-KABAA",
+      "yodo_q": "Nintendo Switch 有機EL ネオン",
+      "chome_q": "4902370548501",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 1826,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1826/1826"
+      },
+      "ks_q": "Nintendo Switch 有機ELモデル ネオンブルー・ネオンレッド"
+    },
+    {
+      "id": "switch-oled-splatoon",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch EL スプラ",
+      "spec": "HEG-S-KCAAA",
+      "jan": "4902370549706",
+      "yamada_q": "HEG-S-KCAAA",
+      "bic_q": "HEG-S-KCAAA",
+      "yodo_q": "Nintendo Switch 有機EL スプラトゥーン3",
+      "chome_q": "4902370549706",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 4155,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4155/4155"
+      }
+    },
+    {
+      "id": "switch-oled-scarlet",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch EL スカバイ",
+      "spec": "HEG-S-KEAAA",
+      "jan": "4902370550412",
+      "yamada_q": "HEG-S-KEAAA",
+      "bic_q": "HEG-S-KEAAA",
+      "yodo_q": "Nintendo Switch 有機EL スカーレット バイオレット",
+      "chome_q": "4902370550412",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 4459,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4459/4459"
+      }
+    },
+    {
+      "id": "switch-oled-zelda",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch EL ゼルダ",
+      "spec": "HEG-S-KDAAA",
+      "jan": "4902370550481",
+      "yamada_q": "HEG-S-KDAAA",
+      "bic_q": "HEG-S-KDAAA",
+      "yodo_q": "Nintendo Switch 有機EL ゼルダの伝説",
+      "chome_q": "4902370550481",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 4973,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4973/4973"
+      }
+    },
+    {
+      "id": "switch-oled-mario",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch EL マリオ",
+      "spec": "HEG-S-RAAAA",
+      "jan": "4902370551495",
+      "yamada_q": "HEG-S-RAAAA",
+      "bic_q": "HEG-S-RAAAA",
+      "yodo_q": "Nintendo Switch 有機EL マリオレッド",
+      "chome_q": "4902370551495",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 5279,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5279/5279"
+      },
+      "ks_q": "Nintendo Switch 有機ELモデル マリオレッド"
+    },
+    {
+      "id": "switch-neon",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch ネオン",
+      "spec": "HAD-S-KABAH",
+      "jan": "4902370550733",
+      "yamada_q": "HAD-S-KABAH",
+      "bic_q": "HAD-S-KABAH",
+      "yodo_q": "Nintendo Switch ネオンブルー ネオンレッド",
+      "chome_q": "4902370550733",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 4567,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/4567/4567"
+      },
+      "ks_q": "Nintendo Switch ネオンブルー・ネオンレッド 新モデル"
     },
     {
       "id": "switch-v2-grey",
       "category": "ゲーム機",
-      "model": "Switch バッテリー強化版 グレー",
-      "spec": "HAD-S-KAAAA",
+      "model": "Nintendo Switch グレー",
+      "spec": "HAD-S-KAAAH",
       "jan": "4902370551198",
-      "yamada_q": "HAD-S-KAAAA",
-      "bic_q": "HAD-S-KAAAA",
-      "yodo_q": "Switch バッテリー強化版 グレー",
+      "yamada_q": "HAD-S-KAAAH",
+      "bic_q": "HAD-S-KAAAH",
+      "yodo_q": "Nintendo Switch グレー",
+      "chome_q": "4902370551198",
       "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HAD-S-KAAAA"
+      "chome_goods_id": 5020,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5020/5020"
+      },
+      "ks_q": "Nintendo Switch グレー 新モデル"
     },
     {
       "id": "switch-lite-grey",
       "category": "ゲーム機",
-      "model": "Switch Lite グレー",
+      "model": "Nintendo Switch Lite グレー",
       "spec": "HDH-S-GAZAA",
       "jan": "4902370542929",
       "yamada_q": "HDH-S-GAZAA",
       "bic_q": "HDH-S-GAZAA",
-      "yodo_q": "Switch Lite グレー",
+      "yodo_q": "Nintendo Switch Lite グレー",
+      "chome_q": "4902370542929",
       "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HDH-S-GAZAA"
+      "chome_goods_id": 1119,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1119/1119"
+      },
+      "ks_q": "Nintendo Switch Lite グレー"
+    },
+    {
+      "id": "switch-lite-yellow",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch Lite イエロー",
+      "spec": "HDH-S-YAZAA",
+      "jan": "4902370542936",
+      "yamada_q": "HDH-S-YAZAA",
+      "bic_q": "HDH-S-YAZAA",
+      "yodo_q": "Nintendo Switch Lite イエロー",
+      "chome_q": "4902370542936",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 1117,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1117/1117"
+      },
+      "ks_q": "Nintendo Switch Lite イエロー"
     },
     {
       "id": "switch-lite-turquoise",
       "category": "ゲーム機",
-      "model": "Switch Lite ターコイズ",
+      "model": "Nintendo Switch Lite ターコイズ",
       "spec": "HDH-S-BAZAA",
       "jan": "4902370542943",
       "yamada_q": "HDH-S-BAZAA",
       "bic_q": "HDH-S-BAZAA",
-      "yodo_q": "Switch Lite ターコイズ",
+      "yodo_q": "Nintendo Switch Lite ターコイズ",
+      "chome_q": "4902370542943",
       "chome_cat": "KKXBEAyI9PC2HMjU",
-      "chome_q": "HDH-S-BAZAA"
+      "chome_goods_id": 1118,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1118/1118"
+      },
+      "ks_q": "Nintendo Switch Lite ターコイズ"
+    },
+    {
+      "id": "switch-lite-coral",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch Lite コーラル",
+      "spec": "HDH-S-PAZAA",
+      "jan": "4902370545302",
+      "yamada_q": "HDH-S-PAZAA",
+      "bic_q": "HDH-S-PAZAA",
+      "yodo_q": "Nintendo Switch Lite コーラル",
+      "chome_q": "4902370545302",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 1049,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1049/1049"
+      },
+      "ks_q": "Nintendo Switch Lite コーラル"
+    },
+    {
+      "id": "switch-lite-blue",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch Lite ブルー",
+      "spec": "HDH-S-BBZAA",
+      "jan": "4902370547672",
+      "yamada_q": "HDH-S-BBZAA",
+      "bic_q": "HDH-S-BBZAA",
+      "yodo_q": "Nintendo Switch Lite ブルー",
+      "chome_q": "4902370547672",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 1384,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1384/1384"
+      },
+      "ks_q": "Nintendo Switch Lite ブルー"
+    },
+    {
+      "id": "switch-lite-hyrule",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch Lite ハイラル",
+      "spec": "HDH-S-DAZAA",
+      "jan": "4902370552232",
+      "yamada_q": "HDH-S-DAZAA",
+      "bic_q": "HDH-S-DAZAA",
+      "yodo_q": "Nintendo Switch Lite ハイラルエディション",
+      "chome_q": "4902370552232",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 5858,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5858/5858"
+      },
+      "ks_q": "Nintendo Switch Lite ハイラルエディション"
+    },
+    {
+      "id": "alarmo",
+      "category": "ゲーム機",
+      "model": "Nintendo Switch Alarmo",
+      "spec": "CLO-S-RAAAA",
+      "jan": "4902370552195",
+      "yamada_q": "CLO-S-RAAAA",
+      "bic_q": "CLO-S-RAAAA",
+      "yodo_q": "Nintendo Sound Clock Alarmo",
+      "chome_q": "4902370552195",
+      "chome_cat": "KKXBEAyI9PC2HMjU",
+      "chome_goods_id": 6154,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6154/6154"
+      },
+      "ks_q": "Nintendo Switch ニンテンドーサウンドクロック Alarmo"
     },
     {
       "id": "ps5-pro",
       "category": "ゲーム機",
-      "model": "PS5 Pro",
-      "spec": "CFI-7100B01",
-      "jan": "4948872417075",
-      "yamada_q": "CFI-7100B01",
-      "bic_q": "CFI-7100B01",
-      "yodo_q": "PS5 Pro",
-      "chome_q": "CFI-7100B01"
+      "model": "PlayStation 5 Pro",
+      "spec": "CFI-7000B01",
+      "jan": "4948872416320",
+      "yamada_q": "CFI-7000B01",
+      "bic_q": "CFI-7000B01",
+      "yodo_q": "PlayStation 5 Pro CFI-7000B01",
+      "chome_q": "4948872416320",
+      "chome_goods_id": 9840,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/9840/9840"
+      },
+      "ks_q": "プレイステーション5 Pro [CFI-7000B01]"
     },
     {
       "id": "ps5-slim-disc",
       "category": "ゲーム機",
-      "model": "PS5 Slim ディスクドライブ 1TB",
+      "model": "PlayStation 5 ディスク Slim",
       "spec": "CFI-2000A01",
       "jan": "4948872415934",
       "yamada_q": "CFI-2000A01",
       "bic_q": "CFI-2000A01",
-      "yodo_q": "PS5 Slim ディスクドライブ 1TB",
-      "chome_q": "CFI-2000A01"
+      "yodo_q": "PlayStation 5 Slim ディスクドライブ CFI-2000A01",
+      "chome_q": "4948872415934",
+      "chome_goods_id": 5401,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5401/5401"
+      },
+      "ks_q": "プレイステーション5 Slimモデル CFI-2000A01"
     },
     {
-      "id": "ps5-de",
+      "id": "ps5-slim-disc-double",
       "category": "ゲーム機",
-      "model": "PS5 デジタル・エディション 825GB",
-      "spec": "CFI-2200B01",
-      "jan": "4948872417419",
-      "yamada_q": "CFI-2200B01",
-      "bic_q": "CFI-2200B01",
-      "yodo_q": "PS5 デジタル・エディション 825GB 日本語専用",
-      "chome_q": "CFI-2200B01"
+      "model": "PlayStation 5 ディスク Slim ダブル",
+      "spec": "CFIJ-10018",
+      "jan": "4948872016940",
+      "yamada_q": "CFIJ-10018",
+      "bic_q": "CFIJ-10018",
+      "yodo_q": "PlayStation 5 Slim コントローラー ダブルパック",
+      "chome_q": "4948872016940",
+      "chome_goods_id": 5403,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5403/5403"
+      },
+      "ks_q": "プレイステーション5 Slimモデル ワイヤレスコントローラー ダブルパック CFIJ-10018"
+    },
+    {
+      "id": "ps5-slim-digital",
+      "category": "ゲーム機",
+      "model": "PlayStation 5 デジタル Slim",
+      "spec": "CFI-2000B01",
+      "jan": "4948872415910",
+      "yamada_q": "CFI-2000B01",
+      "bic_q": "CFI-2000B01",
+      "yodo_q": "PlayStation 5 デジタル エディション Slim CFI-2000B01",
+      "chome_q": "4948872415910",
+      "chome_goods_id": 5402,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5402/5402"
+      },
+      "ks_q": "プレイステーション5 デジタル Slimモデル CFI-2000B01"
+    },
+    {
+      "id": "ps5-slim-digital-double",
+      "category": "ゲーム機",
+      "model": "PlayStation 5 デジタル Slim ダブル",
+      "spec": "CFIJ-10019",
+      "jan": "4948872016957",
+      "yamada_q": "CFIJ-10019",
+      "bic_q": "CFIJ-10019",
+      "yodo_q": "PlayStation 5 デジタル エディション ダブルパック",
+      "chome_q": "4948872016957",
+      "chome_goods_id": 5404,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5404/5404"
+      },
+      "ks_q": "プレイステーション5 デジタル・エディション Slimモデル ダブルパック CFIJ-10019"
+    },
+    {
+      "id": "ps-portal",
+      "category": "ゲーム機",
+      "model": "PlayStation Portal リモートプレーヤー",
+      "spec": "CFIJ-18000",
+      "jan": "4948872017084",
+      "yamada_q": "CFIJ-18000",
+      "bic_q": "CFIJ-18000",
+      "yodo_q": "PlayStation Portal リモートプレーヤー",
+      "chome_q": "4948872017084",
+      "chome_goods_id": 5398,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5398/5398"
+      },
+      "ks_q": "PlayStation Portal リモートプレーヤー CFIJ-18000"
+    },
+    {
+      "id": "ps5-disc-drive",
+      "category": "ゲーム機",
+      "model": "PS5 ディスクドライブ",
+      "spec": "CFI-ZDD1J",
+      "jan": "4948872416030",
+      "yamada_q": "CFI-ZDD1J",
+      "bic_q": "CFI-ZDD1J",
+      "yodo_q": "PS5 ディスクドライブ CFI-ZDD1J",
+      "chome_q": "4948872416030",
+      "chome_goods_id": 5526,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5526/5526"
+      },
+      "ks_q": "PS5 ディスクドライブ CFI-ZDD1J"
+    },
+    {
+      "id": "xbox-x-1tb",
+      "category": "ゲーム機",
+      "model": "Xbox Series X 1TB",
+      "spec": "EP2-00708",
+      "jan": "4549576247038",
+      "yamada_q": "EP2-00708",
+      "bic_q": "EP2-00708",
+      "yodo_q": "Xbox Series X 1TB デジタル EP2-00708",
+      "chome_q": "4549576247038",
+      "chome_cat": "20507183",
+      "chome_goods_id": 6021,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6021/6021"
+      },
+      "ks_q": "Xbox Series X 1TB デジタル モデル [EP2-00708]"
     },
     {
       "id": "xbox-x",
       "category": "ゲーム機",
-      "model": "Xbox Series X 1TB ディスクドライブ",
-      "spec": "EP2-63835 / RRT-00015",
+      "model": "Xbox Series X",
+      "spec": "RRT-00015",
       "jan": "4549576161617",
-      "yamada_q": "EP2-63835",
-      "bic_q": "EP2-63835",
-      "yodo_q": "Xbox Series X 1TB ディスクドライブ",
+      "yamada_q": "RRT-00015",
+      "bic_q": "RRT-00015",
+      "yodo_q": "Xbox Series X RRT-00015",
+      "chome_q": "4549576161617",
       "chome_cat": "20507183",
-      "chome_q": "EP2-63835 / RRT-00015"
+      "chome_goods_id": 1191,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/1191/1191"
+      },
+      "ks_q": "Xbox Series X 1TB ディスクモデル EP2-63835（ブラック）"
     },
     {
       "id": "xbox-s-1tb",
       "category": "ゲーム機",
-      "model": "Xbox Series S 1TB",
+      "model": "Xbox Series S 1TB 白",
       "spec": "EP2-00650",
       "jan": "4549576246994",
       "yamada_q": "EP2-00650",
       "bic_q": "EP2-00650",
-      "yodo_q": "Xbox Series S 1TB",
+      "yodo_q": "Xbox Series S 1TB EP2-00650",
+      "chome_q": "4549576246994",
       "chome_cat": "20507183",
-      "chome_q": "EP2-00650"
+      "chome_goods_id": 6020,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6020/6020"
+      },
+      "ks_q": "Xbox Series S 1TB"
     },
     {
       "id": "xbox-s-512",
@@ -262,33 +583,31 @@
       "jan": "4549576250632",
       "yamada_q": "EP2-10065",
       "bic_q": "EP2-10065",
-      "yodo_q": "Xbox Series S 512GB",
+      "yodo_q": "Xbox Series S 512GB EP2-10065",
+      "chome_q": "4549576250632",
       "chome_cat": "20507183",
-      "chome_q": "EP2-10065"
+      "chome_goods_id": 6284,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6284/6284"
+      },
+      "ks_q": "Xbox Series S 512GB EP2-10065"
     },
     {
-      "id": "quest3-512",
+      "id": "xbox-s-1tb-black",
       "category": "ゲーム機",
-      "model": "Meta Quest 3 512GB",
-      "spec": "899-00594-01",
-      "jan": "0815820024170",
-      "yamada_q": "899-00594-01",
-      "bic_q": "899-00594-01",
-      "yodo_q": "Meta Quest 3 512GB",
-      "chome_cat": "20374643",
-      "chome_q": "899-00594-01"
-    },
-    {
-      "id": "quest3s-256",
-      "category": "ゲーム機",
-      "model": "Meta Quest 3S 256GB",
-      "spec": "SK-1000210-01",
-      "jan": "0815820025290",
-      "yamada_q": "SK-1000210-01",
-      "bic_q": "SK-1000210-01",
-      "yodo_q": "Meta Quest 3S 256GB",
-      "chome_cat": "20374643",
-      "chome_q": "SK-1000210-01"
+      "model": "Xbox Series S 1TB 黒",
+      "spec": "XXU-00015",
+      "jan": "4549576215563",
+      "yamada_q": "XXU-00015",
+      "bic_q": "XXU-00015",
+      "yodo_q": "Xbox Series S 1TB ブラック XXU-00015",
+      "chome_q": "4549576215563",
+      "chome_cat": "20507183",
+      "chome_goods_id": 5271,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5271/5271"
+      },
+      "ks_q": "Xbox Series S 1TB"
     },
     {
       "id": "quest3s-128",
@@ -299,30 +618,116 @@
       "yamada_q": "SK-1000204-01",
       "bic_q": "SK-1000204-01",
       "yodo_q": "Meta Quest 3S 128GB",
+      "chome_q": "0815820025238",
       "chome_cat": "20374643",
-      "chome_q": "SK-1000204-01"
+      "chome_goods_id": 6094,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6094/6094"
+      },
+      "ks_q": "Meta Quest 3S 128GB"
+    },
+    {
+      "id": "quest3s-256",
+      "category": "ゲーム機",
+      "model": "Meta Quest 3S 256GB",
+      "spec": "SK-1000210-01",
+      "jan": "0815820025290",
+      "yamada_q": "SK-1000210-01",
+      "bic_q": "SK-1000210-01",
+      "yodo_q": "Meta Quest 3S 256GB",
+      "chome_q": "0815820025290",
+      "chome_cat": "20374643",
+      "chome_goods_id": 6095,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6095/6095"
+      },
+      "ks_q": "Meta Quest 3S 256GB"
+    },
+    {
+      "id": "quest3-128",
+      "category": "ゲーム機",
+      "model": "Meta Quest 3 128GB",
+      "spec": "128GB",
+      "jan": "0815820024149",
+      "yamada_q": "Meta Quest 3 128GB",
+      "bic_q": "Meta Quest 3 128GB",
+      "yodo_q": "Meta Quest 3 128GB",
+      "chome_q": "0815820024149",
+      "chome_cat": "20374643"
+    },
+    {
+      "id": "quest3-512",
+      "category": "ゲーム機",
+      "model": "Meta Quest 3 512GB",
+      "spec": "899-00594-01",
+      "jan": "0815820024170",
+      "yamada_q": "899-00594-01",
+      "bic_q": "899-00594-01",
+      "yodo_q": "Meta Quest 3 512GB",
+      "chome_q": "0815820024170",
+      "chome_cat": "20374643",
+      "chome_goods_id": 5320,
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/5320/5320"
+      },
+      "ks_q": "Meta Quest 3 512GB"
+    },
+    {
+      "id": "pico4-128",
+      "category": "ゲーム機",
+      "model": "PICO4 128GB",
+      "spec": "128GB",
+      "jan": "6970214572065",
+      "yamada_q": "PICO4 128GB",
+      "bic_q": "PICO4 128GB",
+      "yodo_q": "PICO4 128GB",
+      "chome_q": "6970214572065"
+    },
+    {
+      "id": "pico4-256",
+      "category": "ゲーム機",
+      "model": "PICO4 256GB",
+      "spec": "256GB",
+      "jan": "6970214571532",
+      "yamada_q": "PICO4 256GB",
+      "bic_q": "PICO4 256GB",
+      "yodo_q": "PICO4 256GB",
+      "chome_q": "6970214571532"
+    },
+    {
+      "id": "steamdeck-oled-1tb-white",
+      "category": "ゲーム機",
+      "model": "Steam Deck 有機EL 1TB WHITE",
+      "spec": "Steam直販",
+      "jan": "0814585022513",
+      "yamada_q": "Steam Deck 有機EL 1TB WHITE",
+      "bic_q": "Steam Deck 有機EL 1TB WHITE",
+      "yodo_q": "Steam Deck OLED 1TB White",
+      "chome_q": "0814585022513"
     },
     {
       "id": "steamdeck-oled-1tb",
       "category": "ゲーム機",
-      "model": "Steam Deck OLED 1TB",
+      "model": "Steam Deck 有機EL 1TB",
       "spec": "Steam直販",
-      "jan": "0814585022629",
-      "yamada_q": "Steam Deck OLED 1TB",
-      "bic_q": "Steam Deck OLED 1TB",
+      "jan": "0814585022308",
+      "yamada_q": "Steam Deck 有機EL 1TB",
+      "bic_q": "Steam Deck 有機EL 1TB",
       "yodo_q": "Steam Deck OLED 1TB",
-      "chome_q": "Steam直販"
+      "chome_q": "0814585022308",
+      "ks_q": "Steam Deck 有機EL 1TB"
     },
     {
       "id": "steamdeck-oled-512",
       "category": "ゲーム機",
-      "model": "Steam Deck OLED 512GB",
+      "model": "Steam Deck 有機EL 512GB",
       "spec": "Steam直販",
-      "jan": "0814585022605",
-      "yamada_q": "Steam Deck OLED 512GB",
-      "bic_q": "Steam Deck OLED 512GB",
+      "jan": "0814585022254",
+      "yamada_q": "Steam Deck 有機EL 512GB",
+      "bic_q": "Steam Deck 有機EL 512GB",
       "yodo_q": "Steam Deck OLED 512GB",
-      "chome_q": "Steam直販"
+      "chome_q": "0814585022254",
+      "ks_q": "Steam Deck 有機EL 512GB"
     },
     {
       "id": "hotcook",
@@ -351,7 +756,7 @@
       "category": "家電",
       "model": "SONY WF-1000XM6",
       "spec": "WF-1000XM6 B",
-      "jan": "",
+      "jan": "4548736162234",
       "yamada_q": "WF-1000XM6 B",
       "bic_q": "WF-1000XM6 B",
       "yodo_q": "SONY WF-1000XM6",
@@ -362,7 +767,7 @@
       "category": "家電",
       "model": "Apple AirPods Pro 3",
       "spec": "MFHP4J/A",
-      "jan": "",
+      "jan": "4549995635232",
       "yamada_q": "MFHP4J/A",
       "bic_q": "MFHP4J/A",
       "yodo_q": "Apple AirPods Pro 3",
@@ -373,7 +778,7 @@
       "category": "家電",
       "model": "パナソニック ナノケア EH-NA0K",
       "spec": "EH-NA0K-K",
-      "jan": "",
+      "jan": "4549980838121",
       "yamada_q": "EH-NA0K-K",
       "bic_q": "EH-NA0K-K",
       "yodo_q": "パナソニック ナノケア EH-NA0K",
@@ -384,7 +789,7 @@
       "category": "家電",
       "model": "パナソニック ナノケア EH-NB70",
       "spec": "EH-NB70-K",
-      "jan": "",
+      "jan": "4549980838152",
       "yamada_q": "EH-NB70-K",
       "bic_q": "EH-NB70-K",
       "yodo_q": "パナソニック ナノケア EH-NB70",
@@ -395,7 +800,7 @@
       "category": "家電",
       "model": "FUJIFILM X100VI（日本語・英語版）",
       "spec": "X100VI シルバー",
-      "jan": "",
+      "jan": "4547410554281",
       "yamada_q": "FUJIFILM X100VI（日本語・英語版）",
       "bic_q": "FUJIFILM X100VI（日本語・英語版）",
       "yodo_q": "FUJIFILM X100VI（日本語・英語版）",
@@ -406,7 +811,7 @@
       "category": "家電",
       "model": "FUJIFILM instax mini 13",
       "spec": "INS MINI 13 GREEN",
-      "jan": "",
+      "jan": "4547410543216",
       "yamada_q": "FUJIFILM instax mini 13",
       "bic_q": "FUJIFILM instax mini 13",
       "yodo_q": "FUJIFILM instax mini 13",
@@ -417,7 +822,7 @@
       "category": "家電",
       "model": "JBL Flip 7",
       "spec": "JBLFLIP7BLK",
-      "jan": "",
+      "jan": "4968929221128",
       "yamada_q": "JBLFLIP7BLK",
       "bic_q": "JBLFLIP7BLK",
       "yodo_q": "JBL Flip 7",
