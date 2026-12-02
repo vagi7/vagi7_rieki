@@ -289,11 +289,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** v2.1: LinksMate マイページを開いて、ログイン後の画面から回線を取り込む。 */
+    /** v2.1: LinksMate マイページを開いて、ログイン後の画面から回線を取り込む。
+     *  v2.3: Cookieを保持するので、一度ログインしていればそのままSIM一覧を開いて取り込む。 */
     fun launchLinksImport(fieldsJson: String) {
         runOnUiThread {
             val intent = Intent(this, LoginBrowserActivity::class.java)
-                .putExtra(LoginBrowserActivity.EXTRA_URL, "https://linksmate.jp/mypage/")
+                .putExtra(LoginBrowserActivity.EXTRA_URL, "https://linksmate.jp/mypage/sim/")
                 .putExtra(LoginBrowserActivity.EXTRA_FIELDS, fieldsJson)
                 .putExtra(LoginBrowserActivity.EXTRA_MODE, LoginBrowserActivity.MODE_LINKSMATE)
             loginLauncher.launch(intent)

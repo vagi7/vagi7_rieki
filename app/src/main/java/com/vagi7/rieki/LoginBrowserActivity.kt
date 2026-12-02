@@ -76,6 +76,10 @@ class LoginBrowserActivity : ComponentActivity() {
         val keepSession: Boolean = false
     )
 
+    /** ログイン状態を保持するか（Amazon/プレバン/LinksMateは常に保持）。 */
+    private val keepSession: Boolean
+        get() = fields.keepSession || mode == MODE_LINKSMATE
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -114,7 +118,7 @@ class LoginBrowserActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String?) {
                     super.onPageFinished(view, url)
-                    if (fields.keepSession) CookieManager.getInstance().flush()
+                    if (keepSession) CookieManager.getInstance().flush()
                     // アカウントから開いた場合は、ログイン画面が現れるまで自動入力を試す
                     if (!autoFilled && (fields.email.isNotBlank() || fields.password.isNotBlank())) {
                         autofill(silent = true)
@@ -165,7 +169,7 @@ class LoginBrowserActivity : ComponentActivity() {
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.setAcceptThirdPartyCookies(webView, true)
-        if (fields.keepSession) {
+        if (keepSession) {
             webView.loadUrl(url)
         } else {
             runCatching { clearSiteCookies(url) }
@@ -527,7 +531,7 @@ class LoginBrowserActivity : ComponentActivity() {
 
     private fun clearCookies() {
         // ログイン維持サイトは、誤タップでログアウトしないよう確認してから解除する
-        if (fields.keepSession) {
+        if (keepSession) {
             confirmLogout()
             return
         }
@@ -559,11 +563,11 @@ class LoginBrowserActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
-        if (fields.keepSession) runCatching { CookieManager.getInstance().flush() }
+        if (keepSession) runCatching { CookieManager.getInstance().flush() }
     }
 
     override fun finish() {
-        if (fields.keepSession) runCatching { CookieManager.getInstance().flush() }
+        if (keepSession) runCatching { CookieManager.getInstance().flush() }
         super.finish()
     }
 

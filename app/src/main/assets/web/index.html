@@ -1401,8 +1401,8 @@ function renderSims() {
     ${S.ui.carrier === "linksmate" ? `
       <div class="card" style="margin-top:10px;padding:12px">
         <div style="font-weight:800;font-size:13px;margin-bottom:2px">⚡ LinksMate の回線を取り込む</div>
-        <div class="small muted" style="margin-bottom:10px">マイページにログインすると、契約中の回線（電話番号・グループ・SIM種別）を自動で取り込みます。</div>
-        <button class="btn primary wide" data-act="linksFetch">⚡ LinksからSIM情報を取得</button>
+        <div class="small muted" style="margin-bottom:10px">一度ログインすると、次回からはログイン不要で最新の回線（電話番号・グループ・SIM種別）に自動更新します。</div>
+        <button class="btn primary wide" data-act="linksFetch">${sims.length ? "🔄 Linksから回線情報を更新" : "⚡ LinksからSIM情報を取得"}</button>
         <button class="btn wide" style="margin-top:8px" data-act="linksMnp">📱 MNP予約番号を発行する</button>
         <button class="btn wide" style="margin-top:8px" data-act="linksPrefill">既知の3回線を今すぐ登録</button>
         <div class="hintbox" style="margin-top:8px">グループ20 <b>080-1689-2382</b> / グループ21 <b>080-8023-0469</b> / グループ22 <b>070-4235-5385</b></div>
@@ -1750,7 +1750,7 @@ document.addEventListener("click", (e) => {
     }
     case "linksFetch": {
       const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
-      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate" });
+      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate", keepSession: true });
       const r = bridge("openLinksImport", payload);
       if (r === null) { openUrl("https://linksmate.jp/mypage/"); toast("回線の自動取り込みはアプリ版で使えます"); }
       break;
@@ -1758,7 +1758,7 @@ document.addEventListener("click", (e) => {
     case "linksPrefill": prefillLinksSims(); break;
     case "linksMnp": {
       const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
-      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate" });
+      const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate", keepSession: true });
       const r = bridge("openLogin", "https://linksmate.jp/mypage/mnp/", payload);
       if (r === null) openUrl("https://linksmate.jp/mypage/mnp/");
       toast("LinksMateにログインしてMNP予約番号を発行できます");
