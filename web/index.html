@@ -799,7 +799,7 @@ function janShopButtons(code) {
 function openJanSheet(code) {
   S.ui.janQuery = code;
   S.ui.janResult = null;
-  openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>JAN ${esc(code)}</h2><div style="display:flex;gap:6px;align-items:center"><button class="btn sm primary" data-act="scan" style="padding:5px 10px;font-size:12px">📷 続けてスキャン</button><button class="icon-btn" data-act="closeSheet">✕</button></div></div>
     <div class="sheet-body">
       <div id="jan-auto">
         <div class="jan-load"><span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>商品名・画像・買取相場を自動検索中…</div>
@@ -813,9 +813,14 @@ function openJanSheet(code) {
   }
 }
 
+function isJunkJanTitle(t) {
+  if (!t) return true;
+  return /一致する結果はありません|見つかりません|該当する商品|検索クエリ|0件/.test(t);
+}
 function janResultHtml(d) {
-  const title = d.title || "商品名を特定できませんでした";
-  const img = d.imageUrl
+  const rawTitle = isJunkJanTitle(d.title) ? "" : d.title;
+  const title = rawTitle || "商品名を特定できませんでした";
+  const img = (rawTitle && d.imageUrl)
     ? `<img src="${esc(d.imageUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<span class=&quot;noimg&quot;>📦</span>'">`
     : `<span class="noimg">📦</span>`;
   const retail = d.retail && d.retail.price != null ? d.retail : null;
