@@ -991,7 +991,7 @@ function campGroup(c) {
   if (c.type === "招待") {
     const base = c.date || c.added_at || (campMeta(c.id).added_at);
     const n = daysSince(base);
-    if (n != null && n > 14 && !anyResult) return "past";
+    if (n != null && n > 7 && !anyResult) return "past";
     // 招待の場合: ピルクルが代行リクエスト済み、またはアカウント全てが応募済みなら「結果待ち」へ！
     if (c.requested_by_pickle || (c.notes && c.notes.indexOf("リクエスト済み") >= 0)) return "waiting";
     if (!accs.length) return "waiting"; // アカウント未登録でもリクエスト済み招待は結果待ちに置く
@@ -1023,7 +1023,7 @@ function renderLottery() {
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
       <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
-    ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から14日で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
+    ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から7日（1週間）で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
     ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の項目はありません" : S.ui.lot === "waiting" ? "結果待ちの項目はありません" : "過去の項目はありません"}</div>`}`;
 }
 function campCard(c) {
