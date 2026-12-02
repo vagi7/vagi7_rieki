@@ -110,6 +110,7 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);padding:8px 10px;font-size:12px}
 .btn.danger{color:var(--red);border-color:#F3C9C9;background:#fff}
 .btn.wide{width:100%}
+.btn[disabled]{opacity:.55;pointer-events:none}
 .btn.sm{padding:7px 10px;font-size:12px;border-radius:10px}
 
 /* ---------- profit ---------- */
@@ -389,10 +390,11 @@ const S = {
   watchlist: { items: [] },
   store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [] },
   meta: {},
+  session: { amazon: false, bandai: false },
   ui: {
     q: "", cat: "すべて", priceRange: "all", sort: "model", expanded: {},
     lot: "open", lotKind: "all", service: null, carrier: null,
-    jan: null, janQuery: "", janResult: null, showPass: {}
+    jan: null, janQuery: "", janResult: null, showPass: {}, linksUpdating: false
   }
 };
 
@@ -547,6 +549,7 @@ async function boot() {
   }
   if (!b) b = await demoBoot();
   applyBoot(b);
+  setTimeout(refreshSessionStates, 0);
   render();
 }
 
@@ -1133,6 +1136,26 @@ function isSingleAccountService(svc) {
   const s = String(svc || "");
   return /amazon/i.test(s) || /プレミアムバンダイ|プレバン/.test(s) || /p-bandai/i.test(s);
 }
+/* v2.4: ログイン維持サービスのログイン状態 */
+function sessionKeyFor(svc) {
+  const s = String(svc || "");
+  if (/amazon/i.test(s)) return "amazon";
+  if (/プレミアムバンダイ|プレバン|p-bandai/i.test(s)) return "bandai";
+  return "";
+}
+function sessionLoggedIn(svc) {
+  const k = sessionKeyFor(svc);
+  return !!(k && S.session && S.session[k]);
+}
+function refreshSessionStates() {
+  if (!hasBridge() || typeof window.Rieki.sessionStates !== "function") {
+    if (S.tab === "accounts") renderAccounts();
+    return;
+  }
+  const raw = bridge("sessionStates");
+  if (raw) { try { S.session = JSON.parse(raw) || S.session; } catch (e) {} }
+  if (S.tab === "accounts") renderAccounts();
+}
 function renderAccounts() {
   const services = S.store.services;
   const svc = S.ui.service || services[0];
@@ -1141,13 +1164,19 @@ function renderAccounts() {
   if (isSingleAccountService(svc)) {
     const saved = S.store.accounts.filter((a) => a.service === svc);
     const a = saved[0];
+    const loggedIn = sessionLoggedIn(svc);
+    const short = svcChipLabel(svc);
     $("#view").innerHTML = `
     ${chips}
     <div class="section-title">${esc(svc)}</div>
     <article class="card">
-      <div style="font-weight:700;font-size:13.5px">🔑 ${esc(svc)}（1アカウント・ログイン維持）</div>
-      <div class="small muted" style="margin:6px 0 12px;line-height:1.7">一度ログインすると、次回以降もログイン状態がそのまま維持されます。<br>アプリを閉じても、次に開いたときにはログインしたままです。</div>
-      <button class="btn primary wide" data-act="singleLogin" data-svc="${esc(svc)}">🔑 ${esc(svc)} にログインする / ページを開く</button>
+      <div style="font-weight:700;font-size:13.5px">${loggedIn
+        ? `<span style="color:#0B7A3B">✅ ${esc(short)}（ログイン済み）</span>`
+        : `🔑 ${esc(svc)}（1アカウント・ログイン維持）`}</div>
+      <div class="small muted" style="margin:6px 0 12px;line-height:1.7">${loggedIn
+        ? "ログイン状態が維持されています。ページを開く・ログアウトする場合は下のボタンから操作できます。"
+        : "一度ログインすると、次回以降もログイン状態がそのまま維持されます。<br>アプリを閉じても、次に開いたときにはログインしたままです。"}</div>
+      <button class="btn primary wide" data-act="singleLogin" data-svc="${esc(svc)}">${loggedIn ? `🌐 ${esc(short)}を開く` : `🔑 ${esc(svc)} にログインする / ページを開く`}</button>
       ${a ? `<div class="kv" style="margin-top:10px"><span class="k">保存中のID</span><span>${esc(a.email || a.phone || "—")}</span></div>` : ""}
       <button class="btn wide" style="margin-top:8px" data-act="${a ? "editAccount" : "addAccount"}" ${a ? `data-id="${esc(a.id)}"` : ""}>${a ? "ID・メモを編集（任意）" : "ID・メモを保存（任意）"}</button>
     </article>
@@ -1336,9 +1365,10 @@ function prefillLinksSims() {
   toast(added + "件追加" + (updated ? " / " + updated + "件更新" : ""));
 }
 window.RiekiWeb.onLinksImport = function (json) {
+  S.ui.linksUpdating = false;
   let list = [];
   try { list = typeof json === "string" ? JSON.parse(json) : (json || []); } catch (e) { list = []; }
-  if (!Array.isArray(list) || !list.length) { toast("回線を取り込めませんでした"); return; }
+  if (!Array.isArray(list) || !list.length) { render(); toast("回線を取り込めませんでした"); return; }
   S.store.sims = S.store.sims || [];
   let added = 0, updated = 0;
   const digits = (v) => String(v || "").replace(/[^0-9]/g, "");
@@ -1376,6 +1406,30 @@ window.RiekiWeb.onLinksImport = function (json) {
   toast(added + "件追加" + (updated ? " / " + updated + "件更新" : ""));
 };
 
+/* v2.4: 裏更新（ブラウザを出さずに取り込む）の状態管理 */
+window.RiekiWeb.onLinksImported = function (json) {
+  S.ui.linksUpdating = false;
+  window.RiekiWeb.onLinksImport(json);
+};
+window.RiekiWeb.onLinksNeedsLogin = function () {
+  // ログイン画面へリダイレクトされたので、ログインブラウザを開く（戻ってきたら更新中表示を解除）
+  toast("LinksMateにログインしてください");
+};
+window.RiekiWeb.onLinksSilentFailed = function (msg) {
+  S.ui.linksUpdating = false;
+  render();
+  toast(msg || "回線を取得できませんでした。「⚡ 回線を取り込む」からお試しください");
+};
+window.RiekiWeb.onLinksFetchDone = function () {
+  if (!S.ui.linksUpdating) return;
+  S.ui.linksUpdating = false;
+  render();
+};
+/* v2.4: ログインブラウザから戻ったらログイン済み表示を更新 */
+window.RiekiWeb.onLoginFinished = function () {
+  refreshSessionStates();
+};
+
 function renderSims() {
   const carriers = carrierList();
   if (!carriers.length) {
@@ -1410,10 +1464,7 @@ function renderSims() {
       <div class="card" style="margin-top:10px;padding:12px">
         <div style="font-weight:800;font-size:13px;margin-bottom:2px">⚡ LinksMate の回線を取り込む</div>
         <div class="small muted" style="margin-bottom:10px">一度ログインすると、次回からはログイン不要で最新の回線（電話番号・グループ・SIM種別）に自動更新します。</div>
-        <button class="btn primary wide" data-act="linksFetch">${sims.length ? "🔄 Linksから回線情報を更新" : "⚡ LinksからSIM情報を取得"}</button>
-        <button class="btn wide" style="margin-top:8px" data-act="linksMnp">📱 MNP予約番号を発行する</button>
-        <button class="btn wide" style="margin-top:8px" data-act="linksPrefill">既知の3回線を今すぐ登録</button>
-        <div class="hintbox" style="margin-top:8px">グループ20 <b>080-1689-2382</b> / グループ21 <b>080-8023-0469</b> / グループ22 <b>070-4235-5385</b></div>
+        <button class="btn primary wide" data-act="linksFetch" ${S.ui.linksUpdating ? "disabled" : ""}>${S.ui.linksUpdating ? "⏳ 更新中です…" : (sims.length ? "🔄 Linksから回線情報を更新" : "⚡ LinksからSIM情報を取得")}</button>
       </div>` : ""}
     <button class="btn wide primary" style="margin-top:8px" data-act="addSim">＋ SIMを追加</button>
     <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。</div>`;
@@ -1770,10 +1821,26 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "linksFetch": {
+      if (S.ui.linksUpdating) break;
       const acc = (S.store.accounts || []).filter((a) => /links/i.test(a.service || "") || /links/i.test(a.label || ""))[0] || {};
       const payload = JSON.stringify({ email: acc.email || "", password: acc.password || "", label: acc.label || "LinksMate", keepSession: true });
-      const r = bridge("openLinksImport", payload);
-      if (r === null) { openUrl("https://linksmate.jp/mypage/"); toast("回線の自動取り込みはアプリ版で使えます"); }
+      // v2.4: ログイン済みならブラウザを出さずに裏で更新する
+      const canSilent = hasBridge() && typeof window.Rieki.refreshLinksSilent === "function";
+      if (canSilent) {
+        S.ui.linksUpdating = true;
+        render();
+        toast("LinksMateから回線情報を更新しています…");
+        const r = bridge("refreshLinksSilent", payload);
+        if (r === null) {
+          // ブリッジが落ちた場合だけ従来のブラウザ取り込みへ
+          S.ui.linksUpdating = false;
+          render();
+          bridge("openLinksImport", payload);
+        }
+        break;
+      }
+      const r2 = bridge("openLinksImport", payload);
+      if (r2 === null) { openUrl("https://linksmate.jp/mypage/"); toast("回線の自動取り込みはアプリ版で使えます"); }
       break;
     }
     case "linksPrefill": prefillLinksSims(); break;

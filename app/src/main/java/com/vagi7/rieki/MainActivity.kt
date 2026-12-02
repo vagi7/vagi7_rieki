@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -84,6 +86,10 @@ class MainActivity : ComponentActivity() {
         if (result.resultCode == RESULT_OK && !sims.isNullOrBlank()) {
             callJs("window.RiekiWeb&&window.RiekiWeb.onLinksImport(${JSONObject.quote(sims)})")
         }
+        // v2.4: 取り込み中表示は、戻ってきた時点（キャンセル含む）で必ず解除する
+        callJs("window.RiekiWeb&&window.RiekiWeb.onLinksFetchDone&&window.RiekiWeb.onLinksFetchDone()")
+        // v2.4: Amazon / プレバンの「ログイン済み」表示を更新する
+        callJs("window.RiekiWeb&&window.RiekiWeb.onLoginFinished&&window.RiekiWeb.onLoginFinished()")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -157,6 +163,13 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        silentLinksTimeout?.let { t -> webView.removeCallbacks(t) }
+        silentLinksTimeout = null
+        silentLinksWebView?.let { v ->
+            silentLinksWebView = null
+            runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+            runCatching { v.destroy() }
+        }
         worker.shutdownNow()
         networkPool.shutdownNow()
         webView.destroy()
@@ -245,6 +258,13 @@ class MainActivity : ComponentActivity() {
 
     fun refreshFromWeb() = startSync(manual = true)
 
+    /** v2.4: Amazon / プレバンのログイン状態（Cookie + アプリ内の記録）。 */
+    fun sessionStates(): String {
+        val amazon = SessionTracker.loggedIn(this, SessionTracker.AMAZON)
+        val bandai = SessionTracker.loggedIn(this, SessionTracker.BANDAI)
+        return JSONObject().put("amazon", amazon).put("bandai", bandai).toString()
+    }
+
     fun launchScanner() {
         runOnUiThread {
             val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -294,10 +314,119 @@ class MainActivity : ComponentActivity() {
     fun launchLinksImport(fieldsJson: String) {
         runOnUiThread {
             val intent = Intent(this, LoginBrowserActivity::class.java)
-                .putExtra(LoginBrowserActivity.EXTRA_URL, "https://linksmate.jp/mypage/sim/")
+                .putExtra(LoginBrowserActivity.EXTRA_URL, "https://linksmate.jp/mypage/")
                 .putExtra(LoginBrowserActivity.EXTRA_FIELDS, fieldsJson)
                 .putExtra(LoginBrowserActivity.EXTRA_MODE, LoginBrowserActivity.MODE_LINKSMATE)
             loginLauncher.launch(intent)
+        }
+    }
+
+    // ---- v2.4: LinksMate の裏更新（画面を出さずに回線を取り込む） ----------
+
+    /** 裏更新用の非表示 WebView（CookieはLoginBrowserActivityと共通のCookieManager）。 */
+    private var silentLinksWebView: WebView? = null
+    private var silentLinksFields: String = ""
+    private var silentLinksInjected = false
+    private var silentLinksTimeout: Runnable? = null
+
+    private class SilentLinksBridge(private val onJson: (String) -> Unit) {
+        @JavascriptInterface
+        fun onLinksExtracted(json: String) = onJson(json)
+    }
+
+    /**
+     * ログイン済みならブラウザを出さずに LinksMate マイページから回線を取り込む。
+     * 未ログイン（/login へリダイレクト）ならログインブラウザに切り替える。
+     */
+    fun refreshLinksSilent(fieldsJson: String) {
+        runOnUiThread {
+            if (silentLinksWebView != null) return@runOnUiThread
+            silentLinksFields = fieldsJson
+            silentLinksInjected = false
+            val hidden = WebView(this).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.cacheMode = WebSettings.LOAD_DEFAULT
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                }
+                setBackgroundColor(Color.TRANSPARENT)
+                visibility = View.INVISIBLE
+                isClickable = false
+                isFocusable = false
+                addJavascriptInterface(SilentLinksBridge { json -> runOnUiThread { finishSilentLinks(json) } }, "LinksBridge")
+                webViewClient = object : WebViewClient() {
+                    override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                        super.onPageStarted(view, url, favicon)
+                        if (silentLinksWebView !== view) return
+                        if (isLinksLoginUrl(url)) finishSilentLinks(null, needsLogin = true)
+                    }
+
+                    override fun onPageFinished(view: WebView, url: String?) {
+                        super.onPageFinished(view, url)
+                        if (silentLinksWebView !== view) return
+                        if (isLinksLoginUrl(url)) { finishSilentLinks(null, needsLogin = true); return }
+                        if (silentLinksInjected) return
+                        if (!isLinksMypage(url)) return
+                        silentLinksInjected = true
+                        view.evaluateJavascript(LoginBrowserActivity.LINKSMATE_JS, null)
+                    }
+
+                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                        super.onReceivedError(view, request, error)
+                        if (silentLinksWebView !== view) return
+                        if (request.isForMainFrame) finishSilentLinks(null)
+                    }
+                }
+            }
+            CookieManager.getInstance().setAcceptThirdPartyCookies(hidden, true)
+            silentLinksWebView = hidden
+            (webView.parent as? ViewGroup)?.addView(hidden, FrameLayout.LayoutParams(1, 1))
+            // 15秒で必ず解除する（「更新中です…」で固まらせない）
+            val timeout = Runnable { runOnUiThread { finishSilentLinks(null, timeout = true) } }
+            silentLinksTimeout = timeout
+            webView.postDelayed(timeout, 15_000L)
+            hidden.loadUrl("https://linksmate.jp/mypage/")
+        }
+    }
+
+    private fun isLinksLoginUrl(url: String?): Boolean {
+        val u = url ?: return false
+        return u.contains("/login", ignoreCase = true) || u.contains("/signin", ignoreCase = true)
+    }
+
+    private fun isLinksMypage(url: String?): Boolean {
+        val u = url ?: return false
+        if (!u.contains("linksmate.jp", ignoreCase = true)) return false
+        if (!u.contains("/mypage", ignoreCase = true)) return false
+        if (isLinksLoginUrl(u)) return false
+        return true
+    }
+
+    /** 裏更新の後片付け。json があれば結果、needsLogin ならログインブラウザへ。 */
+    private fun finishSilentLinks(json: String?, needsLogin: Boolean = false, timeout: Boolean = false) {
+        val v = silentLinksWebView ?: return
+        silentLinksWebView = null
+        silentLinksTimeout?.let { t -> webView.removeCallbacks(t) }
+        silentLinksTimeout = null
+        runCatching { (v.parent as? ViewGroup)?.removeView(v) }
+        runCatching { v.stopLoading() }
+        runCatching { v.destroy() }
+        when {
+            needsLogin -> {
+                callJs("window.RiekiWeb&&window.RiekiWeb.onLinksNeedsLogin&&window.RiekiWeb.onLinksNeedsLogin()")
+                launchLinksImport(silentLinksFields)
+            }
+            json != null -> {
+                val arr = runCatching { org.json.JSONArray(json) }.getOrNull()
+                if (arr != null && arr.length() > 0) {
+                    callJs("window.RiekiWeb&&window.RiekiWeb.onLinksImported(${JSONObject.quote(json)})")
+                } else {
+                    callJs("window.RiekiWeb&&window.RiekiWeb.onLinksSilentFailed(${JSONObject.quote("回線を取得できませんでした")})")
+                }
+            }
+            timeout -> callJs("window.RiekiWeb&&window.RiekiWeb.onLinksSilentFailed(${JSONObject.quote("更新に時間がかかっています。ログインが必要かもしれません")})")
+            else -> callJs("window.RiekiWeb&&window.RiekiWeb.onLinksSilentFailed(${JSONObject.quote("回線を取得できませんでした。通信環境を確認してください")})")
         }
     }
 
@@ -403,6 +532,12 @@ class RiekiBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun openLinksImport(fieldsJson: String) = activity.launchLinksImport(fieldsJson)
+
+    @JavascriptInterface
+    fun refreshLinksSilent(fieldsJson: String) = activity.refreshLinksSilent(fieldsJson)
+
+    @JavascriptInterface
+    fun sessionStates(): String = activity.sessionStates()
 
     @JavascriptInterface
     fun openUrl(url: String) = activity.openExternal(url)

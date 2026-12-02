@@ -143,6 +143,21 @@ class LoginBrowserActivity : ComponentActivity() {
                             view.postDelayed({ extractLinksmate(silent = true) }, 700)
                         }
                     }
+                    // v2.4: Amazon / プレバンのログイン状態を記録（ログイン画面以外を開けたら）
+                    if (keepSession && mode != MODE_LINKSMATE) {
+                        val key = SessionTracker.keyFor(url, fields.label)
+                        if (key.isNotEmpty()) {
+                            view.evaluateJavascript(LOGGED_IN_PROBE_JS) { r ->
+                                val logged = r?.contains("yes") == true || SessionTracker.cookieLoggedIn(this@LoginBrowserActivity, key)
+                                if (logged) {
+                                    SessionTracker.markLoggedIn(this@LoginBrowserActivity, key)
+                                } else if (SessionTracker.isLoginPage(url)) {
+                                    // ログイン画面に戻された＝ログアウト済み
+                                    SessionTracker.clear(this@LoginBrowserActivity, key)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             webChromeClient = WebChromeClient()
@@ -512,7 +527,7 @@ class LoginBrowserActivity : ComponentActivity() {
         // 自動実行で取れないときは、SIM一覧ページを実際に開いて描画後のDOMから拾い直す
         if (silent && !linksNavigatedSim) {
             linksNavigatedSim = true
-            webView.loadUrl("https://linksmate.jp/mypage/sim/")
+            webView.loadUrl("https://linksmate.jp/mypage/simcardlist/")
             return
         }
         if (silent && linksAutoRetries < 2) {
@@ -554,6 +569,9 @@ class LoginBrowserActivity : ComponentActivity() {
             .setPositiveButton("ログアウト") { _, _ ->
                 runCatching { clearSiteCookies(webView.url ?: startUrl) }
                 CookieManager.getInstance().flush()
+                val key = SessionTracker.keyFor(webView.url ?: startUrl, fields.label)
+                    .ifEmpty { SessionTracker.keyFor(startUrl, fields.label) }
+                SessionTracker.clear(this, key)
                 webView.reload()
                 toast("ログアウトしました")
             }
@@ -614,11 +632,11 @@ class LoginBrowserActivity : ComponentActivity() {
         /**
          * LinksMate マイページから回線番号・グループ・SIM種別・状態を取るJS。
          * 1) 現在のページ（document）を解析し、
-         * 2) 0件なら /mypage/sim/ などを fetch（Cookie同送）して解析する。
+         * 2) 0件なら /mypage/simcardlist/ などを fetch（Cookie同送）して解析する。
          * 結果は window.LinksBridge.onLinksExtracted(JSON) で返す。
          * 番号はハイフンあり（080-1234-5678）となし（08012345678）の両方に対応。
          */
-        private const val LINKSMATE_JS = """(async function(){
+        internal const val LINKSMATE_JS = """(async function(){
           function linksDigits(s){
             return String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
           }
@@ -758,7 +776,7 @@ class LoginBrowserActivity : ComponentActivity() {
           try {
             out = linksParseDoc(document);
             if (!out.length){
-              var paths = ['/mypage/sim/', '/mypage/sim', '/mypage/'];
+              var paths = ['/mypage/simcardlist/', '/mypage/'];
               for (var i = 0; i < paths.length; i++){
                 try {
                   var res = await fetch(paths[i], { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'text/html,application/xhtml+xml' } });
@@ -791,6 +809,9 @@ class LoginBrowserActivity : ComponentActivity() {
           window.__linksResult = json;
           try { if (window.LinksBridge && window.LinksBridge.onLinksExtracted) window.LinksBridge.onLinksExtracted(json); } catch (e) {}
         })();"""
+
+        /** v2.4: ログイン済みページかを判定する JS（サインアウト等のリンクがあるか）。 */
+        private const val LOGGED_IN_PROBE_JS = """(function(){try{var t=document.documentElement?document.documentElement.textContent:'';return /サインアウト|ログアウト|ログイン中/.test(t)?'yes':'no';}catch(e){return 'no';}})()"""
 
         /** パスコード入力欄を返す JS 式（見つからなければ null）。 */
         private const val PASS_INPUT_JS = """(function(){
