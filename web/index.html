@@ -390,7 +390,7 @@ const S = {
   store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [] },
   meta: {},
   ui: {
-    q: "", cat: "すべて", sort: "model", expanded: {},
+    q: "", cat: "すべて", priceRange: "all", sort: "model", expanded: {},
     lot: "open", lotKind: "all", service: null, carrier: null,
     jan: null, janQuery: "", janResult: null, showPass: {}
   }
@@ -578,6 +578,17 @@ function renderProfit() {
     </div>
     <div class="chips" id="cat-chips">${["すべて", "スマホ", "ゲーム機", "家電"].map((c) =>
       `<button class="chip ${S.ui.cat === c ? "on" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="chips" id="price-chips" style="margin-top:-2px;margin-bottom:8px">
+      ${[
+        ["all", "全価格"],
+        ["10k", "〜1万円"],
+        ["20k", "〜2万円"],
+        ["30k", "〜3万円"],
+        ["50k", "〜5万円"],
+        ["100k", "〜10万円"],
+        ["150k_plus", "15万円〜"]
+      ].map(([k, label]) => `<button class="chip ${S.ui.priceRange === k ? "on" : ""}" data-act="priceRange" data-range="${k}" style="font-size:11.5px;padding:4px 9px">${label}</button>`).join("")}
+    </div>
     <div class="between" style="margin:0 2px 8px">
       <span class="small muted" id="count-line"></span>
       <select id="sort" class="sort" aria-label="並び替え">
@@ -606,10 +617,23 @@ function syncLine() {
   }
   return hasBridge() ? "アプリ内データを表示中" : "プレビュー表示";
 }
+function itemMatchesPrice(it, range) {
+  if (!range || range === "all") return true;
+  const p = it.cheapest_retail;
+  if (p == null || isNaN(p)) return false;
+  if (range === "10k") return p <= 10000;
+  if (range === "20k") return p <= 20000;
+  if (range === "30k") return p <= 30000;
+  if (range === "50k") return p <= 50000;
+  if (range === "100k") return p <= 100000;
+  if (range === "150k_plus") return p >= 150000;
+  return true;
+}
 function filteredItems() {
   const q = (S.ui.q || "").trim().toLowerCase();
   const list = allProfitItems().filter((it) => {
     if (S.ui.cat !== "すべて" && itemCategory(it.id, it) !== S.ui.cat) return false;
+    if (!itemMatchesPrice(it, S.ui.priceRange)) return false;
     if (!q) return true;
     const w = (S.watchlist.items || []).filter((x) => x.id === it.id)[0] || {};
     return ((it.model || "") + " " + (it.spec || "") + " " + (w.jan || "") + " " + (it.jan || "")).toLowerCase().indexOf(q) >= 0;
@@ -1625,6 +1649,12 @@ document.addEventListener("click", (e) => {
       render();
       break;
     case "cat": S.ui.cat = t.dataset.cat; renderProfit(); break;
+    case "priceRange": {
+      S.ui.priceRange = t.dataset.range;
+      if (S.ui.priceRange !== "all") S.ui.sort = "rate"; // 絞り込み時は自動で利益率順に！
+      renderProfit();
+      break;
+    }
     case "toggleItem": {
       if (e.target.closest("[data-noclick]") && e.target.closest(".item-body")) return;
       S.ui.expanded[id] = !S.ui.expanded[id];
