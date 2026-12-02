@@ -150,7 +150,9 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .subtabs button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;color:var(--muted)}
 .subtabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .camp{padding:12px 13px}
-.camp-top{display:flex;gap:8px;align-items:flex-start}
+.camp-top{display:flex;gap:10px;align-items:flex-start}
+.camp-title-wrap{flex:1;min-width:0}
+.camp-thumb{width:56px;height:56px;border-radius:8px;background:#F0F0EE;border:1px solid var(--line);object-fit:contain;flex:none;align-self:flex-start}
 .store-badge{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--ink);color:#fff;margin-top:2px}
 .store-badge.amazon{background:#2A2A2A;color:#fff}
 .store-badge.pokecen{background:#2A2A2A;color:#fff}
@@ -762,11 +764,15 @@ function campCard(c) {
   const d = campDates(c);
   const grp = campGroup(c);
   const typeCls = /アマゾン|Amazon/i.test(c.store) ? "amazon" : /ポケ/i.test(c.store) ? "pokecen" : /バンダイ|プレバン/i.test(c.store) ? "prebans" : "other";
+  const imgUrl = c.image || (c.asin ? `https://images-na.ssl-images-amazon.com/images/P/${esc(c.asin)}.09.MZZZZZZZ.jpg` : "");
   return `
   <article class="card camp ${grp === "past" ? "archived" : ""}">
     <div class="camp-top">
       <span class="store-badge ${typeCls}">${esc(c.store || "その他")}</span>
-      <h3>${esc(c.title)}</h3>
+      <div class="camp-title-wrap">
+        <h3>${esc(c.title)}</h3>
+      </div>
+      ${imgUrl ? `<img class="camp-thumb" src="${esc(imgUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
     </div>
     <div class="camp-dates">
       <span>応募期間 <b>${d.start || d.end ? (jpDate(d.start) + " 〜 " + jpDate(d.end)) : "未設定"}</b></span>
