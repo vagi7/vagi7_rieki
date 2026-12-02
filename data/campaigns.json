@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-02T21:55:00+09:00",
+  "updated_at": "2026-12-03T08:11:00+09:00",
   "campaigns": [
     {
       "id": "pokecen-9900000008284",
@@ -148,6 +148,90 @@
       "date": "2026-12-02",
       "asin": "B0G6J9VPN2",
       "image": "https://images-na.ssl-images-amazon.com/images/P/B0G6J9VPN2.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0FJ7Z6RML",
+      "title": "ワンピカ Heroines Edition【EB-03】BOX（¥5,280）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0FJ7Z6RML",
+      "note": "12/3 在庫復活を確認し新規リクエスト済み（Amazon.co.jp公式・定価／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0FJ7Z6RML",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FJ7Z6RML.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0G1XB2STM",
+      "title": "ポケカ ニンジャスピナー BOX（¥5,412）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0G1XB2STM",
+      "note": "12/3 新規リクエスト済み（Amazon.co.jp公式・定価／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0G1XB2STM",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0G1XB2STM.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0H43ZX8LK",
+      "title": "ワンピカ 世界最強の戦士【OP-17】BOX（¥5,782）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0H43ZX8LK",
+      "note": "12/3 在庫復活を確認し新規リクエスト済み（Amazon.co.jp公式・定価／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0H43ZX8LK",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0H43ZX8LK.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0GP9QHQ3Y",
+      "title": "ポケカ アビスアイ BOX（¥6,006）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GP9QHQ3Y",
+      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0GP9QHQ3Y",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GP9QHQ3Y.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0F189YH8W",
+      "title": "ポケカ メガシンフォニア BOX（¥5,412）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0F189YH8W",
+      "note": "12/3 在庫復活・リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0F189YH8W",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0F189YH8W.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0HFVPJF4Q",
+      "title": "ワンピカ 神の支配【OP-18】BOX（¥5,782）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0HFVPJF4Q",
+      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0HFVPJF4Q",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0HFVPJF4Q.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0GXCSGX8Y",
+      "title": "ポケカ 30th カードセット ハリマロン・フォッコ・ケロマツ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCSGX8Y",
+      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0GXCSGX8Y",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCSGX8Y.09.MZZZZZZZ.jpg",
       "requested_by_pickle": true
     }
   ]
