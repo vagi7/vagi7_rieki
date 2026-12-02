@@ -494,6 +494,10 @@ class LoginBrowserActivity : ComponentActivity() {
                 put("group", o.optString("group"))
                 put("simType", o.optString("simType"))
                 put("status", o.optString("status", "active"))
+                val mnpCode = o.optString("mnpCode").trim()
+                val mnpExpiry = o.optString("mnpExpiry").trim()
+                if (mnpCode.isNotBlank()) put("mnpCode", mnpCode)
+                if (mnpExpiry.isNotBlank()) put("mnpExpiry", mnpExpiry)
             })
         }
         if (out.length() == 0) { onLinksFailed(silent); return }
@@ -634,6 +638,18 @@ class LoginBrowserActivity : ComponentActivity() {
             if (/物理|SIMカード|プラスチック/.test(t)) return '物理SIM';
             return '';
           }
+          function linksMnpCodeOf(s){
+            var t = String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+            var m = t.match(/(?:MNP\s*(?:予約番号|番号)?|予約番号)\s*[:：]?\s*([0-9]{10})(?![0-9])/i);
+            return m ? m[1] : '';
+          }
+          function linksMnpExpiryOf(s){
+            var t = String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+            var m = t.match(/(?:有効期限|期限)\s*[:：]?\s*(20[0-9]{2})[-\/年.]\s*([0-9]{1,2})[-\/月.]\s*([0-9]{1,2})/);
+            if (!m) return '';
+            var mm = ('0' + m[2]).slice(-2), dd = ('0' + m[3]).slice(-2);
+            return m[1] + '-' + mm + '-' + dd;
+          }
           function linksAdd(out, seen, num, ctxNear, ctxFar, confident){
             var d = linksDigits(num).replace(/[^0-9]/g, '');
             if (d.length !== 11 || !/^0[6-9]0/.test(d)) return;
@@ -641,18 +657,22 @@ class LoginBrowserActivity : ComponentActivity() {
             var far = String(ctxFar == null ? ctxNear : ctxFar);
             var grp = linksGroupOf(near) || linksGroupOf(far);
             var typ = linksTypeOf(near) || linksTypeOf(far);
+            var mnp = linksMnpCodeOf(near) || linksMnpCodeOf(far);
+            var exp = linksMnpExpiryOf(near) || linksMnpExpiryOf(far);
             var canceled = /解約|利用停止|停止中|休止中|MNP転出/.test(near);
             var active = /利用中|契約中|ご利用中|アクティブ/.test(near);
             if (seen[d] !== undefined){
               var e = out[seen[d]];
               if (!e.group && grp) e.group = grp;
               if (!e.simType && typ) e.simType = typ;
+              if (!e.mnpCode && mnp) e.mnpCode = mnp;
+              if (!e.mnpExpiry && exp) e.mnpExpiry = exp;
               if (!confident && !e.confident && canceled && !active) e.status = 'canceled';
               if (confident) e.confident = true;
               return;
             }
             seen[d] = out.length;
-            out.push({ number: linksFmt(d), group: grp, simType: typ, status: (canceled && !active) ? 'canceled' : 'active', confident: !!confident });
+            out.push({ number: linksFmt(d), group: grp, simType: typ, status: (canceled && !active) ? 'canceled' : 'active', confident: !!confident, mnpCode: mnp, mnpExpiry: exp });
           }
           function linksTextOf(doc){
             var skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, SVG: 1, HEAD: 1 };
@@ -700,6 +720,40 @@ class LoginBrowserActivity : ComponentActivity() {
             linksParseText(linksTextOf(doc), out, seen);
             return out;
           }
+          function linksAttachMnp(doc, out){
+            if (!doc || !doc.body || !out || !out.length) return;
+            var nodes = doc.querySelectorAll('tr, li, dl, p, section, article, div');
+            for (var i = 0; i < nodes.length; i++){
+              var t = (nodes[i].textContent || '').replace(/[\s\u3000]+/g, ' ').trim();
+              if (!t || t.length > 800) continue;
+              var code = linksMnpCodeOf(t);
+              if (!code) continue;
+              var exp = linksMnpExpiryOf(t);
+              var re = linksRe(), m, nums = [];
+              while ((m = re.exec(t)) !== null) nums.push(m[0]);
+              if (!nums.length) continue;
+              for (var j = 0; j < nums.length; j++){
+                var d = linksDigits(nums[j]).replace(/[^0-9]/g, '');
+                for (var k = 0; k < out.length; k++){
+                  if (String(out[k].number || '').replace(/[^0-9]/g, '') === d){
+                    if (!out[k].mnpCode) out[k].mnpCode = code;
+                    if (!out[k].mnpExpiry && exp) out[k].mnpExpiry = exp;
+                  }
+                }
+              }
+            }
+            // ページ全体にMNPが1件だけしか無いときは、未取得の回線が1本のときだけ割り当てる
+            var pageText = (doc.body.textContent || '').replace(/[\s\u3000]+/g, ' ');
+            var single = linksMnpCodeOf(pageText);
+            if (single){
+              var singleExp = linksMnpExpiryOf(pageText);
+              var missing = out.filter(function(o){ return !o.mnpCode; });
+              if (missing.length === 1){
+                missing[0].mnpCode = single;
+                if (!missing[0].mnpExpiry && singleExp) missing[0].mnpExpiry = singleExp;
+              }
+            }
+          }
           var out = [];
           try {
             out = linksParseDoc(document);
@@ -714,6 +768,21 @@ class LoginBrowserActivity : ComponentActivity() {
                   if (!html || html.length < 200) continue;
                   var got = linksParseDoc(new DOMParser().parseFromString(html, 'text/html'));
                   if (got.length){ out = got; break; }
+                } catch (e) {}
+              }
+            }
+            // MNP予約番号・有効期限が取れていない回線は、MNP/履歴ページも見に行く
+            if (out.length && out.some(function(o){ return !o.mnpCode; })){
+              var mpaths = ['/mypage/mnp/', '/mypage/history/'];
+              for (var k = 0; k < mpaths.length; k++){
+                try {
+                  var mres = await fetch(mpaths[k], { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'text/html,application/xhtml+xml' } });
+                  if (!mres || !mres.ok) continue;
+                  if (/login|signin/i.test(mres.url || '')) continue;
+                  var mhtml = await mres.text();
+                  if (!mhtml || mhtml.length < 200) continue;
+                  linksAttachMnp(new DOMParser().parseFromString(mhtml, 'text/html'), out);
+                  if (!out.some(function(o){ return !o.mnpCode; })) break;
                 } catch (e) {}
               }
             }

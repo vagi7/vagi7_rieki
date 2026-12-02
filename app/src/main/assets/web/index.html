@@ -1341,14 +1341,20 @@ window.RiekiWeb.onLinksImport = function (json) {
   if (!Array.isArray(list) || !list.length) { toast("回線を取り込めませんでした"); return; }
   S.store.sims = S.store.sims || [];
   let added = 0, updated = 0;
+  const digits = (v) => String(v || "").replace(/[^0-9]/g, "");
   list.forEach((x) => {
     const num = String(x.number || "").trim();
     if (!num) return;
-    const ex = S.store.sims.filter((s) => s.number === num)[0];
+    const code = String(x.mnpCode || "").trim();
+    const ex = S.store.sims.filter((s) => digits(s.number) === digits(num))[0];
     if (ex) {
-      ex.status = x.status || ex.status;
+      // 自動で取れた項目（SIM種別・状態・MNP）だけ更新し、名義・端末・店舗・メモは残す
       if (x.simType) ex.simType = x.simType;
-      if (x.group) ex.label = "グループ" + x.group;
+      if (x.status) ex.status = x.status;
+      if (code) { ex.mnpCode = code; ex.mnpNumber = code; }
+      if (x.mnpExpiry) ex.mnpExpiry = x.mnpExpiry;
+      if (ex.mnpCode && ex.status !== "canceled") ex.status = "mnp";
+      if (!ex.label || /^グループ\d*$/.test(ex.label)) ex.label = x.group ? "グループ" + x.group : ex.label;
       updated++;
       return;
     }
@@ -1356,10 +1362,11 @@ window.RiekiWeb.onLinksImport = function (json) {
       id: uid(), carrier: "linksmate",
       label: x.group ? "グループ" + x.group : "Links " + num,
       number: num, simType: x.simType || "", contractDate: todayStr(),
-      store: "", ownerName: "", deviceName: "", mnpNumber: "", mnpExpiry: "",
-      status: x.status === "canceled" ? "canceled" : "active",
+      store: "", ownerName: "", deviceName: "", mnpNumber: code, mnpCode: code,
+      mnpExpiry: x.mnpExpiry || "",
+      status: x.status === "canceled" ? "canceled" : (code ? "mnp" : "active"),
       memo: "Linksマイページから取り込み " + todayStr(),
-      history: [{ date: todayStr(), action: "Linksマイページから取得" }]
+      history: [{ date: todayStr(), action: "Linksマイページから取得" + (code ? "（MNP予約番号あり）" : "") }]
     });
     added++;
   });
@@ -1383,7 +1390,8 @@ function renderSims() {
   }
   if (!S.ui.carrier || !carriers.filter((c) => c.id === S.ui.carrier).length) S.ui.carrier = carriers[0].id;
   const simsAll = S.store.sims || [];
-  const sims = simsAll.filter((s) => s.carrier === S.ui.carrier);
+  const sims = simsAll.filter((s) => s.carrier === S.ui.carrier)
+    .sort((a, b) => simStatusRank(a) - simStatusRank(b));
   const active = sims.filter((s) => s.status !== "canceled").length;
   $("#view").innerHTML = `
     <div class="carrier-tabs">
@@ -1410,14 +1418,24 @@ function renderSims() {
     <button class="btn wide primary" style="margin-top:8px" data-act="addSim">＋ SIMを追加</button>
     <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。</div>`;
 }
+function simMnpCode(s) { return String((s && (s.mnpCode || s.mnpNumber)) || "").trim(); }
+function simIsMnp(s) { return !!s && s.status !== "canceled" && (s.status === "mnp" || !!simMnpCode(s)); }
+function simStatusRank(s) {
+  if (s.status === "canceled") return 2;
+  if (simIsMnp(s)) return 0;
+  return 1;
+}
 function simRow(s) {
   const canceled = s.status === "canceled";
+  const mnp = simIsMnp(s);
+  const mark = canceled ? "✖" : (mnp ? "★" : "☆");
+  const code = simMnpCode(s);
   const days = daysSince(s.contractDate);
   return `<article class="card" style="padding:0;margin-bottom:8px">
-    <div class="sim-row" data-act="openSim" data-id="${esc(s.id)}">
-      <span class="sim-mark">${canceled ? "✖" : "☆"}</span>
+    <div class="sim-row ${mnp ? "mnp" : ""}" data-act="openSim" data-id="${esc(s.id)}">
+      <span class="sim-mark ${mnp ? "mnp" : ""}">${mark}</span>
       <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}</span>
-        ${s.mnpNumber ? `<span class="mnp-chip" data-act="copy" data-label="MNP予約番号" data-text="${esc(s.mnpNumber)}" role="button">MNP ${esc(s.mnpNumber)} コピー</span>` : ""}
+        ${mnp && code ? `<span class="mnp-chip" data-act="copy" data-label="MNP予約番号" data-text="${esc(code)}" role="button">MNP ${esc(code)} コピー${s.mnpExpiry ? "・期限 " + esc(s.mnpExpiry) : ""}</span>` : ""}
       </div>
       <div class="sim-elapsed"><b>${days == null ? "—" : (days < 0 ? "0" : days)}日</b>${canceled ? "解約済" : "経過"}</div>
     </div>
@@ -1447,7 +1465,7 @@ function openSimForm(simId, presetCarrier) {
         <div class="form-row"><label>MNP有効期限</label><input type="date" id="sf-mnp-exp" value="${esc(s ? s.mnpExpiry : "")}"></div>
       </div>
       <div class="form-row"><label>契約状態</label>
-        <select id="sf-status"><option value="active" ${!s || s.status !== "canceled" ? "selected" : ""}>☆ 契約中</option><option value="canceled" ${s && s.status === "canceled" ? "selected" : ""}>✖ 解約済</option></select></div>
+        <select id="sf-status"><option value="active" ${!s || s.status === "active" || (s.status !== "canceled" && !simIsMnp(s)) ? "selected" : ""}>☆ 契約中</option><option value="mnp" ${s && simIsMnp(s) && s.status !== "canceled" ? "selected" : ""}>★ MNP発行済み</option><option value="canceled" ${s && s.status === "canceled" ? "selected" : ""}>✖ 解約済</option></select></div>
       <div class="form-row"><label>メモ</label><textarea id="sf-memo">${esc(s ? s.memo : "")}</textarea></div>
       ${s && s.history && s.history.length ? `<div class="form-row"><label>履歴</label><div class="hintbox">${s.history.map((h) => esc((h.date || "") + " " + (h.action || ""))).join("<br>")}</div></div>` : ""}
       ${s ? `<div class="stack" style="margin-top:6px">
@@ -1473,10 +1491,13 @@ function saveSim(id) {
     ownerName: ($("#sf-owner").value || "").trim(),
     deviceName: ($("#sf-device").value || "").trim(),
     mnpNumber: ($("#sf-mnp").value || "").trim(),
+    mnpCode: ($("#sf-mnp").value || "").trim(),
     mnpExpiry: $("#sf-mnp-exp").value || "",
     status: $("#sf-status").value,
     memo: ($("#sf-memo").value || "").trim()
   };
+  // MNP予約番号が入っていれば、解約済でない限りは★MNP発行済みにする
+  if (data.mnpCode && data.status !== "canceled") data.status = "mnp";
   if (id) {
     const s = S.store.sims.filter((x) => x.id === id)[0];
     if (s) {
