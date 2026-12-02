@@ -992,6 +992,11 @@ function campGroup(c) {
     const base = c.date || c.added_at || (campMeta(c.id).added_at);
     const n = daysSince(base);
     if (n != null && n > 14 && !anyResult) return "past";
+    // 招待の場合: ピルクルが代行リクエスト済み、またはアカウント全てが応募済みなら「結果待ち」へ！
+    if (c.requested_by_pickle || (c.notes && c.notes.indexOf("リクエスト済み") >= 0)) return "waiting";
+    if (!accs.length) return "waiting"; // アカウント未登録でもリクエスト済み招待は結果待ちに置く
+    if (sts.every((s) => s === "applied" || s === "won" || s === "lost")) return "waiting";
+    return "open";
   }
   if (!accs.length) return "open";
   if (sts.some((s) => s === "unapplied")) return "open";
