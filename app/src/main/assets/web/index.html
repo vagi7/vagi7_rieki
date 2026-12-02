@@ -1285,7 +1285,7 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "doDeleteCamp": {
-      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== camp);
+      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== (id || camp));
       saveStore("customCampaigns"); closeSheet(); render(); toast("削除しました");
       break;
     }
