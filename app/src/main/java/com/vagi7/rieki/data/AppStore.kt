@@ -12,7 +12,7 @@ import java.util.UUID
  * On-device storage. Accounts, the GitHub token,応募済み state, and user-added campaigns live
  * only in this app's private SharedPreferences. Nothing here is written back to GitHub.
  *
- * Remote data (from `data/*.json` in the repository) and local data are kept apart, so a data
+ * Remote data (the JSON files under data/ in the repository) and local data are kept apart, so a data
  * update can never erase the user's checkmarks or their own campaigns.
  */
 class AppStore(context: Context) {
@@ -150,7 +150,7 @@ class AppStore(context: Context) {
 
     // ---- settings -------------------------------------------------------
 
-    fun setGithubToken(token: String) {
+    fun updateGithubToken(token: String) {
         githubToken = token.trim()
         prefs.edit().putString(KEY_GITHUB_TOKEN, githubToken).apply()
     }

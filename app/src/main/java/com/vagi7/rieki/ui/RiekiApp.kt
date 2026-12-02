@@ -187,8 +187,8 @@ fun RiekiApp() {
                     githubToken = store.githubToken,
                     lastSyncAt = maxOf(store.profitFetchedAt, store.campaignsFetchedAt),
                     syncing = syncing,
-                    onSaveToken = { store.setGithubToken(it) },
-                    onClearToken = { store.setGithubToken("") },
+                    onSaveToken = { store.updateGithubToken(it) },
+                    onClearToken = { store.updateGithubToken("") },
                     onSyncNow = { runSync(true) },
                     onEditRequest = {
                         accountDialogTarget = it

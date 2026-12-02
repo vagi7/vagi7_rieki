@@ -132,7 +132,7 @@ private fun SummaryCard(
                     }
                 ) {
                     Text(
-                        "プラス $positiveCount件",
+                        "プラス ${positiveCount}件",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (positiveCount > 0) {
