@@ -241,7 +241,7 @@ class GmailAuth(context: Context) {
     fun latestCode(): JSONObject {
         if (!isConnected()) return error("Gmailが未連携です（設定 → Gmail連携）")
         val token = accessToken() ?: return error("Gmailの認証が切れました。設定から再連携してください")
-        val query = "from:pokemoncenter-online.com OR from:amazon.co.jp OR from:p-bandai.jp OR from:pokemon.co.jp newer_than:1d"
+        val query = "newer_than:1d (from:pokemoncenter-online.com OR from:amazon.co.jp OR from:p-bandai.jp OR from:pokemon.co.jp)"
         val listUrl = "https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=8&q=" + URLEncoder.encode(query, "UTF-8")
         val listText = getJson(listUrl, token) ?: return error("Gmailを読めませんでした（権限または通信を確認）")
         val ids = runCatching {

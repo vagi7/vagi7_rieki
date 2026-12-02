@@ -357,8 +357,11 @@ class JanLookup {
             name = t
             break
         }
-        val img = Regex("<img[^>]*class=\"s-image\"[^>]*src=\"(https://m\\.media-amazon\\.com/images/I/[^\"]+)\"")
+        val rawImg = Regex("<img[^>]*class=\"s-image\"[^>]*src=\"(https://m\\.media-amazon\\.com/images/I/[^\"]+)\"")
             .find(html)?.groupValues?.get(1)
+            ?: Regex("<img[^>]*src=\"(https://m\\.media-amazon\\.com/images/I/[^\"]+)\"[^>]*class=\"s-image\"")
+                .find(html)?.groupValues?.get(1)
+        val img = rawImg
             ?.replace(Regex("_AC_[^.]*_QL\\d+_"), "_AC_SL500_")
             ?.replace(Regex("_AC_SX\\d+_SY\\d+_QL\\d+_"), "_AC_SL500_")
         val price = Regex("￥\\s?([0-9,]{2,})").find(html)?.groupValues?.get(1)?.replace(",", "")?.toIntOrNull()
