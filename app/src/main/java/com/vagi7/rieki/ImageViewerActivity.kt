@@ -1,12 +1,19 @@
 package com.vagi7.rieki
 
+import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.GradientDrawable
+import android.media.MediaScannerConnection
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.Gravity
@@ -20,11 +27,16 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 利益表PNG（GitHub の data/profit-latest.png）をピンチズームで表示する。
@@ -36,6 +48,13 @@ class ImageViewerActivity : ComponentActivity() {
     private lateinit var progress: ProgressBar
     private lateinit var errorView: TextView
     private lateinit var topBar: LinearLayout
+    private var sourceFile: File? = null
+    private var saving = false
+
+    /** API 28以下用: 保存前にストレージ権限を取る。 */
+    private val storagePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) doSave() else toast("保存にはストレージの権限が必要です")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +105,14 @@ class ImageViewerActivity : ComponentActivity() {
             setPadding(0, 0, dp(10), 0)
         })
         topBar.addView(TextView(this).apply {
+            text = "保存"
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            setOnClickListener { saveImage() }
+        })
+        topBar.addView(TextView(this).apply {
             text = "✕"
             setTextColor(Color.WHITE)
             textSize = 20f
@@ -109,7 +136,7 @@ class ImageViewerActivity : ComponentActivity() {
         val cached = File(File(filesDir, "data"), "profit-latest.png")
         Thread {
             val bitmap: Bitmap? = when {
-                cached.isFile -> decode(cached)
+                cached.isFile -> decode(cached).also { if (it != null) sourceFile = cached }
                 else -> {
                     val fromAsset = runCatching {
                         assets.open("data/profit-latest.png").use { BitmapFactory.decodeStream(it) }
@@ -117,7 +144,7 @@ class ImageViewerActivity : ComponentActivity() {
                     fromAsset ?: download(url)?.let { bytes ->
                         cached.parentFile?.mkdirs()
                         runCatching { cached.writeBytes(bytes) }
-                        decode(cached)
+                        decode(cached).also { if (it != null) sourceFile = cached }
                     }
                 }
             }
@@ -159,6 +186,80 @@ class ImageViewerActivity : ComponentActivity() {
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    // ---- ギャラリーへ保存 -------------------------------------------------
+
+    private fun saveImage() {
+        if (saving) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            storagePermission.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+        doSave()
+    }
+
+    private fun doSave() {
+        if (saving) return
+        val bytes = imageBytes()
+        if (bytes == null || bytes.isEmpty()) {
+            toast("画像を読み込んでから保存してください")
+            return
+        }
+        saving = true
+        Thread {
+            val ok = runCatching { writeToGallery(bytes) }.getOrNull() == true
+            runOnUiThread {
+                saving = false
+                toast(if (ok) "画像を保存しました（Pictures/Rieki）" else "保存できませんでした")
+            }
+        }.start()
+    }
+
+    /** 元のPNGバイト列（フル解像度）。無ければ表示中のビットマップをPNG化する。 */
+    private fun imageBytes(): ByteArray? {
+        sourceFile?.let { f ->
+            if (f.isFile) return runCatching { f.readBytes() }.getOrNull()
+        }
+        val bmp = (imageView.drawable as? BitmapDrawable)?.bitmap ?: return null
+        return runCatching {
+            ByteArrayOutputStream().use { out ->
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+                out.toByteArray()
+            }
+        }.getOrNull()
+    }
+
+    private fun writeToGallery(bytes: ByteArray): Boolean {
+        val name = "rieki-profit-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.JAPAN).format(Date()) + ".png"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Rieki")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: return false
+            contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            contentResolver.update(uri, values, null, null)
+            return true
+        }
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Rieki")
+        if (!dir.exists() && !dir.mkdirs()) return false
+        val file = File(dir, name)
+        file.writeBytes(bytes)
+        MediaScannerConnection.scanFile(this, arrayOf(file.absolutePath), arrayOf("image/png"), null)
+        return true
+    }
+
+    private fun toast(message: String) {
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
+    }
 
     companion object {
         const val EXTRA_URL = "url"

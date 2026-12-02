@@ -670,7 +670,8 @@ function profitCard(it, forOther) {
         ${buyShops.map((shop) => {
           const v = (it.buyback || {})[shop];
           const best = v != null && v === it.best_buyback;
-          return `<div class="buy-row ${best ? "best" : ""}" data-act="openShop" data-shop="${esc(shop)}" data-q="${esc(it.spec || it.model)}">
+          const shopUrl = ((it.shop_urls || {})[shop]) || "";
+          return `<div class="buy-row ${best ? "best" : ""}" data-act="openShop" data-shop="${esc(shop)}" data-q="${esc(it.spec || it.model)}" data-url="${esc(shopUrl)}">
             <span class="shop">${esc(shop)}</span>
             <span class="val">${yen(v)}</span>
             <span class="go">サイト内検索 ›</span>
@@ -682,7 +683,7 @@ function profitCard(it, forOther) {
         ${it.custom && !hist.length ? `<div class="small muted" style="padding:10px 2px">この商品はスキャン時の実績値です。毎日の表には明日以降蓄積されます</div>` : sparkline(hist)}
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
+        <button class="btn sm" data-act="openShop" data-shop="${esc(it.best_buyback_shop || "")}" data-q="${esc(it.spec || it.model)}" data-url="${esc(((it.shop_urls || {})[it.best_buyback_shop]) || "")}">${esc(it.best_buyback_shop || "買取店")}で見る ›</button>
         <button class="btn sm" data-act="janSearch" data-jan="${esc(it.jan || (S.watchlist.items || []).filter(w => w.id === it.id)[0]?.jan || "")}" data-model="${esc(it.model)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>価格を調べる</button>
         ${it.custom ? `<button class="btn sm" data-act="askRemoveCustom" data-id="${esc(it.id)}">削除</button>` : ""}
       </div>
@@ -707,10 +708,20 @@ function sparkline(hist) {
     ${coords.map((c) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="2.4" fill="#0E8F5B"></circle>`).join("")}
   </svg>`;
 }
-function openShop(shop, q) {
+const SHOP_SEARCH = {
+  "買取一丁目": (q) => "https://www.1-chome.com/search?keyword=" + encodeURIComponent(q),
+  "買取商店": (q) => "https://www.kaitorishouten-co.jp/products/list?name=" + encodeURIComponent(q),
+  "森森買取": (q) => "https://www.morimori-kaitori.jp/search?keyword=" + encodeURIComponent(q),
+  "携帯空間": (q) => "https://www.keitaispace.co.jp/product/?kw=" + encodeURIComponent(q),
+  "買取wiki": (q) => "https://kaitori.wiki/search?keyword=" + encodeURIComponent(q)
+};
+function openShop(shop, q, directUrl) {
+  if (directUrl) { openUrl(directUrl); return; }
+  const f = SHOP_SEARCH[shop];
+  if (f && q) { openUrl(f(q)); return; }
   const s = SHOPS[shop];
   if (!s) { openUrl("https://www.google.com/search?q=" + encodeURIComponent(shop + " " + q)); return; }
-  openUrl("https://www.google.com/search?q=" + encodeURIComponent("site:" + s.site + " " + q));
+  openUrl(s.home);
 }
 
 /* JAN scan */
@@ -1774,7 +1785,7 @@ document.addEventListener("click", (e) => {
     case "doSwitch": doSwitchCarrier(id, t.dataset.to); break;
     case "addCarrierThenSwitch": openAddCarrier(id); break;
     case "openUrl": openUrl(t.dataset.url); break;
-    case "openShop": openShop(t.dataset.shop, t.dataset.q); break;
+    case "openShop": openShop(t.dataset.shop, t.dataset.q, t.dataset.url || ""); break;
     case "janSearch": {
       const jan = t.dataset.jan, model = t.dataset.model || "";
       if (jan) { openJanSheet(jan); break; }

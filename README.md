@@ -27,7 +27,8 @@ v2 から **WebView + ネイティブシェル** のハイブリッド構成に�
 
 - **JANスキャン**: CameraX + ML Kit（`barcode-scanning` 同梱）で EAN-13/JAN を読み取り、該当商品を開く。未登録のJANは「その場検索」で商品名・画像・販売価格・買取5店の価格を自動表示（`JanLookup.kt`）。
 - **Gmailパスコード自動取得**（v2.1）: OAuth2 PKCE（ループバック）でGmailを連携し、ログインブラウザの「⚡ コード」で6桁コードを自動入力（`GmailAuth.kt`）。未連携でもクリップボードの6桁コードを使える。
-- **LinksMate連携**（v2.1）: SIMタブのLinksからマイページの回線（電話番号・グループ）を取り込み。既知3回線の一括登録とMNP予約番号の発行導線あり。
+- **LinksMate連携**（v2.2）: マイページにログインすると回線（電話番号・グループ・SIM種別・状態）を自動で取り込む。番号はハイフンあり/なし両対応で、マイページに無い場合は `/mypage/sim/` を取得して解析。手動の「⚡ 回線を取り込む」もあり。既知3回線の一括登録とMNP予約番号の発行導線あり。
+- **画像保存**（v2.2）: 利益表ビューアの「保存」でフル解像度PNGを端末ギャラリー（Pictures/Rieki）へ保存。
 - **スクショOCR**: Android フォトピッカー + ML Kit 日本語テキスト認識（完全オフライン）。氏名・生年月日・電話・メール・郵便番号・住所を推定してフォームへ。
 - **アプリ内ログインブラウザ**: Cookieを毎回クリアするセッション分離。上部にメール/パスワード/電話/氏名/生年月日のコピーチップと「自動入力」ボタン。アカウントから開いたときはログイン画面を検出して自動入力も試みます（送信はしません）。
 - **一覧画像ビューア**: `data/profit-latest.png` をピンチズーム表示。
@@ -47,7 +48,7 @@ gradle assembleDebug
 # 出力: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`versionCode 3` / `versionName 0.2.1` / `applicationId com.vagi7.rieki`（v1/v2 と同じ署名なので上書き更新可）。
+`versionCode 4` / `versionName 0.2.2` / `applicationId com.vagi7.rieki`（v1/v2 と同じ署名なので上書き更新可）。
 
 ## 毎朝のデータ更新
 

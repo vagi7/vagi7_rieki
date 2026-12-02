@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -41,7 +42,11 @@ class LoginBrowserActivity : ComponentActivity() {
     private var autoFilled = false
     private var passcodeTried = false
     private var mode: String = ""
-    private var linksNotified = false
+    private var linksPending = false
+    private var linksAttemptSilent = false
+    private var linksAutoRetries = 0
+    private var linksFinishing = false
+    private val autoTriedUrls = mutableSetOf<String>()
     private val bg = Executors.newSingleThreadExecutor()
     private val gmail by lazy { GmailAuth(this) }
 
@@ -103,22 +108,19 @@ class LoginBrowserActivity : ComponentActivity() {
                             }
                         }
                     }
-                    // LinksMate: マイページ内の回線数を予備検出してチップに出す
-                    if (mode == MODE_LINKSMATE && !linksNotified) {
-                        view.evaluateJavascript(LINKSMATE_JS) { result ->
-                            val count = runCatching {
-                                org.json.JSONArray(decodeJsString(result)).length()
-                            }.getOrDefault(0)
-                            if (count > 0) {
-                                linksNotified = true
-                                toast("${count}件の回線を検出。「⚡ 回線を取り込む」で登録できます")
-                            }
+                    // LinksMate: ログイン後のマイページに来たら自動で回線を取り込む
+                    if (mode == MODE_LINKSMATE && !linksFinishing) {
+                        val u = url ?: ""
+                        if (isLinksMypage(u) && autoTriedUrls.add(u)) {
+                            view.postDelayed({ extractLinksmate(silent = true) }, 700)
                         }
                     }
                 }
             }
             webChromeClient = WebChromeClient()
             setBackgroundColor(Color.WHITE)
+            // LinksMate取り込み: fetch の非同期結果をJSから受け取るブリッジ
+            if (mode == MODE_LINKSMATE) addJavascriptInterface(LinksBridge(), "LinksBridge")
         }
         container.addView(webView)
         setContentView(container)
@@ -335,40 +337,74 @@ class LoginBrowserActivity : ComponentActivity() {
 
     // ---- v2.1: LinksMate の回線取り込み -----------------------------------
 
-    private fun extractLinksmate() {
-        webView.evaluateJavascript(LINKSMATE_JS) { result ->
-            val json = decodeJsString(result)
-            val arr = runCatching { org.json.JSONArray(json) }.getOrNull()
-            if (arr == null || arr.length() == 0) {
-                toast("回線を検出できませんでした。LinksMateにログインしてマイページを開いてから押してください")
-                return@evaluateJavascript
+    private fun extractLinksmate(silent: Boolean = false) {
+        if (linksFinishing) return
+        if (linksPending) return
+        linksPending = true
+        linksAttemptSilent = silent
+        if (!silent) toast("回線情報を取得しています…")
+        // 結果は LinksBridge.onLinksExtracted 経由で戻る（fetch を待つため）
+        webView.evaluateJavascript(LINKSMATE_JS) { _ -> }
+        webView.postDelayed({
+            if (linksPending) {
+                linksPending = false
+                onLinksFailed(silent)
             }
-            val out = org.json.JSONArray()
-            for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val num = o.optString("number")
-                if (num.isBlank()) continue
-                out.put(org.json.JSONObject().apply {
-                    put("number", num)
-                    put("group", o.optString("group"))
-                    put("simType", o.optString("simType"))
-                    put("status", o.optString("status", "active"))
-                })
-            }
-            if (out.length() == 0) { toast("回線番号を読み取れませんでした"); return@evaluateJavascript }
-            setResult(RESULT_OK, Intent().putExtra(EXTRA_SIMS, out.toString()))
-            finish()
+        }, 15000)
+    }
+
+    /** JSブリッジ: 抽出結果のJSON配列を受け取る。 */
+    private inner class LinksBridge {
+        @JavascriptInterface
+        fun onLinksExtracted(json: String) {
+            runOnUiThread { handleLinksResult(json, linksAttemptSilent) }
         }
     }
 
-    /** evaluateJavascript はJSON文字列を二重引用符で返すので外す。 */
-    private fun decodeJsString(raw: String?): String {
-        if (raw == null) return "[]"
-        val t = raw.trim()
-        if (t.startsWith("\"") && t.endsWith("\"")) {
-            return runCatching { org.json.JSONTokener(t).nextValue() as? String ?: "[]" }.getOrDefault("[]")
+    private fun handleLinksResult(json: String, silent: Boolean) {
+        if (linksFinishing) return
+        if (!linksPending) return
+        linksPending = false
+        val arr = runCatching { org.json.JSONArray(json) }.getOrNull()
+        if (arr == null || arr.length() == 0) { onLinksFailed(silent); return }
+        val out = org.json.JSONArray()
+        val seen = mutableSetOf<String>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val num = o.optString("number").trim()
+            if (num.isBlank() || !seen.add(num)) continue
+            out.put(org.json.JSONObject().apply {
+                put("number", num)
+                put("group", o.optString("group"))
+                put("simType", o.optString("simType"))
+                put("status", o.optString("status", "active"))
+            })
         }
-        return t
+        if (out.length() == 0) { onLinksFailed(silent); return }
+        linksFinishing = true
+        setResult(RESULT_OK, Intent().putExtra(EXTRA_SIMS, out.toString()))
+        finish()
+    }
+
+    /** 取れなかったとき: 自動実行なら少し待って再試行し、それでもダメならヒントを出す。 */
+    private fun onLinksFailed(silent: Boolean) {
+        if (linksFinishing) return
+        if (silent && linksAutoRetries < 2) {
+            linksAutoRetries++
+            webView.postDelayed({ extractLinksmate(silent = true) }, 2500)
+            return
+        }
+        if (silent) toast("回線が見つかりませんでした。マイページにログイン後、「⚡ 回線を取り込む」を押してください")
+        else toast("回線を検出できませんでした。LinksMateにログインしてマイページを開いてから押してください")
+    }
+
+    /** LinksMate のマイページ（ログイン画面を除く）かどうか。 */
+    private fun isLinksMypage(url: String): Boolean {
+        if (!url.contains("linksmate.jp", ignoreCase = true)) return false
+        if (!url.contains("/mypage", ignoreCase = true)) return false
+        if (url.contains("login", ignoreCase = true)) return false
+        if (url.contains("signin", ignoreCase = true)) return false
+        return true
     }
 
     private fun clearCookies() {        val cm = CookieManager.getInstance()
@@ -421,30 +457,120 @@ class LoginBrowserActivity : ComponentActivity() {
         const val MODE_LINKSMATE = "linksmate"
 
         /**
-         * LinksMate マイページの本文から回線番号・グループ・SIM種別を拾う。
-         * 番号の前後の行を文脈にして、グループ番号や eSIM/物理SIM を推定する。
+         * LinksMate マイページから回線番号・グループ・SIM種別・状態を取るJS。
+         * 1) 現在のページ（document）を解析し、
+         * 2) 0件なら /mypage/sim/ などを fetch（Cookie同送）して解析する。
+         * 結果は window.LinksBridge.onLinksExtracted(JSON) で返す。
+         * 番号はハイフンあり（080-1234-5678）となし（08012345678）の両方に対応。
          */
-        private const val LINKSMATE_JS = """(function(){
-          try {
-            var txt = document.body ? document.body.innerText : '';
-            if (!txt) return '[]';
-            var lines = txt.split(/\n+/).map(function(s){return s.replace(/\s+/g,' ').trim();}).filter(Boolean);
-            var out = [], seen = {};
-            for (var i=0;i<lines.length;i++){
-              var m = lines[i].match(/0\d{1,4}-\d{2,4}-\d{3,4}/);
-              if (!m) continue;
-              var num = m[0];
-              if (seen[num]) continue;
-              seen[num] = 1;
-              var ctx = [lines[i-2]||'', lines[i-1]||'', lines[i], lines[i+1]||'', lines[i+2]||''].join(' ');
-              var grp = ctx.match(/グループ\s*([0-9]{1,3})/);
-              var typ = /eSIM|e-sim/i.test(ctx) ? 'eSIM' : ((/物理|SIMカード/.test(ctx)) ? '物理SIM' : '');
-              var canceled = /解約|停止|利用停止/.test(ctx);
-              out.push({number:num, group: grp ? grp[1] : '', simType: typ, status: canceled ? 'canceled' : 'active'});
+        private const val LINKSMATE_JS = """(async function(){
+          function linksDigits(s){
+            return String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+          }
+          function linksFmt(d){
+            if (/^0[6-9]0[0-9]{8}$/.test(d)) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+            return d;
+          }
+          function linksRe(){ return /0[6-9]0[\-\s]?[0-9]{4}[\-\s]?[0-9]{4}(?![0-9])/g; }
+          function linksGroupOf(s){
+            var t = String(s == null ? '' : s);
+            var g = t.match(/グループ\s*([0-9]{1,3})/) || t.match(/group\s*([0-9]{1,3})/i);
+            return g ? g[1] : '';
+          }
+          function linksTypeOf(s){
+            var t = String(s == null ? '' : s);
+            if (/e[\s-]?sim|ｅｓｉｍ/i.test(t)) return 'eSIM';
+            if (/物理|SIMカード|プラスチック/.test(t)) return '物理SIM';
+            return '';
+          }
+          function linksAdd(out, seen, num, ctxNear, ctxFar, confident){
+            var d = linksDigits(num).replace(/[^0-9]/g, '');
+            if (d.length !== 11 || !/^0[6-9]0/.test(d)) return;
+            var near = String(ctxNear == null ? '' : ctxNear);
+            var far = String(ctxFar == null ? ctxNear : ctxFar);
+            var grp = linksGroupOf(near) || linksGroupOf(far);
+            var typ = linksTypeOf(near) || linksTypeOf(far);
+            var canceled = /解約|利用停止|停止中|休止中|MNP転出/.test(near);
+            var active = /利用中|契約中|ご利用中|アクティブ/.test(near);
+            if (seen[d] !== undefined){
+              var e = out[seen[d]];
+              if (!e.group && grp) e.group = grp;
+              if (!e.simType && typ) e.simType = typ;
+              if (!confident && !e.confident && canceled && !active) e.status = 'canceled';
+              if (confident) e.confident = true;
+              return;
             }
-            return JSON.stringify(out);
-          } catch(e) { return '[]'; }
-        })()"""
+            seen[d] = out.length;
+            out.push({ number: linksFmt(d), group: grp, simType: typ, status: (canceled && !active) ? 'canceled' : 'active', confident: !!confident });
+          }
+          function linksTextOf(doc){
+            var skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, SVG: 1, HEAD: 1 };
+            var parts = [];
+            function walk(node){
+              if (!node) return;
+              if (node.nodeType === 3){ parts.push(node.nodeValue); return; }
+              if (node.nodeType !== 1) return;
+              var tag = node.tagName ? node.tagName.toUpperCase() : '';
+              if (skip[tag]) return;
+              if (tag === 'BR'){ parts.push('\n'); return; }
+              var block = /^(P|DIV|LI|UL|OL|TR|TD|TH|TABLE|TBODY|THEAD|H[1-6]|SECTION|ARTICLE|HEADER|FOOTER|DL|DT|DD|LABEL|SPAN|A|BUTTON|OPTION|SELECT)$/.test(tag);
+              if (block) parts.push('\n');
+              for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+              if (block) parts.push('\n');
+            }
+            walk(doc.body || doc.documentElement);
+            return parts.join('').replace(/\u00a0/g, ' ');
+          }
+          function linksParseText(text, out, seen){
+            var lines = linksDigits(text).split(/\r?\n+/).map(function(s){ return s.replace(/[\s\u3000]+/g, ' ').trim(); }).filter(Boolean);
+            for (var i = 0; i < lines.length; i++){
+              var re = linksRe(), m;
+              while ((m = re.exec(lines[i])) !== null){
+                var near = [lines[i-2], lines[i-1], lines[i], lines[i+1], lines[i+2]].filter(Boolean).join(' ');
+                var far = [lines[i-4], lines[i-3], lines[i-2], lines[i-1], lines[i], lines[i+1], lines[i+2], lines[i+3], lines[i+4]].filter(Boolean).join(' ');
+                linksAdd(out, seen, m[0], near, far, false);
+              }
+            }
+            return out;
+          }
+          function linksParseDoc(doc){
+            var out = [], seen = {};
+            if (!doc || !doc.body) return out;
+            var nodes = doc.querySelectorAll('tr, li, dl, p, section, article, div');
+            for (var i = 0; i < nodes.length; i++){
+              var el = nodes[i];
+              var t = (el.textContent || '').replace(/[\s\u3000]+/g, ' ').trim();
+              if (!t || t.length > 500) continue;
+              var re = linksRe(), m, nums = [];
+              while ((m = re.exec(t)) !== null) nums.push(m[0]);
+              if (!nums.length || nums.length > 2) continue;
+              for (var j = 0; j < nums.length; j++) linksAdd(out, seen, nums[j], t, t, true);
+            }
+            linksParseText(linksTextOf(doc), out, seen);
+            return out;
+          }
+          var out = [];
+          try {
+            out = linksParseDoc(document);
+            if (!out.length){
+              var paths = ['/mypage/sim/', '/mypage/sim', '/mypage/'];
+              for (var i = 0; i < paths.length; i++){
+                try {
+                  var res = await fetch(paths[i], { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'text/html,application/xhtml+xml' } });
+                  if (!res || !res.ok) continue;
+                  if (/login|signin/i.test(res.url || '')) continue;
+                  var html = await res.text();
+                  if (!html || html.length < 200) continue;
+                  var got = linksParseDoc(new DOMParser().parseFromString(html, 'text/html'));
+                  if (got.length){ out = got; break; }
+                } catch (e) {}
+              }
+            }
+          } catch (e) { out = out || []; }
+          var json = JSON.stringify(out || []);
+          window.__linksResult = json;
+          try { if (window.LinksBridge && window.LinksBridge.onLinksExtracted) window.LinksBridge.onLinksExtracted(json); } catch (e) {}
+        })();"""
 
         /** パスコード入力欄を返す JS 式（見つからなければ null）。 */
         private const val PASS_INPUT_JS = """(function(){
