@@ -1,7 +1,31 @@
 {
   "version": 1,
-  "updated_at": "2026-12-03T08:11:00+09:00",
+  "updated_at": "2026-12-03T17:15:00+09:00",
   "campaigns": [
+    {
+      "id": "amazon-B0GP928YDZ",
+      "title": "ポケカ ストームエメラルダ BOX（¥6,006）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GP928YDZ",
+      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0GP928YDZ",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GP928YDZ.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0H4PQ6LR5",
+      "title": "ポケカ ハドウシーカー BOX（¥6,006）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0H4PQ6LR5",
+      "note": "12/3 新規リクエスト済み（Amazon.co.jp公式・定価／48時間有効・12か月間対象）",
+      "date": "2026-12-03",
+      "asin": "B0H4PQ6LR5",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0H4PQ6LR5.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
     {
       "id": "pokecen-9900000008284",
       "title": "ポケカ MEGA 拡張パック「30th CELEBRATION」BOX（¥7,200）",
@@ -47,7 +71,7 @@
       "store": "プレバン",
       "type": "抽選",
       "url": "https://p-bandai.jp/item/item-1000262399/",
-      "note": "受付12/3 12:00〜12/16 23:00（現在は受付前）。当選発表12月中旬・発送2027年1月予定。4次抽選（11/26発表）で落選し、かつ本商品未購入の人のみ応募可（システム不具合による救済抽選）。1人1個。支払はクレカ前払い／プレバンPay／ペイディ。",
+      "note": "受付12/3 12:00〜12/16 23:00（12/3 12:00より受付中・申込ボタン有効を確認）。当選発表12月中旬・発送2027年1月予定。4次抽選（11/26発表）で落選し、かつ本商品未購入の人のみ応募可（システム不具合による救済抽選）。1人1個。支払はクレカ前払い／プレバンPay／ペイディ。",
       "apply_start": "2026-12-03",
       "apply_end": "2026-12-16",
       "result_date": "",
