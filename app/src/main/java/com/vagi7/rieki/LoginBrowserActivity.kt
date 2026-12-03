@@ -782,9 +782,9 @@ class LoginBrowserActivity : ComponentActivity() {
     finally { a.done(); }
   }
   // グループ選択（/mypage/group_change/ に POST）して、切り替え後のHTMLを返す
-  async function lkSwitchGroup(value, csrf){
+  async function lkSwitchGroup(value, csrf, ms){
     if (!csrf || !value) return null;
-    var a = lkAbort(9000);
+    var a = lkAbort(ms || 9000);
     try {
       var body = 'csrf_name=' + encodeURIComponent(csrf.name) + '&csrf_value=' + encodeURIComponent(csrf.value) + '&group_id=' + encodeURIComponent(value);
       var res = await fetch('/mypage/group_change/', {
@@ -859,7 +859,8 @@ class LoginBrowserActivity : ComponentActivity() {
         return nb - na;
       });
       for (var i = 0; i < walk.length; i++){
-        if (lkElapsed() > LK_LIMIT_MS) break;
+        // 新しいグループは 1 と2で最悪18秒かかるので、それを残して打ち切る
+        if (lkElapsed() > LK_LIMIT_MS - 20000) break;
         var g = walk[i];
         if (!g.value || g.selected) continue;
         var swDoc = await lkSwitchGroup(g.value, csrf);
@@ -877,8 +878,9 @@ class LoginBrowserActivity : ComponentActivity() {
         if (docs[1]){ lkTakeCsrf(docs[1]); lkApplyMnp(docs[1], gnum); }
       }
       // 元のグループに戻す（マイページの表示グループを勝手に変えない）
-      if (switched && activeValue){
-        var backDoc = await lkSwitchGroup(activeValue, csrf);
+      // v2.5.3: 戻しは必須ではないので、残り時間が少なければ短いタイムアウトで試みる
+      if (switched && activeValue && lkElapsed() < LK_LIMIT_MS - 5000){
+        var backDoc = await lkSwitchGroup(activeValue, csrf, 4000);
         if (backDoc) lkTakeCsrf(backDoc);
       }
     } else {
