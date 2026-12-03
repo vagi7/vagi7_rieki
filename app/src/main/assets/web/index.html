@@ -2828,10 +2828,10 @@ function stripPreviewIds(html) {
   tpl.content.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
   return tpl.innerHTML;
 }
-/* 横スクロールする要素・入力欄の上から始まったタッチはスワイプ扱いしない */
+/* 横スクロールする要素・ボタン・入力欄・タブバーの上から始まったタッチはスワイプ扱いしない */
 function swipeBlocked(t) {
   if (!t || !t.closest) return false;
-  return !!t.closest(".chips, .price-chips, .carrier-tabs, .subtabs, input, select, textarea, [data-noswipe]");
+  return !!t.closest("header, nav, .scrim, .chips, .price-chips, .carrier-tabs, .subtabs, .btn, input, select, textarea, [data-noswipe]");
 }
 const Swipe = {
   st: null,                 // 進行中のジェスチャ
@@ -2970,36 +2970,71 @@ const Swipe = {
   }
 };
 
+/* いま指で切り替えられるスワイプ領域（利益表・抽選・SIMを描画したときだけ入る） */
+let swipeHost = null;
+
+/* 中身が0〜2件でも「リストより下の余白」を画面下までスワイプ領域にする。
+   高さは、そのタブの残り（ビューの下端）に合わせて実測して確保する。 */
+function fitSwipeHeight(el) {
+  if (!el || !el.isConnected) return;
+  const docTop = el.getBoundingClientRect().top + (window.pageYOffset || 0);
+  const bodyPad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+  let reserve = 0;                            // 下に続く行（同期バーなど）の分は空けておく
+  for (let sib = el.nextElementSibling; sib; sib = sib.nextElementSibling) {
+    const cs = getComputedStyle(sib);
+    reserve += sib.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+  }
+  const h = Math.max(0, (window.innerHeight || 0) - bodyPad - reserve - docTop);
+  el.style.minHeight = Math.ceil(h) + "px";
+}
+
 function mountSwipe(el, cfg) {
   if (!el || !cfg || !cfg.items || cfg.items.length < 2) return;
   if (typeof cfg.index !== "number" || cfg.index < 0) return;
   el.__swipe = cfg;
-  if (window.PointerEvent) {
-    el.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      if (!e.isPrimary) return;
-      if (swipeBlocked(e.target)) return;
-      Swipe.begin(el, e.clientX, e.clientY, e.pointerId);
-    });
-    return;
-  }
+  swipeHost = el;
+  fitSwipeHeight(el);
+}
+
+/* どこから始めても拾えるように document で受ける（リスト下の余白・端の隙間も含む）。
+   開始点が横スクロール要素・ボタン・入力欄・タブバーのときはスワイプにしない。 */
+function swipeTargetAt(e) {
+  const el = swipeHost;
+  if (!el || !el.isConnected || !el.__swipe) return null;   // 利益表・抽選・SIMのタブ以外では効かない
+  if (swipeBlocked(e.target)) return null;
+  return el;
+}
+if (window.PointerEvent) {
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (!e.isPrimary) return;
+    const el = swipeTargetAt(e);
+    if (!el) return;
+    Swipe.begin(el, e.clientX, e.clientY, e.pointerId);
+  }, { passive: true });
+} else {
   /* PointerEvent が無い環境（古いWebView）は Touch で */
-  el.addEventListener("touchstart", (e) => {
+  document.addEventListener("touchstart", (e) => {
     if (e.touches.length !== 1) return;
-    if (swipeBlocked(e.target)) return;
+    const el = swipeTargetAt(e);
+    if (!el) return;
     const t = e.touches[0];
     Swipe.begin(el, t.clientX, t.clientY, "t");
   }, { passive: true });
-  el.addEventListener("touchmove", (e) => {
+  document.addEventListener("touchmove", (e) => {
     const s = Swipe.st;
-    if (!s || s.el !== el) return;
-    if (s.locked && e.cancelable) e.preventDefault();
+    if (!s) return;
     const t = e.touches[0];
     if (t) Swipe.move(t.clientX, t.clientY);
   }, { passive: false });
-  el.addEventListener("touchend", () => { if (Swipe.st && Swipe.st.el === el) Swipe.finish(); });
-  el.addEventListener("touchcancel", () => { if (Swipe.st && Swipe.st.el === el) Swipe.abort(); });
+  document.addEventListener("touchend", () => { if (Swipe.st) Swipe.finish(); });
+  document.addEventListener("touchcancel", () => { if (Swipe.st) Swipe.abort(); });
 }
+/* スワイプ中はページのスクロール・ブラウザの横スワイプに持っていかれないようにする */
+document.addEventListener("touchmove", (e) => {
+  const s = Swipe.st;
+  if (s && s.locked && e.cancelable) e.preventDefault();
+}, { passive: false });
 window.addEventListener("pointermove", (e) => {
   if (Swipe.st && Swipe.st.pid === e.pointerId) Swipe.move(e.clientX, e.clientY);
 }, { passive: true });
@@ -3009,6 +3044,10 @@ window.addEventListener("pointerup", (e) => {
 window.addEventListener("pointercancel", (e) => {
   if (Swipe.st && Swipe.st.pid === e.pointerId) Swipe.abort();
 }, { passive: true });
+/* 画面の高さが変わったら（回転・キーボード）余白の高さも合わせ直す */
+window.addEventListener("resize", () => {
+  if (swipeHost && swipeHost.isConnected) fitSwipeHeight(swipeHost);
+});
 /* スワイプ直後のクリックでカードが開いたりしないように */
 document.addEventListener("click", (e) => {
   if (Date.now() < Swipe.suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
