@@ -631,17 +631,25 @@ class LoginBrowserActivity : ComponentActivity() {
         const val MODE_LINKSMATE = "linksmate"
 
         /**
-         * LinksMate マイページから回線番号・グループ・SIM種別・MNP予約番号を取るJS（v2.5.3）。
-         * 1) いま開いているページ（document）を解析し、
-         * 2) ヘッダーの「グループ選択:」(#header-group-select) の全グループを新しい番号から逆順に切り替えて
-         *    /mypage/simcardlist/（電話番号・SIMサイズ）と /mypage/mnp/（MNP予約番号・有効期限）を取得する。
-         *    グループ切り替えは <form action="/mypage/group_change/" method="post"> の
-         *    csrf_name / csrf_value / group_id をPOSTする（ページ内のトークンを毎回読み直す）。
-         * 3) 最後に元のグループへ戻す（マイページの表示グループを変えない）。
+         * LinksMate マイページから回線番号・グループ・SIM種別・MNP予約番号を取るJS（v2.5.4）。
+         *
+         * v2.5.3で全回線が「グループ22」になった原因（実ページで確認）:
+         *   /mypage/（マイページ）の「2026年12月のご利用状況」表は全グループの電話番号が並ぶ表で、
+         *   v2.5.3 は「SIM一覧表が無ければページ内の全 table から拾う」フォールバックを持っていたため、
+         *   その表の6番号を現在のグループ（22）のSIMとして取り込んでいた。
+         *   → v2.5.4 は table.simcardlist__table（見出し「SIMサイズ」）/ table.mypage-mnp__table（見出し「MNP予約番号」）
+         *     だけを読み、それ以外の表からは絶対に拾わない。
+         *
+         * 取得の流れ:
+         *  1) いま開いているグループを最初に読む（/mypage/simcardlist/ と /mypage/mnp/ を取得）。
+         *  2) 残りのグループを新しい番号から順に POST /mypage/group_change/（csrf_name/csrf_value/group_id）で切り替え、
+         *     切り替わったことを応答のヘッダー選択で確認できたときだけそのグループとして読む。
+         *  3) 各行のグループは「取得した文書自身が表示しているグループ」を優先して付ける（切替失敗時の取り違え防止）。
+         *  4) 最後に元のグループへ戻す（マイページの表示グループを変えない）。
          * 結果は window.LinksBridge.onLinksExtracted(JSON) で返す。
-         * 番号はハイフンあり（080-1234-5678）となし（08012345678）の両方に対応。
          */
-        internal const val LINKSMATE_JS = """(async function(){
+        internal const val LINKSMATE_JS = """
+(async function(){
   function lkNorm(s){
     return String(s == null ? '' : s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
   }
@@ -655,7 +663,6 @@ class LoginBrowserActivity : ComponentActivity() {
     return m ? lkDigits(m[0]) : '';
   }
   function lkGroupNum(s){
-    // 全角数字（グループ２２）でも拾えるよう正規化してから照合する
     var m = lkNorm(String(s == null ? '' : s)).match(/グループ\s*([0-9]{1,3})/);
     return m ? m[1] : '';
   }
@@ -665,7 +672,6 @@ class LoginBrowserActivity : ComponentActivity() {
     if (/nano|micro|標準|物理|プラスチック/i.test(t)) return '物理SIM';
     return '';
   }
-  // MNP予約番号: ラベル付きでも、番号だけのセルでも拾う（携帯番号・日付は除外）
   function lkMnpCode(s){
     var t = lkNorm(s);
     var m = t.match(/(?:MNP\s*(?:予約番号|番号)?|予約番号)\s*[:：]?\s*([0-9]{10})(?![0-9])/i);
@@ -694,15 +700,57 @@ class LoginBrowserActivity : ComponentActivity() {
     }
     return cells;
   }
-  // /mypage/mnp/ の「ご利用中のSIMカード一覧」を行ごとに読む
-  function lkMnpRows(doc){
+  // v2.5.4: 表をクラス名で特定する。クラス名が変わっても見出し語で見分ける。
+  // マイページの「ご利用状況」表（全回線の通話料一覧）には電話番号が並ぶが、これはSIM一覧ではないので拾わない。
+  function lkFindTable(doc, cls, headRe){
+    if (!doc) return null;
+    var t = doc.querySelector('table.' + cls);
+    if (t) return t;
+    var tables = doc.querySelectorAll('table');
+    for (var i = 0; i < tables.length; i++){
+      var h = tables[i].querySelector('thead');
+      var head = h ? h.textContent : (tables[i].querySelector('tr') ? tables[i].querySelector('tr').textContent : '');
+      if (headRe.test(lkNorm(head || ''))) return tables[i];
+    }
+    return null;
+  }
+  function lkRowsOf(tbl){
+    if (!tbl) return [];
+    var trs = tbl.querySelectorAll('tbody tr');
+    if (!trs || !trs.length) trs = tbl.querySelectorAll('tr');
     var rows = [];
-    if (!doc) return rows;
-    var trs = doc.querySelectorAll('table.mypage-mnp__table tbody tr');
-    if (!trs || !trs.length) trs = doc.querySelectorAll('table tr');
     for (var i = 0; i < trs.length; i++){
       var cells = lkCells(trs[i]);
-      var phone = '', code = '', exp = '';
+      var hasTd = false;
+      for (var c = 0; c < cells.length; c++) if (cells[c].tag === 'TD') hasTd = true;
+      if (hasTd) rows.push(cells);
+    }
+    return rows;
+  }
+  // /mypage/simcardlist/「ご利用中のSIMカード一覧」だけを読む
+  function lkSimRows(doc){
+    var rows = [], tbl = lkFindTable(doc, 'simcardlist__table', /SIMサイズ/);
+    var list = lkRowsOf(tbl);
+    for (var i = 0; i < list.length; i++){
+      var cells = list[i], phone = '', typ = '';
+      for (var c = 0; c < cells.length; c++){
+        if (cells[c].tag !== 'TD') continue;
+        var p = lkFirstPhone(cells[c].text);
+        if (p && !phone) phone = p;
+        var t2 = lkSimType(cells[c].text);
+        if (t2 && !typ) typ = t2;
+      }
+      if (!phone) continue;
+      rows.push({ phone: phone, simType: typ });
+    }
+    return rows;
+  }
+  // /mypage/mnp/「ご利用中のSIMカード一覧」だけを読む
+  function lkMnpRows(doc){
+    var rows = [], tbl = lkFindTable(doc, 'mypage-mnp__table', /MNP予約番号/);
+    var list = lkRowsOf(tbl);
+    for (var i = 0; i < list.length; i++){
+      var cells = list[i], phone = '', code = '', exp = '';
       for (var c = 0; c < cells.length; c++){
         if (cells[c].tag !== 'TD') continue;
         var p = lkFirstPhone(cells[c].text);
@@ -717,30 +765,9 @@ class LoginBrowserActivity : ComponentActivity() {
     }
     return rows;
   }
-  // /mypage/simcardlist/ の「ご利用中のSIMカード一覧」を行ごとに読む
-  function lkSimRows(doc){
-    var rows = [];
-    if (!doc) return rows;
-    var trs = doc.querySelectorAll('table.simcardlist__table tbody tr');
-    if (!trs || !trs.length) trs = doc.querySelectorAll('table tr');
-    for (var i = 0; i < trs.length; i++){
-      var cells = lkCells(trs[i]);
-      var phone = '', typ = '';
-      for (var c = 0; c < cells.length; c++){
-        if (cells[c].tag !== 'TD') continue;
-        var p = lkFirstPhone(cells[c].text);
-        if (p && !phone) phone = p;
-        var t2 = lkSimType(cells[c].text);
-        if (t2 && !typ) typ = t2;
-      }
-      if (!phone) continue;
-      rows.push({ phone: phone, simType: typ });
-    }
-    return rows;
-  }
   function lkGroupSelect(doc){
     if (!doc) return null;
-    return doc.querySelector('#header-group-select') || doc.querySelector('select[name="group_id"]');
+    return doc.querySelector('#header-group-select') || doc.querySelector('#header-group-select-sp') || doc.querySelector('select[name="group_id"]');
   }
   function lkGroups(doc){
     var sel = lkGroupSelect(doc), list = [];
@@ -752,8 +779,19 @@ class LoginBrowserActivity : ComponentActivity() {
     return list;
   }
   function lkSelectedValue(doc){
+    var sel = lkGroupSelect(doc);
+    if (!sel) return '';
+    if (sel.value) return String(sel.value);
     var list = lkGroups(doc);
     for (var i = 0; i < list.length; i++) if (list[i].selected) return list[i].value;
+    return '';
+  }
+  // その文書が表示しているグループ番号（ヘッダーの選択状態から）
+  function lkDocGroup(doc){
+    if (!doc) return '';
+    var v = lkSelectedValue(doc);
+    var list = lkGroups(doc);
+    for (var i = 0; i < list.length; i++) if (list[i].value === v) return lkGroupNum(list[i].label);
     return '';
   }
   function lkCsrf(doc){
@@ -781,7 +819,7 @@ class LoginBrowserActivity : ComponentActivity() {
     } catch (e) { return null; }
     finally { a.done(); }
   }
-  // グループ選択（/mypage/group_change/ に POST）して、切り替え後のHTMLを返す
+  // グループ切替（/mypage/group_change/ に POST）。csrf は毎回取り直す。
   async function lkSwitchGroup(value, csrf, ms){
     if (!csrf || !value) return null;
     var a = lkAbort(ms || 9000);
@@ -800,8 +838,7 @@ class LoginBrowserActivity : ComponentActivity() {
     } catch (e) { return null; }
     finally { a.done(); }
   }
-  var out = [], seen = {}, csrf = null;
-  // CSRFトークンはページ読み込みごとに変わるので、取得したHTMLから毎回読み直す
+  var out = [], seen = {}, csrf = null, primaryDoc = document;
   function lkTakeCsrf(doc){ var c = lkCsrf(doc); if (c) csrf = c; }
   function lkAdd(num, group, simType){
     var d = lkDigits(num);
@@ -818,9 +855,9 @@ class LoginBrowserActivity : ComponentActivity() {
     return e;
   }
   function lkApplySims(doc, groupNum){
-    var rows = lkSimRows(doc);
-    for (var i = 0; i < rows.length; i++) lkAdd(rows[i].phone, groupNum, rows[i].simType);
-    return rows.length;
+    var rows = lkSimRows(doc), n = 0;
+    for (var i = 0; i < rows.length; i++){ if (lkAdd(rows[i].phone, groupNum, rows[i].simType)) n++; }
+    return n;
   }
   function lkApplyMnp(doc, groupNum){
     var rows = lkMnpRows(doc), n = 0;
@@ -830,69 +867,76 @@ class LoginBrowserActivity : ComponentActivity() {
       if (!e) continue;
       if (r.code && !e.mnpCode){ e.mnpCode = r.code; n++; }
       if (r.exp && !e.mnpExpiry) e.mnpExpiry = r.exp;
+      if (!e.group && groupNum) e.group = groupNum;
     }
     return n;
   }
   try {
+    lkTakeCsrf(document);
     var groups = lkGroups(document);
     var activeValue = lkSelectedValue(document);
-    lkTakeCsrf(document);
+    var activeNum = lkDocGroup(document);
     var t0 = (new Date()).getTime();
-    // v2.5.3: 全グループ（22など）を最後まで回れるよう打ち切りを105秒に延ばす
     var LK_LIMIT_MS = 105000;
     function lkElapsed(){ return (new Date()).getTime() - t0; }
-    // いま開いているページ自体からも拾う（/mypage/mnp/ を直接開いた場合など）
-    var activeNum = '';
-    for (var gi = 0; gi < groups.length; gi++) if (groups[gi].selected) activeNum = lkGroupNum(groups[gi].label);
-    lkApplySims(document, activeNum);
-    lkApplyMnp(document, activeNum);
+    // いま開いているページが SIM一覧 / MNP 画面なら、そのページのグループ（ヘッダーの選択）で読む
+    if (lkFindTable(document, 'simcardlist__table', /SIMサイズ/)) lkApplySims(document, activeNum);
+    if (lkFindTable(document, 'mypage-mnp__table', /MNP予約番号/)) lkApplyMnp(document, activeNum);
     var switched = false;
+    var curValue = activeValue;   // いまサーバーが表示しているグループ
     if (groups.length){
-      // v2.5.3: グループ番号の大きい（新しい）ものから逆順に回る。
-      // 万一途中で打ち切られても、新しい回線（末尾のグループ）は先に取れている。
-      var walk = [];
-      for (var wi = 0; wi < groups.length; wi++) walk.push(groups[wi]);
-      walk.sort(function(a, b){
+      // 開いているグループを最初に読み、そのあと新しいグループ（番号の大きい方）から回る
+      var ordered = [];
+      for (var oi = 0; oi < groups.length; oi++) if (groups[oi].value === activeValue) ordered.push(groups[oi]);
+      var rest = [];
+      for (var ri = 0; ri < groups.length; ri++) if (groups[ri].value !== activeValue) rest.push(groups[ri]);
+      rest.sort(function(a, b){
         var na = parseInt(lkGroupNum(a.label), 10), nb = parseInt(lkGroupNum(b.label), 10);
         if (isNaN(na)) na = -1;
         if (isNaN(nb)) nb = -1;
         return nb - na;
       });
-      for (var i = 0; i < walk.length; i++){
-        // 新しいグループは 1 と2で最悪18秒かかるので、それを残して打ち切る
+      ordered = ordered.concat(rest);
+      for (var i = 0; i < ordered.length; i++){
         if (lkElapsed() > LK_LIMIT_MS - 20000) break;
-        var g = walk[i];
-        if (!g.value || g.selected) continue;
-        var swDoc = await lkSwitchGroup(g.value, csrf);
-        // 切り替えに失敗したら、時間に余裕があるときだけ1回だけやり直す
-        if (!swDoc && lkElapsed() < LK_LIMIT_MS - 20000) swDoc = await lkSwitchGroup(g.value, csrf);
-        if (!swDoc) continue;
-        lkTakeCsrf(swDoc);
-        var got = lkSelectedValue(swDoc);
-        if (got && got !== g.value) continue;
-        switched = true;
+        var g = ordered[i];
+        if (!g.value) continue;
         var gnum = lkGroupNum(g.label);
-        // v2.5.3: SIM一覧とMNPは逐次ではなく並列で取る（1グループあたりの時間を短縮）
+        if (g.value !== curValue){
+          var swDoc = await lkSwitchGroup(g.value, csrf);
+          if (!swDoc && lkElapsed() < LK_LIMIT_MS - 20000){ lkTakeCsrf(primaryDoc); swDoc = await lkSwitchGroup(g.value, csrf); }
+          if (!swDoc) continue;
+          lkTakeCsrf(swDoc);
+          var got = lkSelectedValue(swDoc);
+          // 切り替わったことを確認できたときだけ、そのグループとして読む
+          if (!got || got !== g.value) continue;
+          curValue = g.value;
+          switched = true;
+          primaryDoc = swDoc;
+        }
         var docs = await Promise.all([lkGetDoc('/mypage/simcardlist/'), lkGetDoc('/mypage/mnp/')]);
-        if (docs[0]){ lkTakeCsrf(docs[0]); lkApplySims(docs[0], gnum); }
-        if (docs[1]){ lkTakeCsrf(docs[1]); lkApplyMnp(docs[1], gnum); }
+        // 取得した文書自身が表示しているグループを優先（切替が効いていない場合の取り違えを防ぐ）
+        var g1 = lkDocGroup(docs[0]) || gnum;
+        var g2 = lkDocGroup(docs[1]) || gnum;
+        if (docs[0]){ lkTakeCsrf(docs[0]); lkApplySims(docs[0], g1); }
+        if (docs[1]){ lkTakeCsrf(docs[1]); lkApplyMnp(docs[1], g2); }
       }
-      // 元のグループに戻す（マイページの表示グループを勝手に変えない）
-      // v2.5.3: 戻しは必須ではないので、残り時間が少なければ短いタイムアウトで試みる
-      if (switched && activeValue && lkElapsed() < LK_LIMIT_MS - 5000){
+      // 元のグループに戻す（表示グループを勝手に変えない）
+      if (switched && activeValue && curValue !== activeValue && lkElapsed() < LK_LIMIT_MS - 5000){
         var backDoc = await lkSwitchGroup(activeValue, csrf, 4000);
         if (backDoc) lkTakeCsrf(backDoc);
       }
     } else {
       var docs2 = await Promise.all([lkGetDoc('/mypage/simcardlist/'), lkGetDoc('/mypage/mnp/')]);
-      if (docs2[0]) lkApplySims(docs2[0], '');
-      if (docs2[1]) lkApplyMnp(docs2[1], '');
+      if (docs2[0]) lkApplySims(docs2[0], activeNum);
+      if (docs2[1]) lkApplyMnp(docs2[1], activeNum);
     }
   } catch (e) {}
   var json = JSON.stringify(out || []);
   window.__linksResult = json;
   try { if (window.LinksBridge && window.LinksBridge.onLinksExtracted) window.LinksBridge.onLinksExtracted(json); } catch (e) {}
-})();"""
+})();
+        """
 
         /** v2.4: ログイン済みページかを判定する JS（サインアウト等のリンクがあるか）。 */
         private const val LOGGED_IN_PROBE_JS = """(function(){try{var t=document.documentElement?document.documentElement.textContent:'';return /サインアウト|ログアウト|ログイン中/.test(t)?'yes':'no';}catch(e){return 'no';}})()"""
