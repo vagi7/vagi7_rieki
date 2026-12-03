@@ -91,10 +91,47 @@ class LocalStore(private val context: Context) {
         return runCatching { JSONObject(text ?: "{}") }.getOrElse { JSONObject() }
     }
 
-    fun dataSource(): String =
-        if (File(File(context.filesDir, "data"), "profit-latest.json").isFile) "cache" else "asset"
+    fun dataSource(): String {
+        val cached = File(File(context.filesDir, "data"), "profit-latest.json")
+        if (!cached.isFile) return "asset"
+        // キャッシュが同梱版と同じ内容なら「同梱データ」として見せる（v2.5.1）
+        val same = runCatching {
+            cached.readBytes().contentEquals(context.assets.open("data/profit-latest.json").use { it.readBytes() })
+        }.getOrDefault(false)
+        return if (same) "asset" else "cache"
+    }
 
     fun cachedHtml(): File = File(File(context.filesDir, "web"), "index.html")
+
+    /**
+     * v2.5.1: APK を入れ替えても filesDir のキャッシュが優先されるため、
+     * 同梱データのほうが新しいときはキャッシュを同梱版で作り直す。
+     * （GitHub が古いままでも、新しく入れた APK の画面・データをすぐ見せるための処理）
+     */
+    fun ensureBundledContent(): Boolean {
+        val bundleStamp = DataStamp.latestOf(DataStamp.FILES.map { assetBytes(it)?.let(DataStamp::stampOf) })
+        val cacheStamps = DataStamp.FILES.map { cacheBytes(it)?.let(DataStamp::stampOf) }
+        if (cacheStamps.all { it == null }) return false // キャッシュが無ければ assets がそのまま使われる
+        val cacheStamp = DataStamp.latestOf(cacheStamps)
+        if (bundleStamp == null || (cacheStamp != null && cacheStamp >= bundleStamp)) return false
+        var copied = false
+        for (local in bundledFiles) {
+            val bytes = assetBytes(local) ?: continue
+            val target = File(File(context.filesDir, local.substringBeforeLast('/')), local.substringAfterLast('/'))
+            target.parentFile?.mkdirs()
+            if (target.isFile && runCatching { target.readBytes().contentEquals(bytes) }.getOrDefault(false)) continue
+            runCatching { target.writeBytes(bytes) }.onSuccess { copied = true }
+        }
+        return copied
+    }
+
+    private fun assetBytes(path: String): ByteArray? =
+        runCatching { context.assets.open(path).use { it.readBytes() } }.getOrNull()
+
+    private fun cacheBytes(path: String): ByteArray? {
+        val f = File(File(context.filesDir, path.substringBeforeLast('/')), path.substringAfterLast('/'))
+        return if (f.isFile) runCatching { f.readBytes() }.getOrNull() else null
+    }
 
     fun bootstrapJson(meta: JSONObject): String {
         val root = JSONObject()
@@ -131,5 +168,15 @@ class LocalStore(private val context: Context) {
     companion object {
         const val PREFS_NAME = "rieki_store"
         const val KEY_PAT = "pat"
+
+        /** APK に同梱しているファイル（RemoteSync.FILES と同じ）。 */
+        private val bundledFiles = listOf(
+            "web/index.html",
+            "data/profit-latest.json",
+            "data/profit-history.json",
+            "data/campaigns.json",
+            "data/watchlist.json",
+            "data/profit-latest.png"
+        )
     }
 }

@@ -55,6 +55,9 @@ class MainActivity : ComponentActivity() {
     private var syncStarted = false
     private var lastSyncError: String? = null
     private var lastSyncOk: Int = 0
+    private var lastStaleRemote: Boolean = false
+    private var lastRemoteStamp: Long? = null
+    private var lastLocalStamp: Long? = null
     private var fetchedAt: Long = 0L
     private var online: Boolean = true
 
@@ -96,6 +99,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         store = LocalStore(this)
+        // v2.5.1: 新 APK の同梱データがキャッシュより新しければ、表示前にキャッシュを入れ替える
+        runCatching { store.ensureBundledContent() }
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -208,8 +213,11 @@ class MainActivity : ComponentActivity() {
             }
             lastSyncError = result.error
             lastSyncOk = result.fetched
+            lastStaleRemote = result.staleRemote
+            lastRemoteStamp = result.remoteStamp
+            lastLocalStamp = result.localStamp
             fetchedAt = System.currentTimeMillis()
-            online = result.fetched > 0
+            online = result.staleRemote || result.fetched > 0
             // v2.1: 新しい HTML を取れたら、手動/自動を問わず必ず読み込み直す（↻ ですぐ画面に反映）
             val shouldReload = result.htmlChanged
             runOnUiThread {
@@ -220,7 +228,11 @@ class MainActivity : ComponentActivity() {
                     callJs("window.RiekiWeb&&window.RiekiWeb.onRefresh(${JSONObject.quote(metaJson().toString())})")
                 }
                 if (manual && result.fetched == 0) {
-                    toast(if (result.error != null) "更新できませんでした（保存データを表示中）" else "更新できるデータがありませんでした")
+                    when {
+                        result.staleRemote -> toast("GitHubのデータが端末より古いため、同梱版を表示中です")
+                        result.error != null -> toast("更新できませんでした（保存データを表示中）")
+                        else -> toast("更新できるデータがありませんでした")
+                    }
                 }
             }
         }
@@ -235,6 +247,11 @@ class MainActivity : ComponentActivity() {
         meta.put("online", online)
         meta.put("fetchedFiles", lastSyncOk)
         if (lastSyncError != null) meta.put("syncError", lastSyncError)
+        if (lastStaleRemote) {
+            meta.put("staleRemote", true)
+            lastRemoteStamp?.let { meta.put("remoteDataAt", isoText(it)) }
+            lastLocalStamp?.let { meta.put("localDataAt", isoText(it)) }
+        }
         meta.put(
             "uiSource",
             if (store.cachedHtml().isFile) "GitHub web/index.html（キャッシュ）" else "assets/web/index.html"
@@ -506,6 +523,12 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         fun nowText(): String = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.JAPAN).format(Date())
+
+        fun isoText(epochMillis: Long): String {
+            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.JAPAN)
+            fmt.timeZone = java.util.TimeZone.getTimeZone("Asia/Tokyo")
+            return fmt.format(Date(epochMillis))
+        }
     }
 }
 

@@ -12,6 +12,10 @@ import java.net.URL
  * 非公開の場合は GitHub API + PAT（ユーザーが設定画面で入力・端末内のみ保存）
  *
  * 失敗したファイルは前回のキャッシュをそのまま残す（オフラインでも動く）。
+ *
+ * v2.5.1: GitHub 側が端末（同梱 assets / 既存キャッシュ）より古いときは同期を丸ごとスキップする。
+ * raw は誰でも最新を返すとは限らず、push が遅れていると同梱の新しい画面・データを
+ * 古い内容で上書きしてしまうため（更新日時での比較）。
  */
 class RemoteSync(private val context: Context) {
 
@@ -19,7 +23,12 @@ class RemoteSync(private val context: Context) {
         val htmlChanged: Boolean,
         val fetched: Int,
         val failed: Int,
-        val error: String?
+        val error: String?,
+        /** remote がローカルより古く、同期をスキップした */
+        val staleRemote: Boolean = false,
+        /** 比較に使った日時（epoch millis）。表示用 */
+        val remoteStamp: Long? = null,
+        val localStamp: Long? = null
     )
 
     private val base = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH"
@@ -31,9 +40,38 @@ class RemoteSync(private val context: Context) {
         var failed = 0
         var lastError: String? = null
 
-        for ((remote, local) in FILES) {
-            val bytes = try {
-                download("$base/$remote", token) ?: downloadApi(remote, token)
+        // 先に「新しいデータか」の判定材料（抽選・利益表）だけを取る。
+        // 古ければ何も書かずに戻す（同梱 assets / 既存キャッシュを保持）。
+        val preloaded = HashMap<String, ByteArray>()
+        var remoteStamp: Long? = null
+        for (f in DataStamp.FILES) {
+            val b = try {
+                download("$base/$f", token) ?: downloadApi(f, token)
+            } catch (e: Exception) {
+                lastError = e.message
+                null
+            }
+            if (b == null || b.isEmpty()) continue
+            preloaded[f] = b
+            DataStamp.stampOf(b)?.let { s -> remoteStamp = if (remoteStamp == null) s else maxOf(remoteStamp!!, s) }
+        }
+        var localStamp: Long? = null
+        for (f in DataStamp.FILES) {
+            val b = baselineBytes(f) ?: continue
+            DataStamp.stampOf(b)?.let { s -> localStamp = if (localStamp == null) s else maxOf(localStamp!!, s) }
+        }
+        val remoteMs = remoteStamp
+        val localMs = localStamp
+        if (remoteMs != null && localMs != null && remoteMs < localMs) {
+            return Result(
+                htmlChanged = false, fetched = 0, failed = 0, error = null,
+                staleRemote = true, remoteStamp = remoteMs, localStamp = localMs
+            )
+        }
+
+        for ((remotePath, local) in FILES) {
+            val bytes = preloaded[remotePath] ?: try {
+                download("$base/$remotePath", token) ?: downloadApi(remotePath, token)
             } catch (e: Exception) {
                 lastError = e.message
                 null
@@ -56,7 +94,14 @@ class RemoteSync(private val context: Context) {
             }
             fetched++
         }
-        return Result(htmlChanged, fetched, failed, if (fetched == 0) lastError else null)
+        return Result(htmlChanged, fetched, failed, if (fetched == 0) lastError else null, remoteStamp = remoteStamp, localStamp = localStamp)
+    }
+
+    /** 端末側の基準（あればキャッシュ、なければ同梱 assets）の内容。 */
+    private fun baselineBytes(local: String): ByteArray? {
+        val cached = File(File(context.filesDir, local.substringBeforeLast('/')), local.substringAfterLast('/'))
+        if (cached.isFile) return runCatching { cached.readBytes() }.getOrNull()
+        return runCatching { context.assets.open(local).use { it.readBytes() } }.getOrNull()
     }
 
     /**
