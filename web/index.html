@@ -399,6 +399,19 @@ nav{
 }
 #toast.show{opacity:1;transform:translateX(-50%)}
 .syncbar{font-size:10.5px;color:var(--muted);text-align:center;padding:0 0 6px}
+
+/* ---------- 横スワイプ（指追従でタブを切り替え） ---------- */
+.swipe-area{position:relative;touch-action:pan-y pinch-zoom}
+.swipe-area.swiping{will-change:transform;user-select:none;-webkit-user-select:none}
+.swipe-area.settling{transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.swipe-pane{
+  position:absolute;top:0;left:100%;width:100%;
+  pointer-events:none;user-select:none;-webkit-user-select:none;contain:layout paint
+}
+.swipe-pane.prev{left:auto;right:100%}
+html.swipe-lock{overflow-x:clip}
+@keyframes paneIn{from{opacity:.35;transform:translate3d(var(--in-x,14px),0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.swipe-area.pane-in{animation:paneIn .2s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
@@ -756,6 +769,7 @@ function render() {
 }
 
 /* ================= TAB 1: 利益表 ================= */
+const PROFIT_CATS = ["すべて", "スマホ", "ゲーム機", "家電"];
 function renderProfit() {
   $("#view").innerHTML = `
     <div class="toolbar">
@@ -765,7 +779,7 @@ function renderProfit() {
       <button class="btn primary" style="flex:1" data-act="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1L8 4h8l1.5 2h1A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="13" r="3.6"/></svg>JANスキャン</button>
       <button class="btn" style="flex:1" data-act="showImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4 17l4.8-4.6 3.4 3.2 2.6-2.3L20 17"/></svg>一覧画像</button>
     </div>
-    <div class="chips" id="cat-chips">${["すべて", "スマホ", "ゲーム機", "家電"].map((c) =>
+    <div class="chips" id="cat-chips">${PROFIT_CATS.map((c) =>
       `<button class="chip ${S.ui.cat === c ? "on" : ""}" data-act="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="chips" id="price-chips" style="margin-top:-2px;margin-bottom:8px">
       ${[
@@ -787,7 +801,7 @@ function renderProfit() {
         <option value="price" ${S.ui.sort === "price" ? "selected" : ""}>価格順</option>
       </select>
     </div>
-    <div id="profit-list"></div>
+    <div id="profit-list" class="swipe-area"></div>
     <div class="syncbar">${esc(syncLine())}</div>`;
   $("#q").addEventListener("input", (e) => { S.ui.q = e.target.value; renderProfitList(); });
   $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
@@ -818,10 +832,11 @@ function itemMatchesPrice(it, range) {
   if (range === "150k_plus") return p >= 150000;
   return true;
 }
-function filteredItems() {
+function filteredItems(cat) {
+  const useCat = cat || S.ui.cat;
   const q = (S.ui.q || "").trim().toLowerCase();
   const list = allProfitItems().filter((it) => {
-    if (S.ui.cat !== "すべて" && itemCategory(it.id, it) !== S.ui.cat) return false;
+    if (useCat !== "すべて" && itemCategory(it.id, it) !== useCat) return false;
     if (!itemMatchesPrice(it, S.ui.priceRange)) return false;
     if (!q) return true;
     const w = (S.watchlist.items || []).filter((x) => x.id === it.id)[0] || {};
@@ -839,9 +854,20 @@ function renderProfitList() {
   const list = filteredItems();
   const cl = $("#count-line");
   if (cl) cl.textContent = list.length + "件" + (S.ui.q ? "（検索中）" : "");
+  const el = $("#profit-list");
+  if (el) el.innerHTML = profitListHTML(list);
+  // 指で左右にスワイプしてカテゴリ（すべて→スマホ→ゲーム機→家電）を切り替える
+  mountSwipe(el, {
+    items: PROFIT_CATS,
+    index: PROFIT_CATS.indexOf(S.ui.cat),
+    render: (cat) => profitListHTML(filteredItems(cat)),
+    commit: (cat) => { S.ui.cat = cat; if (S.tab === "profit") renderProfit(); focusChip("#cat-chips", ".chip.on"); }
+  });
+}
+function profitListHTML(list) {
   const forOther = {};
   (S.profit.items || []).forEach((i) => { forOther[i.id] = i; });
-  $("#profit-list").innerHTML = list.length ? list.map((it) => profitCard(it, forOther)).join("") :
+  return list.length ? list.map((it) => profitCard(it, forOther)).join("") :
     `<div class="empty">該当する銘柄がありません<br><span class="small">検索語を変えるか、カテゴリを「すべて」にしてください</span></div>`;
 }
 function profitCard(it, forOther) {
@@ -1211,18 +1237,11 @@ function campGroup(c) {
   if (sts.some((s) => s === "unapplied")) return "open";
   return "waiting";
 }
+const LOT_SUBS = [["open", "開催中"], ["waiting", "結果待ち"], ["past", "過去"]];
 function renderLottery() {
-  const subs = [["open", "開催中"], ["waiting", "結果待ち"], ["past", "過去"]];
+  const subs = LOT_SUBS;
   const kinds = [["all", "すべて"], ["lottery", "抽選"], ["invite", "招待"]];
-  const all = allCampaigns();
-  const filtered = all.filter((c) => {
-    if (S.ui.lotKind === "lottery") return c.type === "抽選";
-    if (S.ui.lotKind === "invite") return c.type === "招待";
-    return true;
-  });
-  const groups = { open: [], waiting: [], past: [] };
-  filtered.forEach((c) => { groups[campGroup(c)].push(c); });
-  const list = groups[S.ui.lot] || [];
+  const groups = lotteryGroups(S.ui.lotKind);
   $("#view").innerHTML = `
     <div class="carrier-tabs" style="margin-bottom:8px">
       ${kinds.map((k) => `<button class="ctab ${S.ui.lotKind === k[0] ? "on" : ""}" data-act="lotKind" data-kind="${k[0]}"><span>${k[1]}</span></button>`).join("")}
@@ -1232,8 +1251,28 @@ function renderLottery() {
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
       <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
-    ${S.ui.lot === "past" ? `<div class="notice">Amazon招待は申込から7日（1週間）で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}
-    ${list.length ? list.map(campCard).join("") : `<div class="empty">${S.ui.lot === "open" ? "開催中の項目はありません" : S.ui.lot === "waiting" ? "結果待ちの項目はありません" : "過去の項目はありません"}</div>`}`;
+    <div id="lot-list" class="swipe-area">${lotteryListHTML(S.ui.lot)}</div>`;
+  // 指で左右にスワイプして 開催中→結果待ち→過去 を切り替える（種別チップの絞り込みはそのまま）
+  mountSwipe($("#lot-list"), {
+    items: LOT_SUBS.map((s) => s[0]),
+    index: LOT_SUBS.map((s) => s[0]).indexOf(S.ui.lot),
+    render: (lot) => lotteryListHTML(lot),
+    commit: (lot) => { S.ui.lot = lot; if (S.tab === "lottery") renderLottery(); }
+  });
+}
+function lotteryGroups(kind) {
+  const filtered = allCampaigns().filter((c) => {
+    if (kind === "lottery") return c.type === "抽選";
+    if (kind === "invite") return c.type === "招待";
+    return true;
+  });
+  const groups = { open: [], waiting: [], past: [] };
+  filtered.forEach((c) => { groups[campGroup(c)].push(c); });
+  return groups;
+}
+function lotteryListHTML(lot) {
+  const list = lotteryGroups(S.ui.lotKind)[lot] || [];
+  return `${lot === "past" ? `<div class="notice">Amazon招待は申込から7日（1週間）で自動的に「過去」へ移動します。当選メールの監視（Gmail）は続いています。</div>` : ""}${list.length ? list.map(campCard).join("") : `<div class="empty">${lot === "open" ? "開催中の項目はありません" : lot === "waiting" ? "結果待ちの項目はありません" : "過去の項目はありません"}</div>`}`;
 }
 function campCard(c) {
   const accs = accountsForStore(c.store);
@@ -1664,15 +1703,8 @@ function renderSims() {
     return;
   }
   if (!S.ui.carrier || !carriers.filter((c) => c.id === S.ui.carrier).length) S.ui.carrier = carriers[0].id;
-  const simsAll = S.store.sims || [];
-  const liveSims = simsAll.filter((s) => !s.deleted);
-  const sims = liveSims.filter((s) => s.carrier === S.ui.carrier)
-    .sort((a, b) => simStatusRank(a) - simStatusRank(b));
-  const active = sims.filter((s) => s.status !== "canceled").length;
-  const deleted = simsAll.filter((s) => s.deleted)
-    .sort((a, b) => String(b.deletedAt || "").localeCompare(String(a.deletedAt || "")));
   $("#view").innerHTML = `
-    <div class="carrier-tabs">
+    <div class="carrier-tabs" id="sim-carriers">
       ${carriers.map((c) => {
         const on = c.id === S.ui.carrier;
         return `<button class="ctab ${on ? "on" : ""}" data-act="carrier" data-id="${esc(c.id)}">
@@ -1680,11 +1712,29 @@ function renderSims() {
       }).join("")}
       <button class="ctab" data-act="addCarrier"><span>＋</span></button>
     </div>
+    <div id="sim-body" class="swipe-area">${simsBodyHTML(S.ui.carrier)}</div>`;
+  // 指で左右にスワイプして契約キャリアを切り替える（＋追加ボタンは対象外）
+  mountSwipe($("#sim-body"), {
+    items: carriers.map((c) => c.id),
+    index: carriers.map((c) => c.id).indexOf(S.ui.carrier),
+    render: (cid) => simsBodyHTML(cid),
+    commit: (cid) => { S.ui.carrier = cid; if (S.tab === "sim") renderSims(); focusChip("#sim-carriers", ".ctab.on"); }
+  });
+}
+function simsBodyHTML(carrierId) {
+  const simsAll = S.store.sims || [];
+  const liveSims = simsAll.filter((s) => !s.deleted);
+  const sims = liveSims.filter((s) => s.carrier === carrierId)
+    .sort((a, b) => simStatusRank(a) - simStatusRank(b));
+  const active = sims.filter((s) => s.status !== "canceled").length;
+  const deleted = simsAll.filter((s) => s.deleted)
+    .sort((a, b) => String(b.deletedAt || "").localeCompare(String(a.deletedAt || "")));
+  return `
     <div class="between" style="margin:2px 2px 8px">
-      <span class="small muted">${esc(carrierById(S.ui.carrier).name)}：契約中 ${active}件 / 全${sims.length}件</span>
+      <span class="small muted">${esc(carrierById(carrierId).name)}：契約中 ${active}件 / 全${sims.length}件</span>
     </div>
     ${sims.length ? sims.map(simRow).join("") : `<div class="empty">このキャリアのSIMはまだありません<br><span class="small">下のボタンから登録できます</span></div>`}
-    ${S.ui.carrier === "linksmate" ? `
+    ${carrierId === "linksmate" ? `
       <div class="card" style="margin-top:10px;padding:12px">
         <div style="font-weight:800;font-size:13px;margin-bottom:2px">⚡ LinksMate の回線を取り込む</div>
         <div class="small muted" style="margin-bottom:10px">一度ログインすると、次回からはログイン不要で最新の回線（電話番号・グループ・SIM種別）に自動更新します。</div>
@@ -2768,6 +2818,221 @@ function closeSheet() {
   document.body.style.overflow = "";
 }
 
+/* ================= 横スワイプ（指追従のタブ切替） ================= */
+/* 利益表カテゴリ / 抽選の開催中・結果待ち・過去 / SIMキャリアを、
+   指の移動に合わせて隣の一覧ごと動かし、離した距離と速さで確定する。 */
+function stripPreviewIds(html) {
+  if (!html) return "";
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html;
+  tpl.content.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  return tpl.innerHTML;
+}
+/* 横スクロールする要素・入力欄の上から始まったタッチはスワイプ扱いしない */
+function swipeBlocked(t) {
+  if (!t || !t.closest) return false;
+  return !!t.closest(".chips, .price-chips, .carrier-tabs, .subtabs, input, select, textarea, [data-noswipe]");
+}
+const Swipe = {
+  st: null,                 // 進行中のジェスチャ
+  seq: 0,
+  suppressClickUntil: 0,    // スワイプ直後のクリックを1回だけ飲み込む
+  W: 0.22,                  // 確定に必要な距離（画面幅に対する割合）
+  V: 0.45,                  // フリックとみなす速さ（px/ms）
+
+  begin(el, x, y, pid) {
+    if (this.st) return;
+    const cfg = el && el.__swipe;
+    if (!cfg) return;
+    if (el.classList.contains("settling")) return;
+    this.st = {
+      seq: ++this.seq, el: el, cfg: cfg, pid: pid,
+      x0: x, y0: y, dx: 0, dy: 0,
+      locked: false, dir: 0, idx: -1, pane: null, w: 0,
+      samples: [[performance.now(), x]]
+    };
+  },
+
+  move(x, y) {
+    const s = this.st;
+    if (!s) return;
+    const now = performance.now();
+    s.dx = x - s.x0; s.dy = y - s.y0;
+    s.samples.push([now, x]);
+    while (s.samples.length > 2 && now - s.samples[0][0] > 120) s.samples.shift();
+    if (!s.locked) {
+      const ax = Math.abs(s.dx), ay = Math.abs(s.dy);
+      if (ax < 8 && ay < 8) return;          // まだタップの揺れ
+      if (ay >= ax) { this.abort(); return; } // 縦スクロールに譲る
+      if (ax < ay * 1.15) return;            // 斜めのうちは判定しない
+      this.lock(s);
+      if (this.st !== s || !s.locked) return;
+    }
+    let dx = s.dx;
+    if (s.idx < 0) {
+      dx = dx * 0.25;                        // 端の外側はラバーバンド
+    } else {
+      const lim = s.w * 1.08;
+      if (dx > lim) dx = lim + (dx - lim) * 0.15;
+      if (dx < -lim) dx = -lim + (dx + lim) * 0.15;
+    }
+    s.el.style.transform = "translate3d(" + dx.toFixed(2) + "px,0,0)";
+  },
+
+  lock(s) {
+    const items = s.cfg.items;
+    s.locked = true;
+    s.dir = s.dx < 0 ? 1 : -1;
+    s.w = s.el.clientWidth || window.innerWidth || 320;
+    const ni = s.cfg.index + s.dir;
+    s.idx = (ni >= 0 && ni < items.length) ? ni : -1;
+    s.el.classList.add("swiping");
+    s.el.style.transform = "translate3d(0,0,0)";
+    document.documentElement.classList.add("swipe-lock");
+    if (s.idx >= 0) {
+      const pane = document.createElement("div");
+      pane.className = "swipe-pane " + (s.dir > 0 ? "next" : "prev");
+      pane.setAttribute("aria-hidden", "true");
+      try { pane.innerHTML = stripPreviewIds(s.cfg.render(items[s.idx])); } catch (e) { console.warn("swipe preview", e); }
+      s.el.appendChild(pane);
+      s.pane = pane;
+    }
+  },
+
+  finish() {
+    const s = this.st;
+    if (!s) return;
+    this.st = null;
+    if (!s.locked) { this.cleanup(s); return; }
+    const moved = Math.abs(s.dx);
+    const v = this.velocity(s);
+    let go = false;
+    if (s.idx >= 0) {
+      const fling = s.dir > 0 ? v <= -this.V : v >= this.V;
+      go = moved >= s.w * this.W || (fling && moved > 24);
+    }
+    this.suppressClickUntil = Date.now() + 420;
+    this.settle(s, go ? (s.dir > 0 ? -s.w : s.w) : 0, () => {
+      const item = s.idx >= 0 ? s.cfg.items[s.idx] : null;
+      this.cleanup(s);
+      if (go && item != null) s.cfg.commit(item, s.dir);
+    });
+  },
+
+  abort() {
+    const s = this.st;
+    if (!s) return;
+    this.st = null;
+    if (!s.locked) { this.cleanup(s); return; }
+    this.suppressClickUntil = Date.now() + 420;
+    this.settle(s, 0, () => this.cleanup(s));
+  },
+
+  settle(s, to, done) {
+    const el = s.el;
+    el.classList.add("settling");
+    void el.offsetWidth;                     // 現在位置を確定させてから動かす
+    el.style.transform = "translate3d(" + to + "px,0,0)";
+    let fin = false;
+    const run = () => {
+      if (fin) return;
+      fin = true;
+      el.removeEventListener("transitionend", onEnd);
+      done();
+    };
+    const onEnd = (ev) => { if (ev.target === el && ev.propertyName === "transform") run(); };
+    el.addEventListener("transitionend", onEnd);
+    setTimeout(run, 320);
+  },
+
+  cleanup(s) {
+    const el = s.el;
+    document.documentElement.classList.remove("swipe-lock");
+    if (!el) return;
+    el.classList.remove("swiping", "settling");
+    el.style.transform = "";
+    if (s.pane && s.pane.parentNode) s.pane.parentNode.removeChild(s.pane);
+    s.pane = null;
+  },
+
+  velocity(s) {
+    const sm = s.samples || [];
+    if (sm.length < 2) return 0;
+    const last = sm[sm.length - 1];
+    let first = sm[0];
+    for (let i = sm.length - 1; i >= 0; i--) {
+      if (last[0] - sm[i][0] > 120) break;
+      first = sm[i];
+    }
+    const dt = last[0] - first[0];
+    if (dt < 10) return 0;
+    return (last[1] - first[1]) / dt;
+  }
+};
+
+function mountSwipe(el, cfg) {
+  if (!el || !cfg || !cfg.items || cfg.items.length < 2) return;
+  if (typeof cfg.index !== "number" || cfg.index < 0) return;
+  el.__swipe = cfg;
+  if (window.PointerEvent) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!e.isPrimary) return;
+      if (swipeBlocked(e.target)) return;
+      Swipe.begin(el, e.clientX, e.clientY, e.pointerId);
+    });
+    return;
+  }
+  /* PointerEvent が無い環境（古いWebView）は Touch で */
+  el.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    if (swipeBlocked(e.target)) return;
+    const t = e.touches[0];
+    Swipe.begin(el, t.clientX, t.clientY, "t");
+  }, { passive: true });
+  el.addEventListener("touchmove", (e) => {
+    const s = Swipe.st;
+    if (!s || s.el !== el) return;
+    if (s.locked && e.cancelable) e.preventDefault();
+    const t = e.touches[0];
+    if (t) Swipe.move(t.clientX, t.clientY);
+  }, { passive: false });
+  el.addEventListener("touchend", () => { if (Swipe.st && Swipe.st.el === el) Swipe.finish(); });
+  el.addEventListener("touchcancel", () => { if (Swipe.st && Swipe.st.el === el) Swipe.abort(); });
+}
+window.addEventListener("pointermove", (e) => {
+  if (Swipe.st && Swipe.st.pid === e.pointerId) Swipe.move(e.clientX, e.clientY);
+}, { passive: true });
+window.addEventListener("pointerup", (e) => {
+  if (Swipe.st && Swipe.st.pid === e.pointerId) Swipe.finish();
+}, { passive: true });
+window.addEventListener("pointercancel", (e) => {
+  if (Swipe.st && Swipe.st.pid === e.pointerId) Swipe.abort();
+}, { passive: true });
+/* スワイプ直後のクリックでカードが開いたりしないように */
+document.addEventListener("click", (e) => {
+  if (Date.now() < Swipe.suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+/* タブを直接タップしたとき：横にスクロールするタブ列なら見えている位置へ寄せる */
+function focusChip(wrapSel, chipSel) {
+  const wrap = $(wrapSel), chip = wrap && wrap.querySelector(chipSel);
+  if (!wrap || !chip) return;
+  if (wrap.scrollWidth <= wrap.clientWidth + 1) return;
+  const r = chip.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const left = (r.left - wr.left) + wrap.scrollLeft - (wr.width - r.width) / 2;
+  try { wrap.scrollTo({ left: Math.max(0, left), behavior: "smooth" }); } catch (e) { wrap.scrollLeft = Math.max(0, left); }
+}
+/* タップ切替でも、進んだ向きから軽くスッと入る */
+function animatePane(sel, dir) {
+  const el = $(sel);
+  if (!el) return;
+  el.style.setProperty("--in-x", (dir >= 0 ? 14 : -14) + "px");
+  el.classList.remove("pane-in");
+  void el.offsetWidth;
+  el.classList.add("pane-in");
+  setTimeout(() => el.classList.remove("pane-in"), 240);
+}
+
 /* ================= events ================= */
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]");
@@ -2783,7 +3048,12 @@ document.addEventListener("click", (e) => {
       if (S.tab === "more" && S.ui.more === "calendar") S.ui.more = "list"; // タブを押したら一覧から
       render();
       break;
-    case "cat": S.ui.cat = t.dataset.cat; renderProfit(); break;
+    case "cat": {
+      const from = PROFIT_CATS.indexOf(S.ui.cat), to = PROFIT_CATS.indexOf(t.dataset.cat);
+      S.ui.cat = t.dataset.cat; renderProfit();
+      animatePane("#profit-list", to >= from ? 1 : -1);
+      break;
+    }
     case "priceRange": {
       S.ui.priceRange = t.dataset.range;
       if (S.ui.priceRange !== "all") S.ui.sort = "rate"; // 絞り込み時は自動で利益率順に！
@@ -3029,7 +3299,13 @@ document.addEventListener("click", (e) => {
       toast("トークンを保存しました");
       break;
     }
-    case "lotTab": S.ui.lot = t.dataset.sub; renderLottery(); break;
+    case "lotTab": {
+      const order = LOT_SUBS.map((s) => s[0]);
+      const from = order.indexOf(S.ui.lot), to = order.indexOf(t.dataset.sub);
+      S.ui.lot = t.dataset.sub; renderLottery();
+      animatePane("#lot-list", to >= from ? 1 : -1);
+      break;
+    }
     case "lotKind": S.ui.lotKind = t.dataset.kind; renderLottery(); break;
     case "addCampaign": openCampaignForm(); break;
     case "saveCampaign": saveCampaign(); break;
@@ -3120,7 +3396,14 @@ document.addEventListener("click", (e) => {
       else toast("スクリーンショットを選択してください");
       break;
     }
-    case "carrier": S.ui.carrier = id; renderSims(); break;
+    case "carrier": {
+      const order = carrierList().map((c) => c.id);
+      const from = order.indexOf(S.ui.carrier), to = order.indexOf(id);
+      S.ui.carrier = id; renderSims();
+      animatePane("#sim-body", to >= from ? 1 : -1);
+      focusChip("#sim-carriers", ".ctab.on");
+      break;
+    }
     case "addCarrier": openAddCarrier(null); break;
     case "pickCarrier": addCarrierById(id, t.dataset.then); break;
     case "addCustomCarrier": addCustomCarrier(t.dataset.then); break;
