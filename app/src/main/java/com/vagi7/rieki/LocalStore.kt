@@ -120,9 +120,18 @@ class LocalStore(private val context: Context) {
     fun ensureBundledContent(): Boolean {
         val bundleStamp = DataStamp.latestOf(DataStamp.FILES.map { assetBytes(it)?.let(DataStamp::stampOf) })
         val cacheStamps = DataStamp.FILES.map { cacheBytes(it)?.let(DataStamp::stampOf) }
+        val lastVersion = prefs.getInt(KEY_BUNDLE_VERSION, 0)
+        val upgraded = lastVersion != BuildConfig.VERSION_CODE
+        if (upgraded) prefs.edit().putInt(KEY_BUNDLE_VERSION, BuildConfig.VERSION_CODE).apply()
         if (cacheStamps.all { it == null }) return false // キャッシュが無ければ assets がそのまま使われる
         val cacheStamp = DataStamp.latestOf(cacheStamps)
-        if (bundleStamp == null || (cacheStamp != null && cacheStamp >= bundleStamp)) return false
+        if (bundleStamp == null) return false
+        // v2.5.2: APK が入れ替わったときは、データの日時が同じでも同梱の画面でキャッシュを作り直す。
+        // GitHub が古いままだと同期は走らず、同梱した UI 修正が端末のキャッシュに隠れてしまうため。
+        // ただしキャッシュのほうが新しい（GitHub から新しい内容を取れている）場合は残す。
+        val bundleNewer = cacheStamp == null || cacheStamp < bundleStamp
+        val sameStamp = cacheStamp != null && cacheStamp == bundleStamp
+        if (!bundleNewer && !(upgraded && sameStamp)) return false
         var copied = false
         for (local in bundledFiles) {
             val bytes = assetBytes(local) ?: continue
@@ -177,6 +186,9 @@ class LocalStore(private val context: Context) {
     companion object {
         const val PREFS_NAME = "rieki_store"
         const val KEY_PAT = "pat"
+
+        /** 最後に同梱版でキャッシュを作り直した APK の versionCode。 */
+        const val KEY_BUNDLE_VERSION = "bundleVersionCode"
 
         /** APK に同梱しているファイル（RemoteSync.FILES と同じ）。 */
         private val bundledFiles = listOf(
