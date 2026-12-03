@@ -1988,7 +1988,7 @@ function renderMore() {
     </button>
     <button class="more-card" data-act="soonFeature" data-key="hikari">
       <span class="more-ic">${ICON_NET}</span>
-      <span class="more-main"><b>光回線管理<span class="soon">今後追加予定</span></b><span>開通日・キャッシュバック受取日・解約時期をまとめて管理</span></span>
+      <span class="more-main"><b>光回線管理<span class="soon">今後追加予定</span></b><span>開通日・キャッシュバック・解約時期を管理</span></span>
       <span class="caret">›</span>
     </button>
     <button class="more-card" data-act="soonFeature" data-key="other">
@@ -2145,6 +2145,7 @@ document.addEventListener("click", (e) => {
     case "tab":
       S.tab = t.dataset.tab;
       S.ui.expanded = {};
+      if (S.tab === "more" && S.ui.more === "calendar") S.ui.more = "list"; // タブを押したら一覧から
       render();
       break;
     case "cat": S.ui.cat = t.dataset.cat; renderProfit(); break;
