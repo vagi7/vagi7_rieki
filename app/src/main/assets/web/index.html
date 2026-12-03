@@ -296,6 +296,48 @@ nav{
 .tabs button.on{color:var(--ink)}
 .tabs button.on .ic{opacity:1}
 
+/* ---------- その他（便利機能） ---------- */
+.more-card{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:12px 13px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:8px
+}
+.more-card:active{background:#EDEDE9}
+.more-ic{
+  width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface2);display:grid;place-items:center;color:var(--ink)
+}
+.more-ic svg{width:19px;height:19px;display:block}
+.more-main{flex:1;min-width:0}
+.more-main b{display:block;font-size:13.5px;line-height:1.4}
+.more-main > span{display:block;font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:1px}
+.more-card .caret{font-size:12px;color:#AEB8B0;flex:none}
+.soon{
+  font-size:9.5px;font-weight:800;color:#555;background:#EDEDE9;border:1px solid var(--line);
+  border-radius:999px;padding:1px 7px;margin-left:5px;vertical-align:middle;white-space:nowrap
+}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-head .mtitle{flex:1;text-align:center;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding:2px 0 4px}
+.cal-cell{
+  aspect-ratio:1/1;border-radius:9px;border:1px solid transparent;background:var(--surface2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink);padding:0
+}
+.cal-cell.out{background:transparent}
+.cal-cell.has{border-color:#C9C9C4;background:#fff;font-weight:800}
+.cal-cell.today{border-color:#111;border-width:1.5px}
+.cal-cell .d{line-height:1}
+.cal-dots{display:flex;gap:2px;height:5px;align-items:center}
+.cal-dots i{width:4px;height:4px;border-radius:50%;background:#111;display:block}
+.visit-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.visit-item:active{background:#EDEDE9}
+.visit-date{flex:none;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;min-width:50px;padding-top:1px}
+.visit-main{flex:1;min-width:0}
+.visit-main b{display:block;font-size:13.5px;line-height:1.4;word-break:break-word}
+.visit-main span{display:block;font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+
 /* ---------- toast ---------- */
 #toast{
   position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
@@ -309,10 +351,10 @@ nav{
 <body>
 <header>
   <div class="brand">
-    <span class="pill" id="app-sub">利益表・抽選・アカウント・SIM</span>
+    <span class="pill" id="app-sub">利益表・抽選・SIM・その他</span>
     <div class="spacer"></div>
     <button class="icon-btn" data-act="refresh" title="最新データに更新" aria-label="最新データに更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg></button>
-    <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h9M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9.5" cy="12" r="2.2"/><circle cx="15.5" cy="18" r="2.2"/></svg></button>
+    <button class="icon-btn" data-act="settings" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
   </div>
 </header>
 
@@ -323,7 +365,7 @@ nav{
     <button data-act="tab" data-tab="profit" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>利益表</button>
     <button data-act="tab" data-tab="lottery"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H5a2 2 0 0 1-2-2 2 2 0 0 0 0-4Z"/><path d="M12 7.5v1M12 11.5v1M12 15.5v1"/></svg></span>抽選</button>
     <button data-act="tab" data-tab="sim"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M7.5 14.5v-2M11 14.5v-4M14.5 14.5v-3M18 14.5v-5"/></svg></span>SIM</button>
-    <button data-act="tab" data-tab="accounts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>アカウント</button>
+    <button data-act="tab" data-tab="more"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>その他</button>
   </div>
 </nav>
 
@@ -388,7 +430,7 @@ const S = {
   history: { history: [] },
   campaigns: [],
   watchlist: { items: [] },
-  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [] },
+  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [], visitEvents: [] },
   meta: {},
   session: { amazon: false, bandai: false },
   ui: {
@@ -535,8 +577,16 @@ function applyBoot(b) {
     pat: st.pat || "",
     campaignMeta: st.campaignMeta || {},
     carriers: st.carriers || null,
-    customItems: st.customItems || []
+    customItems: st.customItems || [],
+    visitEvents: Array.isArray(st.visitEvents) ? st.visitEvents : []
   };
+  // 店舗来店カレンダー: アプリ版の保存領域にまだ無いキーのときは、WebView内の保存から復元する
+  if (!S.store.visitEvents.length) {
+    const local = loadVisitEventsLocal();
+    if (local.length) S.store.visitEvents = local;
+  } else {
+    try { localStorage.setItem("rieki.visitEvents", JSON.stringify(S.store.visitEvents)); } catch (e) {}
+  }
   // v2.1: Links（LinksMate）は常にタブに並べる
   if (!Array.isArray(S.store.carriers) || !S.store.carriers.length) {
     S.store.carriers = [LINKS_CARRIER];
@@ -577,12 +627,13 @@ function render() {
   if (sub) {
     const d = S.profit.date ? jpDate(S.profit.date) + " 時点" : "";
     const src = S.meta.dataSource === "asset" ? "同梱データ" : (S.meta.dataSource === "cache" ? "最新データ" : "");
-    sub.textContent = [d, src].filter(Boolean).join(" ・ ") || "利益表・抽選・アカウント・SIM";
+    sub.textContent = [d, src].filter(Boolean).join(" ・ ") || "利益表・抽選・SIM・その他";
   }
   $$("#tabbar button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   if (S.tab === "profit") renderProfit();
   else if (S.tab === "lottery") renderLottery();
   else if (S.tab === "accounts") renderAccounts();
+  else if (S.tab === "more") renderMore();
   else renderSims();
   window.scrollTo({ top: 0 });
 }
@@ -1099,7 +1150,7 @@ function campCard(c) {
           <button class="status st-${st}" data-act="cycleStatus" data-camp="${esc(c.id)}" data-acc="${esc(a.id)}">${STATUS_LABEL[st] || "未応募"}</button>
           <button class="btn ghost" style="margin-left:auto" data-act="loginAcc" data-acc="${esc(a.id)}">ログインする</button>
         </div>`;
-      }).join("") : `<div class="small muted" style="padding:8px 0">${esc(svcAliases(c.store).join(" / "))} のアカウントが未登録です。「アカウント」タブで追加すると、ここから1タップでログインできます。</div>`}
+      }).join("") : `<div class="small muted" style="padding:8px 0">${esc(svcAliases(c.store).join(" / "))} のアカウントが未登録です。「設定 → アカウント管理」で追加すると、ここから1タップでログインできます。</div>`}
     </div>
     <div class="camp-foot">
       ${isSingleAccountService(c.store) ? `<span></span>` : `<a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>`}
@@ -1199,12 +1250,18 @@ function renderAccounts() {
   const svc = S.ui.service || services[0];
   const chips = `<div class="chips">${services.map((s) => `<button class="chip ${s === svc ? "on" : ""}" data-act="service" data-svc="${esc(s)}">${esc(svcChipLabel(s))}</button>`).join("")}
       <button class="chip" data-act="addService">＋ 追加</button></div>`;
+  // 下タブから外したので、設定の「アカウント管理」から来たことが分かる戻り道を上に置く
+  const backBar = `<div class="row" style="margin:0 0 8px">
+      <button class="btn ghost" data-act="openSettings">← 設定に戻る</button>
+      <span class="small muted" style="flex:1;text-align:right">アカウント管理</span>
+    </div>`;
   if (isSingleAccountService(svc)) {
     const saved = S.store.accounts.filter((a) => a.service === svc);
     const a = saved[0];
     const loggedIn = sessionLoggedIn(svc);
     const short = svcChipLabel(svc);
     $("#view").innerHTML = `
+    ${backBar}
     ${chips}
     <div class="section-title">${esc(svc)}</div>
     <article class="card">
@@ -1223,6 +1280,7 @@ function renderAccounts() {
   }
   const list = S.store.accounts.filter((a) => a.service === svc);
   $("#view").innerHTML = `
+    ${backBar}
     ${chips}
     <div class="section-title">${esc(svc)} のアカウント ${list.length ? "(" + list.length + ")" : ""}</div>
     ${list.length ? list.map(accCard).join("") : `<div class="empty">${esc(svc)} のアカウントはまだありません<br><span class="small">「＋ 本垢を追加する」から登録できます</span></div>`}
@@ -1767,7 +1825,7 @@ function openServiceForm() {
   openSheet(`<div class="sheet-head"><h2>サービスを追加</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
       <div class="form-row"><label>サービス名</label><input id="new-service-name" placeholder="例) 駿河屋 / ヨドバシ.com"></div>
-      <div class="hintbox">追加したサービスは「アカウント」タブの切り替えに並びます。</div>
+      <div class="hintbox">追加したサービスは「設定 → アカウント管理」の切り替えに並びます。</div>
     </div>
     <div class="sheet-foot"><button class="btn primary wide" data-act="saveService">追加する</button></div>`);
 }
@@ -1777,6 +1835,13 @@ function openSettings() {
   const m = S.meta || {};
   openSheet(`<div class="sheet-head"><h2>設定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
+      <div class="section-title" style="margin:0 2px 8px">アカウント</div>
+      <button class="more-card" data-act="openAccounts" style="margin-bottom:16px">
+        <span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg></span>
+        <span class="more-main"><b>アカウント管理</b><span>ポケセン・プレバン・Amazon などのログイン情報<br>${esc(accountsSummaryLine())}</span></span>
+        <span class="caret">›</span>
+      </button>
+      <div class="section-title" style="margin:0 2px 8px">アプリ</div>
       <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.3")} (v${esc(m.versionCode || 5)})</span></div>
       <div class="kv"><span class="k">データ元</span><span>${esc(m.dataSource === "asset" ? "同梱データ" : m.dataSource === "cache" ? "端末キャッシュ" : "プレビュー")}</span></div>
       <div class="kv"><span class="k">UI更新</span><span>${esc(m.uiSource || "assets/web/index.html")}</span></div>
@@ -1846,6 +1911,214 @@ function gmailBlock() {
         4. 表示されたID（とシークレット）を貼り付けて「Googleでログイン」
       </div>
     </details>`;
+}
+
+/* ================= 設定 → アカウント管理 ================= */
+function accountsSummaryLine() {
+  const list = S.store.accounts || [];
+  if (!list.length) return "まだ登録がありません（タップして登録）";
+  const counts = {};
+  list.forEach((a) => {
+    const k = svcChipLabel(a.service || "その他");
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  const detail = Object.keys(counts).map((k) => k + " " + counts[k]).join(" / ");
+  return "登録 " + list.length + "件 ・ " + detail;
+}
+function openAccountsScreen() {
+  closeSheet();
+  S.tab = "accounts";
+  S.ui.expanded = {};
+  render();
+}
+
+/* ================= TAB 4: その他（便利機能） ================= */
+const DOW_JP = ["日", "月", "火", "水", "木", "金", "土"];
+const ICON_CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
+const ICON_NET = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg>`;
+const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 3.5l1.8 4.9 4.9 1.8-4.9 1.8-1.8 4.9-1.8-4.9L4.8 10.2l4.9-1.8Z"/><path d="M18 16.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>`;
+const SOON_FEATURES = {
+  hikari: {
+    title: "光回線管理",
+    body: "光回線の開通日・工事日・キャッシュバックの受取日・解約できる時期を、SIM管理と同じ画面でまとめて管理できるようにする予定です。回線ごとのメモや、キャッシュバックの受取忘れを防ぐリマインダーも入れていきます。"
+  },
+  other: {
+    title: "その他便利機能",
+    body: "思いついた便利機能をこの枠に足していきます。追加してほしいものがあれば、チャットで教えてください。"
+  }
+};
+
+/* ---- 店舗来店カレンダー ---- */
+function ymKey(y, m) { return y + "-" + String(m + 1).padStart(2, "0"); }
+function calDate(y, m, d) { return ymKey(y, m) + "-" + String(d).padStart(2, "0"); }
+function jpDateFull(s) {
+  const mt = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!mt) return String(s || "");
+  const d = new Date(Number(mt[1]), Number(mt[2]) - 1, Number(mt[3]));
+  return Number(mt[2]) + "/" + Number(mt[3]) + "（" + DOW_JP[d.getDay()] + "）";
+}
+function visitEvents() { return Array.isArray(S.store.visitEvents) ? S.store.visitEvents : []; }
+function eventsOnDay(ds) { return visitEvents().filter((e) => e.date === ds).sort((a, b) => (String(a.title) < String(b.title) ? -1 : 1)); }
+function saveVisitEvents() {
+  S.store.visitEvents = visitEvents();
+  saveStore("visitEvents");                    // アプリ版（端末内の保存領域）
+  try { localStorage.setItem("rieki.visitEvents", JSON.stringify(S.store.visitEvents)); } catch (e) { console.warn(e); }
+}
+function loadVisitEventsLocal() {
+  try {
+    const raw = localStorage.getItem("rieki.visitEvents");
+    const a = raw ? JSON.parse(raw) : null;
+    return Array.isArray(a) ? a.filter((e) => e && e.date && e.title) : [];
+  } catch (e) { return []; }
+}
+
+function renderMore() {
+  if (S.ui.more === "calendar") { renderMoreCalendar(); return; }
+  const today = todayStr();
+  const upcoming = visitEvents().filter((e) => e.date >= today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const next = upcoming[0];
+  $("#view").innerHTML = `
+    <div class="section-title" style="margin-top:4px">便利機能</div>
+    <button class="more-card" data-act="openVisitCalendar">
+      <span class="more-ic">${ICON_CAL}</span>
+      <span class="more-main"><b>店舗来店カレンダー</b><span>${next
+        ? "次の予定 " + esc(jpDateFull(next.date)) + " " + esc(next.title) + (upcoming.length > 1 ? " ほか" + (upcoming.length - 1) + "件" : "")
+        : "店舗まわりの予定を日付でメモ（カレンダー＋予定の追加・削除）"}</span></span>
+      <span class="caret">›</span>
+    </button>
+    <button class="more-card" data-act="soonFeature" data-key="hikari">
+      <span class="more-ic">${ICON_NET}</span>
+      <span class="more-main"><b>光回線管理<span class="soon">今後追加予定</span></b><span>開通日・キャッシュバック受取日・解約時期をまとめて管理</span></span>
+      <span class="caret">›</span>
+    </button>
+    <button class="more-card" data-act="soonFeature" data-key="other">
+      <span class="more-ic">${ICON_SPARK}</span>
+      <span class="more-main"><b>その他便利機能<span class="soon">今後追加予定</span></b><span>思いついた機能をここに足していきます</span></span>
+      <span class="caret">›</span>
+    </button>
+    <div class="hintbox" style="margin-top:14px">カレンダーの予定はこの端末の中だけに保存されます（GitHubには送信されません）。</div>`;
+}
+
+function renderMoreCalendar() {
+  if (S.ui.calY == null || S.ui.calM == null) {
+    const n = new Date();
+    S.ui.calY = n.getFullYear(); S.ui.calM = n.getMonth();
+  }
+  const y = S.ui.calY, m = S.ui.calM;
+  const today = todayStr();
+  const startDow = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const byDate = {};
+  visitEvents().forEach((e) => { if (!byDate[e.date]) byDate[e.date] = []; byDate[e.date].push(e); });
+  const cells = [];
+  for (let i = 0; i < startDow; i++) cells.push(`<span class="cal-cell out"></span>`);
+  for (let d = 1; d <= days; d++) {
+    const ds = calDate(y, m, d);
+    const list = byDate[ds] || [];
+    cells.push(`<button class="cal-cell${ds === today ? " today" : ""}${list.length ? " has" : ""}" data-act="visitDay" data-date="${ds}" aria-label="${ds}">
+      <span class="d">${d}</span>
+      <span class="cal-dots">${list.slice(0, 3).map(() => "<i></i>").join("")}</span>
+    </button>`);
+  }
+  const key = ymKey(y, m);
+  const monthEvents = visitEvents()
+    .filter((e) => String(e.date || "").slice(0, 7) === key)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const addDate = today.slice(0, 7) === key ? today : key + "-01";
+  $("#view").innerHTML = `
+    <div class="row" style="margin:2px 0 10px">
+      <button class="btn ghost" data-act="moreList">← その他</button>
+      <span class="small muted" style="flex:1;text-align:right">店舗来店カレンダー</span>
+    </div>
+    <div class="card" style="padding:11px 11px 13px">
+      <div class="cal-head">
+        <button class="icon-btn" data-act="calPrev" aria-label="前の月">‹</button>
+        <span class="mtitle">${y}年${m + 1}月</span>
+        <button class="icon-btn" data-act="calNext" aria-label="次の月">›</button>
+        <button class="btn ghost sm" data-act="calToday">今日</button>
+      </div>
+      <div class="cal-grid">
+        ${DOW_JP.map((w) => `<span class="cal-dow">${w}</span>`).join("")}
+        ${cells.join("")}
+      </div>
+    </div>
+    <div class="between" style="margin:12px 2px 8px">
+      <span class="section-title" style="margin:0">この月の予定${monthEvents.length ? "（" + monthEvents.length + "件）" : ""}</span>
+      <button class="btn sm" data-act="visitAdd" data-date="${addDate}">＋ 予定を追加</button>
+    </div>
+    ${monthEvents.length ? monthEvents.map((e) => `
+      <div class="visit-item" data-act="visitDay" data-date="${esc(e.date)}">
+        <span class="visit-date">${esc(jpDate(e.date))}</span>
+        <span class="visit-main"><b>${esc(e.title)}</b>${e.memo ? `<span>${esc(e.memo)}</span>` : ""}</span>
+        <span class="caret muted">›</span>
+      </div>`).join("") : `<div class="empty small">この月の予定はまだありません<br><span class="tiny">日付をタップすると予定を追加できます</span></div>`}
+    <div class="hintbox" style="margin-top:12px">店舗名・持ち物・予約時間などをメモしておくと、来店前にすぐ確認できます。</div>`;
+}
+
+function openVisitDay(ds) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(ds || "")) ? ds : todayStr();
+  S.ui.visitDay = date;
+  const list = eventsOnDay(date);
+  openSheet(`<div class="sheet-head"><h2>${esc(jpDateFull(date))} の予定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      ${list.length ? list.map((e) => `
+        <article class="card" style="padding:11px 12px">
+          <div class="between" style="gap:8px">
+            <b style="font-size:13.5px;word-break:break-word">${esc(e.title)}</b>
+            <button class="btn ghost" data-act="deleteVisit" data-id="${esc(e.id)}">削除</button>
+          </div>
+          ${e.memo ? `<div class="small muted" style="margin-top:4px;line-height:1.6;white-space:pre-wrap">${esc(e.memo)}</div>` : ""}
+        </article>`).join("") : `<div class="empty small" style="padding:12px 8px">この日の予定はまだありません</div>`}
+      <div class="form-row" style="margin-top:14px"><label>日付</label>
+        <input type="date" id="ve-date" value="${esc(date)}">
+      </div>
+      <div class="form-row"><label>店舗・タイトル</label>
+        <input id="ve-title" placeholder="買取一丁目 持ち込み など" autocomplete="off">
+        <div class="chips" style="margin-top:8px">
+          ${["買取一丁目", "買取商店", "森森買取", "携帯空間", "量販店"].map((n) => `<button class="chip" style="padding:5px 10px;font-size:11.5px" data-act="visitQuick" data-title="${esc(n)}">${esc(n)}</button>`).join("")}
+        </div>
+      </div>
+      <div class="form-row"><label>メモ（任意）</label>
+        <textarea id="ve-memo" placeholder="持ち物・予約時間・買取価格のメモなど"></textarea>
+      </div>
+      <button class="btn primary wide" data-act="saveVisit">この日に追加する</button>
+    </div>`);
+}
+
+function saveVisit() {
+  const dateEl = $("#ve-date"), titleEl = $("#ve-title"), memoEl = $("#ve-memo");
+  const date = (dateEl && dateEl.value) || "";
+  const title = ((titleEl && titleEl.value) || "").trim();
+  const memo = ((memoEl && memoEl.value) || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
+  if (!title) { toast("店舗・タイトルを入力してください"); return; }
+  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo }]);
+  saveVisitEvents();
+  S.ui.more = "calendar";
+  S.ui.calY = Number(date.slice(0, 4));
+  S.ui.calM = Number(date.slice(5, 7)) - 1;
+  closeSheet();
+  renderMore();
+  toast("予定を追加しました");
+}
+
+function deleteVisit(id) {
+  S.store.visitEvents = visitEvents().filter((e) => e.id !== id);
+  saveVisitEvents();
+  if (S.tab === "more" && S.ui.more === "calendar") renderMore();
+  const d = S.ui.visitDay;
+  const root = $("#sheet-root");
+  if (d && root && root.innerHTML) openVisitDay(d);
+  toast("予定を削除しました");
+}
+
+function openSoonFeature(key) {
+  const f = SOON_FEATURES[key] || SOON_FEATURES.other;
+  openSheet(`<div class="sheet-head"><h2>${esc(f.title)}</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <span class="soon" style="margin:0">今後追加予定</span>
+      <div class="hintbox" style="margin-top:12px">${esc(f.body)}</div>
+    </div>`);
 }
 
 /* ================= sheet ================= */
@@ -1981,6 +2254,44 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "settings": openSettings(); break;
+    case "openSettings": openSettings(); break;
+    case "openAccounts": openAccountsScreen(); break;
+    case "openVisitCalendar": {
+      const n = new Date();
+      S.ui.more = "calendar";
+      if (S.ui.calY == null || S.ui.calM == null) { S.ui.calY = n.getFullYear(); S.ui.calM = n.getMonth(); }
+      renderMore();
+      break;
+    }
+    case "moreList": S.ui.more = "list"; renderMore(); break;
+    case "calPrev": {
+      S.ui.calM--;
+      if (S.ui.calM < 0) { S.ui.calM = 11; S.ui.calY--; }
+      renderMore();
+      break;
+    }
+    case "calNext": {
+      S.ui.calM++;
+      if (S.ui.calM > 11) { S.ui.calM = 0; S.ui.calY++; }
+      renderMore();
+      break;
+    }
+    case "calToday": {
+      const n = new Date();
+      S.ui.calY = n.getFullYear(); S.ui.calM = n.getMonth();
+      renderMore();
+      break;
+    }
+    case "visitDay": openVisitDay(t.dataset.date); break;
+    case "visitAdd": openVisitDay(t.dataset.date); break;
+    case "visitQuick": {
+      const el = $("#ve-title");
+      if (el) { el.value = t.dataset.title || ""; el.focus(); }
+      break;
+    }
+    case "saveVisit": saveVisit(); break;
+    case "deleteVisit": deleteVisit(id); break;
+    case "soonFeature": openSoonFeature(t.dataset.key); break;
     case "savePat": {
       S.store.pat = ($("#set-pat").value || "").trim();
       saveStore("pat");
@@ -2122,6 +2433,8 @@ window.addEventListener("hashchange", () => {});
 /* native back button calls this */
 window.riekiBack = function () {
   if ($("#sheet-root") && $("#sheet-root").innerHTML) { closeSheet(); return true; }
+  if (S.tab === "accounts") { S.tab = "more"; render(); return true; }
+  if (S.tab === "more" && S.ui.more === "calendar") { S.ui.more = "list"; renderMore(); return true; }
   if (S.tab !== "profit") { S.tab = "profit"; render(); return true; }
   return false;
 };
