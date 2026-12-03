@@ -476,13 +476,13 @@ class LoginBrowserActivity : ComponentActivity() {
         if (!silent) toast("回線情報を取得しています…")
         // 結果は LinksBridge.onLinksExtracted 経由で戻る（fetch を待つため）
         webView.evaluateJavascript(LINKSMATE_JS) { _ -> }
-        // v2.5: 全グループ分（グループ切り替え＋SIM一覧＋MNP）を回るので待ち時間を延ばす
+        // v2.5.3: 全グループ分（グループ切り替え＋SIM一覧＋MNP）を回るので待ち時間を延ばす（JS側の上限105秒＋戻し処理）
         webView.postDelayed({
             if (linksPending) {
                 linksPending = false
                 onLinksFailed(silent)
             }
-        }, 45000)
+        }, 115000)
     }
 
     /** JSブリッジ: 抽出結果のJSON配列を受け取る。 */
@@ -631,9 +631,9 @@ class LoginBrowserActivity : ComponentActivity() {
         const val MODE_LINKSMATE = "linksmate"
 
         /**
-         * LinksMate マイページから回線番号・グループ・SIM種別・MNP予約番号を取るJS（v2.5）。
+         * LinksMate マイページから回線番号・グループ・SIM種別・MNP予約番号を取るJS（v2.5.3）。
          * 1) いま開いているページ（document）を解析し、
-         * 2) ヘッダーの「グループ選択:」(#header-group-select) の全グループを順に切り替えて
+         * 2) ヘッダーの「グループ選択:」(#header-group-select) の全グループを新しい番号から逆順に切り替えて
          *    /mypage/simcardlist/（電話番号・SIMサイズ）と /mypage/mnp/（MNP予約番号・有効期限）を取得する。
          *    グループ切り替えは <form action="/mypage/group_change/" method="post"> の
          *    csrf_name / csrf_value / group_id をPOSTする（ページ内のトークンを毎回読み直す）。
@@ -655,7 +655,8 @@ class LoginBrowserActivity : ComponentActivity() {
     return m ? lkDigits(m[0]) : '';
   }
   function lkGroupNum(s){
-    var m = String(s == null ? '' : s).match(/グループ\s*([0-9]{1,3})/);
+    // 全角数字（グループ２２）でも拾えるよう正規化してから照合する
+    var m = lkNorm(String(s == null ? '' : s)).match(/グループ\s*([0-9]{1,3})/);
     return m ? m[1] : '';
   }
   function lkSimType(s){
@@ -837,6 +838,9 @@ class LoginBrowserActivity : ComponentActivity() {
     var activeValue = lkSelectedValue(document);
     lkTakeCsrf(document);
     var t0 = (new Date()).getTime();
+    // v2.5.3: 全グループ（22など）を最後まで回れるよう打ち切りを105秒に延ばす
+    var LK_LIMIT_MS = 105000;
+    function lkElapsed(){ return (new Date()).getTime() - t0; }
     // いま開いているページ自体からも拾う（/mypage/mnp/ を直接開いた場合など）
     var activeNum = '';
     for (var gi = 0; gi < groups.length; gi++) if (groups[gi].selected) activeNum = lkGroupNum(groups[gi].label);
@@ -844,23 +848,33 @@ class LoginBrowserActivity : ComponentActivity() {
     lkApplyMnp(document, activeNum);
     var switched = false;
     if (groups.length){
-      for (var i = 0; i < groups.length; i++){
-        if ((new Date()).getTime() - t0 > 40000) break;
-        var g = groups[i];
-        if (!g.value) continue;
-        if (!g.selected){
-          var swDoc = await lkSwitchGroup(g.value, csrf);
-          if (!swDoc) continue;
-          lkTakeCsrf(swDoc);
-          var got = lkSelectedValue(swDoc);
-          if (got && got !== g.value) continue;
-          switched = true;
-        }
+      // v2.5.3: グループ番号の大きい（新しい）ものから逆順に回る。
+      // 万一途中で打ち切られても、新しい回線（末尾のグループ）は先に取れている。
+      var walk = [];
+      for (var wi = 0; wi < groups.length; wi++) walk.push(groups[wi]);
+      walk.sort(function(a, b){
+        var na = parseInt(lkGroupNum(a.label), 10), nb = parseInt(lkGroupNum(b.label), 10);
+        if (isNaN(na)) na = -1;
+        if (isNaN(nb)) nb = -1;
+        return nb - na;
+      });
+      for (var i = 0; i < walk.length; i++){
+        if (lkElapsed() > LK_LIMIT_MS) break;
+        var g = walk[i];
+        if (!g.value || g.selected) continue;
+        var swDoc = await lkSwitchGroup(g.value, csrf);
+        // 切り替えに失敗したら、時間に余裕があるときだけ1回だけやり直す
+        if (!swDoc && lkElapsed() < LK_LIMIT_MS - 20000) swDoc = await lkSwitchGroup(g.value, csrf);
+        if (!swDoc) continue;
+        lkTakeCsrf(swDoc);
+        var got = lkSelectedValue(swDoc);
+        if (got && got !== g.value) continue;
+        switched = true;
         var gnum = lkGroupNum(g.label);
-        var simDoc = await lkGetDoc('/mypage/simcardlist/');
-        if (simDoc){ lkTakeCsrf(simDoc); lkApplySims(simDoc, gnum); }
-        var mnpDoc = await lkGetDoc('/mypage/mnp/');
-        if (mnpDoc){ lkTakeCsrf(mnpDoc); lkApplyMnp(mnpDoc, gnum); }
+        // v2.5.3: SIM一覧とMNPは逐次ではなく並列で取る（1グループあたりの時間を短縮）
+        var docs = await Promise.all([lkGetDoc('/mypage/simcardlist/'), lkGetDoc('/mypage/mnp/')]);
+        if (docs[0]){ lkTakeCsrf(docs[0]); lkApplySims(docs[0], gnum); }
+        if (docs[1]){ lkTakeCsrf(docs[1]); lkApplyMnp(docs[1], gnum); }
       }
       // 元のグループに戻す（マイページの表示グループを勝手に変えない）
       if (switched && activeValue){
@@ -868,10 +882,9 @@ class LoginBrowserActivity : ComponentActivity() {
         if (backDoc) lkTakeCsrf(backDoc);
       }
     } else {
-      var simDoc2 = await lkGetDoc('/mypage/simcardlist/');
-      if (simDoc2) lkApplySims(simDoc2, '');
-      var mnpDoc2 = await lkGetDoc('/mypage/mnp/');
-      if (mnpDoc2) lkApplyMnp(mnpDoc2, '');
+      var docs2 = await Promise.all([lkGetDoc('/mypage/simcardlist/'), lkGetDoc('/mypage/mnp/')]);
+      if (docs2[0]) lkApplySims(docs2[0], '');
+      if (docs2[1]) lkApplyMnp(docs2[1], '');
     }
   } catch (e) {}
   var json = JSON.stringify(out || []);

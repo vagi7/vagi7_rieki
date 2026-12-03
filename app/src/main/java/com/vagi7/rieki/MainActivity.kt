@@ -403,10 +403,10 @@ class MainActivity : ComponentActivity() {
             CookieManager.getInstance().setAcceptThirdPartyCookies(hidden, true)
             silentLinksWebView = hidden
             (webView.parent as? ViewGroup)?.addView(hidden, FrameLayout.LayoutParams(1, 1))
-            // 55秒で必ず解除する（v2.5: 全グループの回線・MNPを回るため。「更新中です…」で固まらせない）
+            // 120秒で必ず解除する（v2.5.3: 全グループの回線・MNPを並列取得で回るため。JS側の上限は105秒）
             val timeout = Runnable { runOnUiThread { finishSilentLinks(null, timeout = true) } }
             silentLinksTimeout = timeout
-            webView.postDelayed(timeout, 55_000L)
+            webView.postDelayed(timeout, 120_000L)
             hidden.loadUrl("https://linksmate.jp/mypage/")
         }
     }
