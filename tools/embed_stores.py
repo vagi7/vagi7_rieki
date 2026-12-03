@@ -12,7 +12,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "stores.json")
 HTML = os.path.join(ROOT, "web", "index.html")
-CODE = {"yodobashi": "y", "bic": "b", "yamada": "m"}
+CODE = {"yodobashi": "y", "bic": "b", "yamada": "m", "edion": "e"}
 
 def build():
     with open(DATA, encoding="utf-8") as f:
