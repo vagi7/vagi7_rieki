@@ -1507,11 +1507,15 @@ function simRow(s) {
   const mark = canceled ? "✖" : (mnp ? "★" : "☆");
   const code = simMnpCode(s);
   const days = daysSince(s.contractDate);
-  const grpTxt = s.group ? " ・ グループ" + s.group : "";
+  const isLinks = s.carrier === "linksmate";
+  const titleTxt = isLinks ? (s.number || s.label || "SIM") : (s.label || "SIM");
+  const subParts = isLinks
+    ? [s.simType || "—", s.group ? "グループ" + s.group : ""].filter(Boolean)
+    : [s.number || "番号未登録", s.simType || "—", s.group ? "グループ" + s.group : ""].filter(Boolean);
   return `<article class="card" style="padding:0;margin-bottom:8px">
     <div class="sim-row ${mnp ? "mnp" : ""}" data-act="openSim" data-id="${esc(s.id)}">
       <span class="sim-mark ${mnp ? "mnp" : ""}">${mark}</span>
-      <div class="sim-main"><b>${esc(s.label || "SIM")}</b><span class="no">${esc(s.number || "番号未登録")} ・ ${esc(s.simType || "—")}${esc(grpTxt)}</span>
+      <div class="sim-main"><b>${esc(titleTxt)}</b><span class="no">${esc(subParts.join(" ・ "))}</span>
         ${mnp && code ? `<span class="mnp-chip" data-act="copy" data-label="MNP予約番号" data-text="${esc(code)}" role="button">MNP ${esc(code)} コピー${s.mnpExpiry ? "・期限 " + esc(s.mnpExpiry) : ""}</span>` : ""}
       </div>
       <div class="sim-elapsed"><b>${days == null ? "—" : (days < 0 ? "0" : days)}日</b>${canceled ? "解約済" : "経過"}</div>
