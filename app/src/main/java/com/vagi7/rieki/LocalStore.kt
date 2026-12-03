@@ -103,6 +103,15 @@ class LocalStore(private val context: Context) {
 
     fun cachedHtml(): File = File(File(context.filesDir, "web"), "index.html")
 
+    /** 表示中の HTML が同梱版と同じか（同梱データ表示中の見せ方に使う）。 */
+    fun cachedHtmlIsBundled(): Boolean {
+        val cached = cachedHtml()
+        if (!cached.isFile) return true
+        return runCatching {
+            cached.readBytes().contentEquals(context.assets.open("web/index.html").use { it.readBytes() })
+        }.getOrDefault(false)
+    }
+
     /**
      * v2.5.1: APK を入れ替えても filesDir のキャッシュが優先されるため、
      * 同梱データのほうが新しいときはキャッシュを同梱版で作り直す。

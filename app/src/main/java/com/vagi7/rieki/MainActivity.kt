@@ -254,7 +254,11 @@ class MainActivity : ComponentActivity() {
         }
         meta.put(
             "uiSource",
-            if (store.cachedHtml().isFile) "GitHub web/index.html（キャッシュ）" else "assets/web/index.html"
+            when {
+                !store.cachedHtml().isFile -> "assets/web/index.html"
+                store.cachedHtmlIsBundled() -> "assets/web/index.html（同梱）"
+                else -> "GitHub web/index.html（キャッシュ）"
+            }
         )
         meta.put("builtAt", BuildConfig.BUILD_TIME)
         return meta
