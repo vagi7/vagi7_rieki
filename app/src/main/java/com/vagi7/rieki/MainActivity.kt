@@ -271,7 +271,8 @@ class MainActivity : ComponentActivity() {
     fun setStore(key: String, value: String) {
         val allowed = setOf(
             "accounts", "sims", "lottery", "customCampaigns", "services",
-            "carriers", "campaignMeta", "pat", "customItems", "autoPasscode"
+            "carriers", "campaignMeta", "pat", "customItems", "autoPasscode",
+            "visitEvents", "visitStores"
         )
         if (key !in allowed) return
         store.putString(key, value)

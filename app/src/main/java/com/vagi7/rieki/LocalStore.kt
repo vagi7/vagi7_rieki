@@ -157,6 +157,7 @@ class LocalStore(private val context: Context) {
         root.put("history", readDataJson("profit-history.json"))
         root.put("campaigns", readDataJson("campaigns.json"))
         root.put("watchlist", readDataJson("watchlist.json"))
+        root.put("stores", readDataJson("stores.json"))
         root.put("store", storeJson())
         root.put("meta", meta)
         return root.toString()
@@ -170,6 +171,7 @@ class LocalStore(private val context: Context) {
         store.put("customCampaigns", array("customCampaigns"))
         store.put("services", array("services"))
         store.put("customItems", array("customItems"))
+        store.put("visitStores", array("visitStores"))
         prefs.getString("carriers", null)?.let { raw ->
             runCatching { JSONArray(raw) }.getOrNull()?.let { store.put("carriers", it) }
         }
@@ -197,6 +199,7 @@ class LocalStore(private val context: Context) {
             "data/profit-history.json",
             "data/campaigns.json",
             "data/watchlist.json",
+            "data/stores.json",
             "data/profit-latest.png",
             "data/profit-latest-smartphone.png",
             "data/profit-latest-game1.png",

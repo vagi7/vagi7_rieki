@@ -283,6 +283,26 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .item-thumb{width:44px;height:44px;flex:0 0 44px;border-radius:10px;background:#fff;border:1px solid var(--line);object-fit:contain}
 .mnp-chip{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:#0E8F5B;background:#EAF6EF;border:1px solid #CDE9D9;border-radius:14px;padding:3px 8px}
 
+/* v2.7: 店舗来店カレンダー 店舗選択 */
+.store-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.store-chip-wrap{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden;max-width:100%}
+.store-chip-wrap.on{border-color:var(--ink)}
+.store-chip-wrap .chip{border:none;background:transparent;padding:7px 11px;font-size:12px;white-space:normal;word-break:break-word;text-align:left}
+.store-chip-wrap .chip.on{background:var(--ink);color:#fff}
+.store-x{width:24px;height:26px;display:grid;place-items:center;color:var(--red);font-size:14px;line-height:1;border-left:1px solid var(--line)}
+.link-btn{background:none;border:none;color:var(--muted);font-size:11.5px;text-decoration:underline;text-underline-offset:2px;padding:4px 2px}
+.store-add{border:1px dashed #C9C9C4;border-radius:12px;padding:8px 10px 10px;margin-top:10px;background:var(--surface2)}
+.store-add .chips{margin:0 0 6px;gap:6px}
+.store-add input,.store-add select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;outline:none}
+.store-add .store-filter{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:6px;margin-bottom:4px}
+.store-list{margin-top:4px;max-height:44vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.store-rows{display:flex;flex-direction:column}
+.store-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:7px 8px;border-radius:9px;border:1px solid transparent}
+.store-item:active{background:#EDEDE9}
+.store-item .nm{font-size:12.5px;font-weight:700;line-height:1.35;word-break:break-word}
+.store-item .pf{font-size:10.5px;color:var(--muted)}
+.store-item.added{background:#F1F1EE;border-color:var(--line)}
+
 /* ---------- tabbar ---------- */
 nav{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
@@ -372,6 +392,8 @@ nav{
 <div id="toast"></div>
 <div id="sheet-root"></div>
 
+<script type="application/json" id="stores-json">[["y","北海道","ヨドバシカメラ マルチメディア札幌"],["y","宮城県","ヨドバシカメラ マルチメディア仙台"],["y","福島県","ヨドバシカメラ マルチメディア郡山"],["y","栃木県","ヨドバシカメラ マルチメディア宇都宮"],["y","埼玉県","ヨドバシカメラ マルチメディアさいたま新都心駅前店"],["y","千葉県","ヨドバシカメラ マルチメディア千葉"],["y","東京都","ヨドバシカメラ マルチメディアAkiba"],["y","東京都","ヨドバシカメラ マルチメディア上野"],["y","東京都","ヨドバシカメラ マルチメディア吉祥寺"],["y","東京都","ヨドバシカメラ マルチメディア新宿東口"],["y","東京都","ヨドバシカメラ マルチメディア池袋"],["y","東京都","ヨドバシカメラ マルチメディア町田"],["y","東京都","ヨドバシカメラ マルチメディア錦糸町"],["y","東京都","ヨドバシカメラ 八王子店"],["y","東京都","ヨドバシカメラ 新宿西口本店"],["y","神奈川県","ヨドバシカメラ アウトレット京急川崎"],["y","神奈川県","ヨドバシカメラ マルチメディア京急上大岡"],["y","神奈川県","ヨドバシカメラ マルチメディア川崎ルフロン"],["y","神奈川県","ヨドバシカメラ マルチメディア横浜"],["y","新潟県","ヨドバシカメラ マルチメディア新潟駅前店"],["y","山梨県","ヨドバシカメラ マルチメディア甲府"],["y","愛知県","ヨドバシカメラ サンシャインサカエ店"],["y","愛知県","ヨドバシカメラ マルチメディア名鉄名古屋店"],["y","京都府","ヨドバシカメラ マルチメディア京都"],["y","大阪府","ヨドバシカメラ マルチメディア梅田"],["y","福岡県","ヨドバシカメラ マルチメディア博多"],["b","北海道","Select 札幌狸小路店"],["b","北海道","ビックカメラ 札幌店"],["b","茨城県","ビックカメラ 水戸駅店"],["b","群馬県","ビックカメラ 高崎東口店"],["b","埼玉県","ビックカメラ 大宮西口そごう店"],["b","埼玉県","ビックカメラ 所沢駅店"],["b","埼玉県","ビックカメラ 浦和西口店"],["b","千葉県","Air BicCamera 成田空港第２ターミナル店"],["b","千葉県","ビックカメラ 千葉駅前店"],["b","千葉県","ビックカメラ 柏店"],["b","千葉県","ビックカメラ 船橋駅FACE店"],["b","東京都","Air BicCamera アクアシティお台場店"],["b","東京都","Air BicCamera ダイバーシティ東京 プラザ店"],["b","東京都","Air BicCamera 東京スカイツリータウン・ソラマチ店"],["b","東京都","Air BicCamera 羽田空港第3ターミナル店"],["b","東京都","Air BicCamera 銀座店"],["b","東京都","ビックカメラ AKIBA"],["b","東京都","ビックカメラ JR八王子駅店"],["b","東京都","ビックカメラ 京王調布店"],["b","東京都","ビックカメラ 新宿東口店"],["b","東京都","ビックカメラ 新宿東口駅前店"],["b","東京都","ビックカメラ 新宿西口店"],["b","東京都","ビックカメラ 日本橋三越"],["b","東京都","ビックカメラ 有楽町店"],["b","東京都","ビックカメラ 池袋カメラ・パソコン館"],["b","東京都","ビックカメラ 池袋本店"],["b","東京都","ビックカメラ 池袋西口IT tower店"],["b","東京都","ビックカメラ 池袋西口店"],["b","東京都","ビックカメラ 渋谷ハチ公口店"],["b","東京都","ビックカメラ 渋谷東口店"],["b","東京都","ビックカメラ 立川店"],["b","東京都","ビックカメラ 赤坂見附駅店"],["b","東京都","ビックカメラアウトレット×ソフマップ町田店"],["b","神奈川県","ビックカメラ ラゾーナ川崎店"],["b","神奈川県","ビックカメラ 新横浜店"],["b","神奈川県","ビックカメラ 横浜西口店"],["b","神奈川県","ビックカメラ 相模大野駅店"],["b","神奈川県","ビックカメラ 藤沢店"],["b","神奈川県","ビックカメラアウトレット×ソフマップ横浜ビブレ店"],["b","新潟県","ビックカメラ 新潟店"],["b","長野県","Bic Style イオンモール松本店"],["b","静岡県","ビックカメラ 浜松店"],["b","愛知県","Air BicCamera 中部国際空港セントレア店"],["b","愛知県","Bic Style ららぽーと愛知東郷店"],["b","愛知県","ビックカメラ 名古屋JRゲートタワー店"],["b","愛知県","ビックカメラ 名古屋駅西店"],["b","大阪府","Air BicCamera 大丸心斎橋店"],["b","大阪府","ビックカメラ あべのキューズモール店"],["b","大阪府","ビックカメラ なんば店"],["b","大阪府","ビックカメラ アリオ八尾店"],["b","大阪府","ビックカメラ 高槻阪急スクエア店"],["b","大阪府","ビックカメラアウトレット×ソフマップなんば店"],["b","岡山県","ビックカメラ 岡山駅前店"],["b","広島県","ビックカメラ 広島駅前店"],["b","福岡県","Air BicCamera 福岡空港国際線ターミナル店"],["b","福岡県","ビックカメラ 天神1号館"],["b","福岡県","ビックカメラ 天神2号館"],["b","熊本県","ビックカメラ アミュプラザくまもと店"],["b","鹿児島県","ビックカメラ 鹿児島中央駅店"],["b","沖縄県","Air BicCamera 那覇空港店"],["b","沖縄県","Select那覇国際通り店"],["m","北海道","Tecc LIFE SELECT 函館本店"],["m","北海道","Tecc LIFE SELECT 旭川店"],["m","北海道","Tecc LIFE SELECT 札幌本店"],["m","北海道","Tecc LIFE SELECT 清田店"],["m","北海道","Tecc LIFE SELECT札幌北33条店"],["m","北海道","テックランド ジョイフルタウン釧路店"],["m","北海道","テックランドNew北見店"],["m","北海道","テックランドNew恵庭店"],["m","北海道","テックランドNew網走店"],["m","北海道","テックランドイオンNew小樽店"],["m","北海道","テックランド伊達店"],["m","北海道","テックランド函館店"],["m","北海道","テックランド北広島店"],["m","北海道","テックランド千歳店"],["m","北海道","テックランド名寄店"],["m","北海道","テックランド室蘭店"],["m","北海道","テックランド岩見沢店"],["m","北海道","テックランド帯広店"],["m","北海道","テックランド帯広西五条店"],["m","北海道","テックランド旭川大雪通店"],["m","北海道","テックランド札幌南川沿店"],["m","北海道","テックランド札幌厚別店"],["m","北海道","テックランド札幌屯田店"],["m","北海道","テックランド札幌月寒店"],["m","北海道","テックランド札幌琴似店"],["m","北海道","テックランド札幌発寒店"],["m","北海道","テックランド札幌白石店"],["m","北海道","テックランド札幌苗穂店"],["m","北海道","テックランド東神楽店"],["m","北海道","テックランド滝川店"],["m","北海道","テックランド石狩店"],["m","北海道","テックランド美唄店"],["m","北海道","テックランド苫小牧店"],["m","北海道","テックランド苫小牧本店"],["m","北海道","テックランド苫小牧駅前店"],["m","北海道","テックランド釧路旭町店"],["m","北海道","ヤマダアウトレット倶知安店"],["m","北海道","ヤマダアウトレット旭川店"],["m","青森県","テックランドNew十和田店"],["m","青森県","テックランドNew弘前神田店"],["m","青森県","テックランドむつ店"],["m","青森県","テックランド三沢店"],["m","青森県","テックランド五所川原エルム店"],["m","青森県","テックランド八戸店"],["m","青森県","テックランド弘前店"],["m","青森県","テックランド青森三好店"],["m","青森県","テックランド青森本店"],["m","青森県","テックランド黒石店"],["m","岩手県","Tecc LIFE SELECT 盛岡本店"],["m","岩手県","テックランドNew一関店"],["m","岩手県","テックランドNew花巻店"],["m","岩手県","テックランド二戸店"],["m","岩手県","テックランド北上店"],["m","岩手県","テックランド大船渡店"],["m","岩手県","テックランド宮古店"],["m","岩手県","テックランド水沢店"],["m","岩手県","テックランド盛岡北店"],["m","岩手県","テックランド矢巾店"],["m","岩手県","テックランド遠野店"],["m","宮城県","Tecc LIFE SELECT 仙台あすと長町店"],["m","宮城県","YAMADA web.com 仙台センター店"],["m","宮城県","テックランドNew仙台青葉店"],["m","宮城県","テックランドNew古川店"],["m","宮城県","テックランド仙台南店"],["m","宮城県","テックランド仙台太白店"],["m","宮城県","テックランド仙台富谷店"],["m","宮城県","テックランド仙台泉本店"],["m","宮城県","テックランド佐沼店"],["m","宮城県","テックランド塩釜店"],["m","宮城県","テックランド多賀城店"],["m","宮城県","テックランド大和吉田店"],["m","宮城県","テックランド大河原店"],["m","宮城県","テックランド岩沼店"],["m","宮城県","テックランド気仙沼松川前店"],["m","宮城県","テックランド石巻店"],["m","宮城県","テックランド遠田美里店"],["m","秋田県","YAMADA web.com 秋田御所野店"],["m","秋田県","テックランド 由利本荘店"],["m","秋田県","テックランドNew横手店"],["m","秋田県","テックランドNew湯沢店"],["m","秋田県","テックランドにかほ店"],["m","秋田県","テックランドイオンタウンNew能代店"],["m","秋田県","テックランド大仙店"],["m","秋田県","テックランド大館店"],["m","秋田県","テックランド潟上店"],["m","秋田県","テックランド秋田本店"],["m","秋田県","テックランド角館店"],["m","秋田県","ヤマダアウトレット鹿角店"],["m","山形県","テックランドNew寒河江店"],["m","山形県","テックランドNew東根店"],["m","山形県","テックランドNew酒田店"],["m","山形県","テックランドNew鶴岡店"],["m","山形県","テックランド天童店"],["m","山形県","テックランド山形上山店"],["m","山形県","テックランド山形本店"],["m","山形県","テックランド新庄店"],["m","山形県","テックランド米沢店"],["m","山形県","テックランド長井店"],["m","山形県","ヤマダアウトレット山形南店"],["m","福島県","YAMADA web.com 郡山本店"],["m","福島県","テックランドNew会津若松店"],["m","福島県","テックランドNew相馬店"],["m","福島県","テックランドNew郡山南店"],["m","福島県","テックランドいわき平店"],["m","福島県","テックランドいわき店"],["m","福島県","テックランド本宮店"],["m","福島県","テックランド白河店"],["m","福島県","テックランド福島南店"],["m","福島県","テックランド福島原町店"],["m","福島県","テックランド福島店"],["m","福島県","テックランド須賀川店"],["m","福島県","ヤマダアウトレット船引店"],["m","茨城県","YAMADA web.com つくば倉庫店"],["m","茨城県","テックランド New日立店"],["m","茨城県","テックランド New龍ケ崎店"],["m","茨城県","テックランドNewつくばみらい店"],["m","茨城県","テックランドNew石岡店"],["m","茨城県","テックランドNew神栖店"],["m","茨城県","テックランドNew筑西店"],["m","茨城県","テックランドつくば研究学園店"],["m","茨城県","テックランドひたちなか店"],["m","茨城県","テックランドシーサイドひたちなか店"],["m","茨城県","テックランド北茨城店"],["m","茨城県","テックランド古河店"],["m","茨城県","テックランド坂東岩井店"],["m","茨城県","テックランド常陸大宮店"],["m","茨城県","テックランド水戸本店"],["m","茨城県","テックランド鹿島店"],["m","茨城県","ヤマダアウトレット筑西店"],["m","栃木県","YAMADA web.com 宇都宮本店"],["m","栃木県","テックランド イオンモール小山店"],["m","栃木県","テックランド 宇都宮インターパーク店"],["m","栃木県","テックランドさくら店"],["m","栃木県","テックランド佐野店"],["m","栃木県","テックランド壬生店"],["m","栃木県","テックランド大田原店"],["m","栃木県","テックランド宇都宮テクノ店"],["m","栃木県","テックランド宇都宮南店"],["m","栃木県","テックランド小山店"],["m","栃木県","テックランド栃木店"],["m","栃木県","テックランド益子店"],["m","栃木県","テックランド真岡店"],["m","栃木県","テックランド足利店"],["m","栃木県","テックランド那須塩原店"],["m","栃木県","テックランド那須烏山店"],["m","栃木県","テックランド駒生店"],["m","栃木県","テックランド鹿沼店"],["m","群馬県","LABI1 LIFE SELECT 高崎"],["m","群馬県","Tecc LIFE SELECT 前橋吉岡店"],["m","群馬県","YAMADA web.com 高崎問屋町店"],["m","群馬県","テックランド 前橋朝倉店"],["m","群馬県","テックランドNew前橋本店"],["m","群馬県","テックランドNew太田飯田町店"],["m","群馬県","テックランドNew富岡店"],["m","群馬県","テックランドNew藤岡店"],["m","群馬県","テックランドみどり店"],["m","群馬県","テックランド中之条店"],["m","群馬県","テックランド伊勢崎店"],["m","群馬県","テックランド伊勢崎東店"],["m","群馬県","テックランド大泉店"],["m","群馬県","テックランド安中店"],["m","群馬県","テックランド沼田店"],["m","群馬県","テックランド渋川店"],["m","群馬県","テックランド館林店"],["m","群馬県","テックランド駒形バイパス店"],["m","群馬県","テックランド高崎北菅谷店"],["m","群馬県","ヤマダアウトレット太田店"],["m","群馬県","ヤマダアウトレット高崎店"],["m","埼玉県","Tecc LIFE SELECT ムサシ久喜菖蒲店"],["m","埼玉県","Tecc LIFE SELECT 春日部本店"],["m","埼玉県","Tecc LIFE SELECT 狭山店"],["m","埼玉県","テックランドNew本庄店"],["m","埼玉県","テックランドNew羽生店"],["m","埼玉県","テックランドNew草加店"],["m","埼玉県","テックランドふじみ野店"],["m","埼玉県","テックランドイオンモール川口店"],["m","埼玉県","テックランド・Newダイクマ大宮店"],["m","埼玉県","テックランド三郷店"],["m","埼玉県","テックランド上尾店"],["m","埼玉県","テックランド久喜店"],["m","埼玉県","テックランド入間店"],["m","埼玉県","テックランド八潮店"],["m","埼玉県","テックランド加須店"],["m","埼玉県","テックランド北本店"],["m","埼玉県","テックランド南越谷店"],["m","埼玉県","テックランド坂戸店"],["m","埼玉県","テックランド大宮宮前本店"],["m","埼玉県","テックランド岩槻店"],["m","埼玉県","テックランド川口店"],["m","埼玉県","テックランド川越店"],["m","埼玉県","テックランド戸田美女木店"],["m","埼玉県","テックランド所沢店"],["m","埼玉県","テックランド新座野火止店"],["m","埼玉県","テックランド東川口店"],["m","埼玉県","テックランド東松山店"],["m","埼玉県","テックランド浦和店"],["m","埼玉県","テックランド浦和美園店"],["m","埼玉県","テックランド深谷店"],["m","埼玉県","テックランド熊谷本店"],["m","埼玉県","テックランド花園インター店"],["m","埼玉県","テックランド行田店"],["m","埼玉県","ヤマダアウトレット新座店"],["m","埼玉県","家電住まいる館YAMADA浦和埼大通り店"],["m","千葉県","Tecc LIFE SELECT 木更津請西本店"],["m","千葉県","YAMADA TAX FREE 成田空港第1ターミナル店"],["m","千葉県","YAMADA web.com 船橋本店"],["m","千葉県","テックランド イオン新浦安店"],["m","千葉県","テックランド イオン鎌ヶ谷店"],["m","千葉県","テックランドNew市川本八幡店"],["m","千葉県","テックランドNew東金店"],["m","千葉県","テックランドNew蘇我店"],["m","千葉県","テックランドいすみ店"],["m","千葉県","テックランドおゆみ野店"],["m","千葉県","テックランドロハル津田沼駅前店"],["m","千葉県","テックランド八千代店"],["m","千葉県","テックランド八街店"],["m","千葉県","テックランド千城台店"],["m","千葉県","テックランド千葉ニュータウン店"],["m","千葉県","テックランド千葉中央店"],["m","千葉県","テックランド千葉本店"],["m","千葉県","テックランド南行徳店"],["m","千葉県","テックランド四街道店"],["m","千葉県","テックランド大網白里店"],["m","千葉県","テックランド富里インター店"],["m","千葉県","テックランド幕張店"],["m","千葉県","テックランド成田店"],["m","千葉県","テックランド旭店"],["m","千葉県","テックランド松戸本店"],["m","千葉県","テックランド柏店"],["m","千葉県","テックランド柏沼南店"],["m","千葉県","テックランド横芝光店"],["m","千葉県","テックランド流山店"],["m","千葉県","テックランド船橋店"],["m","千葉県","テックランド茂原店"],["m","千葉県","テックランド西友常盤平店"],["m","千葉県","テックランド西友行徳店"],["m","千葉県","テックランド銚子店"],["m","千葉県","テックランド館山店"],["m","千葉県","テックランド鴨川店"],["m","千葉県","ヤマダアウトレット&ホビー館野田店"],["m","千葉県","ヤマダアウトレット木更津店"],["m","東京都","LABI LIFE SELECT 品川大井町"],["m","東京都","LABI 池袋本店"],["m","東京都","LABI吉祥寺"],["m","東京都","LABI新宿西口館"],["m","東京都","LABI東京八重洲スクエア"],["m","東京都","LABI渋谷"],["m","東京都","LABI立川"],["m","東京都","LABI自由が丘"],["m","東京都","Tecc LIFE SELECT 足立竹の塚店"],["m","東京都","YAMADA web.com 武蔵村山店"],["m","東京都","YAMADA web.com 江東新砂店"],["m","東京都","テックランド イオンスタイル赤羽店"],["m","東京都","テックランド ビバホーム八王子多摩美大前店"],["m","東京都","テックランド 聖蹟桜ヶ丘店"],["m","東京都","テックランドComrie小豆沢店"],["m","東京都","テックランドNew八王子別所店"],["m","東京都","テックランドNew葛西店"],["m","東京都","テックランドスーパービバホーム豊洲店"],["m","東京都","テックランド八王子高尾店"],["m","東京都","テックランド大泉学園店PC館"],["m","東京都","テックランド大泉学園店家電館"],["m","東京都","テックランド大田糀谷店"],["m","東京都","テックランド小金井店"],["m","東京都","テックランド平和台駅前店"],["m","東京都","テックランド府中店"],["m","東京都","テックランド昭島店"],["m","東京都","テックランド東久留米野火止店"],["m","東京都","テックランド東京本店"],["m","東京都","テックランド東大和店"],["m","東京都","テックランド江戸川店"],["m","東京都","テックランド狛江店"],["m","東京都","テックランド稲城若葉台店"],["m","東京都","テックランド練馬本店"],["m","東京都","テックランド羽村店"],["m","東京都","テックランド葛飾店"],["m","東京都","テックランド西友大森店"],["m","東京都","テックランド西友花小金井店"],["m","東京都","テックランド足立店"],["m","東京都","テックランド錦糸町店"],["m","東京都","テックランド青梅店"],["m","東京都","ヤマダアウトレット南砂店"],["m","神奈川県","LABI LIFE SELECT 茅ヶ崎"],["m","神奈川県","LABI 藤沢"],["m","神奈川県","LABI上大岡"],["m","神奈川県","LABI大船"],["m","神奈川県","Tecc LIFE SELECT 横浜本店"],["m","神奈川県","Tecc LIFE SELECT 港北センター店"],["m","神奈川県","Tecc LIFE SELECT 湘南平塚店"],["m","神奈川県","YAMADA web.com 久里浜店"],["m","神奈川県","YAMADA web.comクロスガーデン川崎幸店"],["m","神奈川県","テックランド ゆめが丘ソラトス店"],["m","神奈川県","テックランドNew大和深見店"],["m","神奈川県","テックランドスーパービバホーム長津田店"],["m","神奈川県","テックランドダイクマヤマダ厚木店"],["m","神奈川県","テックランドニトリモール相模原店"],["m","神奈川県","テックランド上山店"],["m","神奈川県","テックランド二俣川店"],["m","神奈川県","テックランド厚木店"],["m","神奈川県","テックランド向ヶ丘店"],["m","神奈川県","テックランド大和店"],["m","神奈川県","テックランド川崎店"],["m","神奈川県","テックランド平塚店"],["m","神奈川県","テックランド座間店"],["m","神奈川県","テックランド戸塚店"],["m","神奈川県","テックランド新山下店"],["m","神奈川県","テックランド横浜泉店"],["m","神奈川県","テックランド横浜金沢店"],["m","神奈川県","テックランド横須賀店"],["m","神奈川県","テックランド武蔵中原店(マルエツ内)"],["m","神奈川県","テックランド海老名店"],["m","神奈川県","テックランド湯河原店"],["m","神奈川県","テックランド溝の口店"],["m","神奈川県","テックランド相模原店"],["m","神奈川県","テックランド磯子店"],["m","神奈川県","テックランド秦野店"],["m","神奈川県","テックランド開成店"],["m","神奈川県","テックランド青葉店"],["m","神奈川県","テックランド鴨宮店"],["m","神奈川県","テックランド鶴見店"],["m","新潟県","YAMADA web.com 長岡店"],["m","新潟県","テックランド そよら三条須頃店"],["m","新潟県","テックランドNew上越店"],["m","新潟県","テックランド亀田店"],["m","新潟県","テックランド五泉店"],["m","新潟県","テックランド佐渡店"],["m","新潟県","テックランド六日町店"],["m","新潟県","テックランド十日町店"],["m","新潟県","テックランド妙高店"],["m","新潟県","テックランド小千谷店"],["m","新潟県","テックランド新潟西店"],["m","新潟県","テックランド新潟錦町本店"],["m","新潟県","テックランド新潟関新店"],["m","新潟県","テックランド新発田店"],["m","新潟県","テックランド村上店"],["m","新潟県","テックランド柏崎店"],["m","新潟県","テックランド糸魚川店"],["m","新潟県","テックランド見附店"],["m","新潟県","テックランド長岡リップス旭岡店"],["m","新潟県","ヤマダアウトレット胎内店"],["m","新潟県","ヤマダアウトレット西蒲店"],["m","新潟県","ヤマダアウトレット長岡店"],["m","富山県","Tecc LIFE SELECT 富山掛尾店"],["m","富山県","Tecc LIFE SELECT 高岡店"],["m","富山県","テックランドNew富山婦中店"],["m","富山県","テックランドNew砺波店"],["m","富山県","テックランドグリーンモール中曽根店"],["m","富山県","テックランド入善店"],["m","富山県","テックランド南砺店"],["m","富山県","テックランド富山金泉寺店"],["m","富山県","テックランド射水店"],["m","富山県","テックランド小矢部店"],["m","富山県","テックランド氷見店"],["m","富山県","テックランド滑川店"],["m","富山県","テックランド魚津店"],["m","石川県","Tecc LIFE SELECT 野々市御経塚店"],["m","石川県","テックランドNew小松店"],["m","石川県","テックランドかほく店"],["m","石川県","テックランド七尾店"],["m","石川県","テックランド加賀店"],["m","石川県","テックランド輪島店"],["m","石川県","テックランド金沢大桑店"],["m","石川県","テックランド金沢本店"],["m","石川県","ヤマダアウトレット羽咋店"],["m","福井県","テックランド坂井店"],["m","福井県","テックランド大野店"],["m","福井県","テックランド敦賀店"],["m","福井県","テックランド福井大和田店"],["m","福井県","テックランド福井本店"],["m","福井県","テックランド越前店"],["m","山梨県","テックランドNew甲府店"],["m","山梨県","テックランド富士吉田店"],["m","山梨県","テックランド山梨中央店"],["m","山梨県","テックランド山梨本店"],["m","山梨県","ヤマダアウトレット館甲府店"],["m","長野県","Tecc LIFE SELECT 松本本店"],["m","長野県","Tecc LIFE SELECT 長野SBC通り店"],["m","長野県","Tecc LIFE SELECT須坂店"],["m","長野県","テックランド イオンタウン松本村井店"],["m","長野県","テックランドNew佐久店"],["m","長野県","テックランドアイシティ松本店"],["m","長野県","テックランド上田本店"],["m","長野県","テックランド中野店"],["m","長野県","テックランド伊那店"],["m","長野県","テックランド千曲店"],["m","長野県","テックランド大町店"],["m","長野県","テックランド岡谷店"],["m","長野県","テックランド穂高店"],["m","長野県","テックランド箕輪店"],["m","長野県","テックランド茅野店"],["m","長野県","テックランド軽井沢店"],["m","長野県","テックランド長野南店"],["m","長野県","テックランド飯山店"],["m","長野県","テックランド飯田店"],["m","長野県","テックランド駒ヶ根店"],["m","岐阜県","Tecc LIFE SELECTイオンタウン大垣店"],["m","岐阜県","テックランド ピュア高山店"],["m","岐阜県","テックランド マーサ21店"],["m","岐阜県","テックランド 岐阜北方店"],["m","岐阜県","テックランド下呂店"],["m","岐阜県","テックランド中津川店"],["m","岐阜県","テックランド可児店"],["m","岐阜県","テックランド各務原店"],["m","岐阜県","テックランド岐阜本店"],["m","岐阜県","テックランド岐阜長良店"],["m","岐阜県","テックランド本巣店"],["m","岐阜県","テックランド瑞浪店"],["m","岐阜県","テックランド羽島店"],["m","静岡県","テックランド サンストリート浜北店"],["m","静岡県","テックランドイオン浜松西店"],["m","静岡県","テックランド伊東店"],["m","静岡県","テックランド修善寺店"],["m","静岡県","テックランド富士宮店"],["m","静岡県","テックランド富士店"],["m","静岡県","テックランド掛川店"],["m","静岡県","テックランド柿田川店"],["m","静岡県","テックランド沼津店"],["m","静岡県","テックランド浜松中央店"],["m","静岡県","テックランド浜松本店"],["m","静岡県","テックランド清水店"],["m","静岡県","テックランド磐田店"],["m","静岡県","テックランド藤枝店"],["m","静岡県","テックランド西伊豆店"],["m","静岡県","テックランド静岡国吉田店"],["m","静岡県","テックランド静岡店"],["m","愛知県","Tecc LIFE SELECT New一宮店"],["m","愛知県","YAMADA web.com千種センター店"],["m","愛知県","テックランド ららぽーと安城店"],["m","愛知県","テックランド アイ・モール三好店"],["m","愛知県","テックランド イオンモール豊川店"],["m","愛知県","テックランドNew小牧店"],["m","愛知県","テックランドNew春日井店"],["m","愛知県","テックランドNew野並店"],["m","愛知県","テックランドイオン名古屋東店"],["m","愛知県","テックランドヨシヅヤ名西店"],["m","愛知県","テックランド半田店"],["m","愛知県","テックランド名古屋本店"],["m","愛知県","テックランド守山店"],["m","愛知県","テックランド安城店"],["m","愛知県","テックランド岡崎本店"],["m","愛知県","テックランド常滑店"],["m","愛知県","テックランド幸田店"],["m","愛知県","テックランド新稲沢店"],["m","愛知県","テックランド日進店"],["m","愛知県","テックランド星ヶ丘店"],["m","愛知県","テックランド有松インター店"],["m","愛知県","テックランド東海店"],["m","愛知県","テックランド武豊店"],["m","愛知県","テックランド瀬戸店"],["m","愛知県","テックランド蒲郡店"],["m","愛知県","テックランド西尾店"],["m","愛知県","テックランド豊川店"],["m","愛知県","テックランド豊橋店"],["m","愛知県","テックランド豊田東新店"],["m","愛知県","テックランド長久手店"],["m","愛知県","テックランド高蔵寺店"],["m","愛知県","ヤマダアウトレット一宮店"],["m","愛知県","ヤマダアウトレット名古屋店"],["m","愛知県","家電住まいる館YAMADA知立店"],["m","三重県","Tecc LIFE SELECT そよら津桜橋店"],["m","三重県","テックランドNew松阪店"],["m","三重県","テックランドいなべ店"],["m","三重県","テックランドイオンモール桑名店"],["m","三重県","テックランド伊勢店"],["m","三重県","テックランド伊賀店"],["m","三重県","テックランド名張店"],["m","三重県","テックランド四日市店"],["m","三重県","テックランド多気店"],["m","三重県","テックランド桑名店"],["m","三重県","テックランド鈴鹿店"],["m","三重県","ヤマダアウトレットみえ朝日店"],["m","三重県","津店"],["m","滋賀県","YAMADA web.com 彦根店"],["m","滋賀県","テックランド坂本店"],["m","滋賀県","テックランド大津堅田店"],["m","滋賀県","テックランド東近江店"],["m","滋賀県","テックランド水口店"],["m","滋賀県","テックランド草津栗東店"],["m","滋賀県","テックランド近江店"],["m","滋賀県","テックランド長浜店"],["m","京都府","テックランド京丹後店"],["m","京都府","テックランド京都ファミリー店"],["m","京都府","テックランド京都伏見店"],["m","京都府","テックランド京都八幡店"],["m","京都府","テックランド京都吉祥院店"],["m","京都府","テックランド京都醍醐店"],["m","京都府","テックランド福知山店"],["m","京都府","テックランド舞鶴店"],["m","大阪府","LABI LIFE SELECT 千里"],["m","大阪府","LABI1 LIFE SELECT なんば"],["m","大阪府","Tecc LIFE SELECT 茨木目垣店"],["m","大阪府","YAMADA web.com 豊中店"],["m","大阪府","テックランド じゃんぼスクエア河内長野店"],["m","大阪府","テックランド ららぽーと堺店"],["m","大阪府","テックランド ららぽーと門真店"],["m","大阪府","テックランドNew寝屋川店"],["m","大阪府","テックランドそよら東岸和田店"],["m","大阪府","テックランドニトリモールNew枚方店"],["m","大阪府","テックランド今福東店"],["m","大阪府","テックランド和泉中央本店"],["m","大阪府","テックランド堺本店"],["m","大阪府","テックランド大阪りんくう店"],["m","大阪府","テックランド大阪住之江店"],["m","大阪府","テックランド大阪野田店"],["m","大阪府","テックランド東大阪新家店"],["m","大阪府","テックランド泉北堺インター店"],["m","大阪府","テックランド泉大津店"],["m","大阪府","テックランド羽曳野店"],["m","大阪府","テックランド門真店"],["m","大阪府","テックランド高槻大塚本店"],["m","大阪府","ヤマダアウトレット淀川店"],["m","大阪府","ヤマダアウトレット貝塚店"],["m","兵庫県","LABI三宮"],["m","兵庫県","Tecc LIFE SELECT 加古川本店"],["m","兵庫県","Tecc LIFE SELECT 姫路本店"],["m","兵庫県","Tecc LIFE SELECT 尼崎店"],["m","兵庫県","Tecc LIFE SELECT 神戸垂水店"],["m","兵庫県","Tecc LIFE SELECT 神戸本店"],["m","兵庫県","YAMADA web.com 神戸北店"],["m","兵庫県","テックランドNew淡路店"],["m","兵庫県","テックランドサンシャイン神戸店"],["m","兵庫県","テックランドムサシ姫路店"],["m","兵庫県","テックランド三木店"],["m","兵庫県","テックランド上郡店"],["m","兵庫県","テックランド加西店"],["m","兵庫県","テックランド北伊丹店"],["m","兵庫県","テックランド姫路店"],["m","兵庫県","テックランド宝塚店"],["m","兵庫県","テックランド山崎店"],["m","兵庫県","テックランド神戸和田岬店"],["m","兵庫県","テックランド竜野店"],["m","兵庫県","テックランド芦屋店"],["m","兵庫県","テックランド西宮甲子園店"],["m","兵庫県","テックランド西神戸店"],["m","兵庫県","テックランド豊岡店"],["m","兵庫県","テックランド赤穂店"],["m","兵庫県","テックランド逆瀬川店"],["m","兵庫県","ヤマダアウトレット垂水店"],["m","兵庫県","ヤマダアウトレット篠山店"],["m","奈良県","YAMADA web.com 奈良本店"],["m","奈良県","テックランド広陵店"],["m","奈良県","テックランド桜井店"],["m","奈良県","テックランド橿原店"],["m","奈良県","テックランド香芝店"],["m","和歌山県","YAMADA web.com 和歌山店"],["m","和歌山県","テックランド和歌山北店"],["m","和歌山県","テックランド和歌山岩出店"],["m","和歌山県","テックランド和歌山橋本店"],["m","和歌山県","テックランド田辺店"],["m","和歌山県","ヤマダアウトレット有田川店"],["m","鳥取県","テックランドNew米子店"],["m","鳥取県","テックランド倉吉店"],["m","鳥取県","テックランド境港店"],["m","鳥取県","テックランド鳥取店"],["m","鳥取県","テックランド鳥取東店"],["m","鳥取県","ヤマダアウトレット東伯店"],["m","島根県","テックランドNew出雲店"],["m","島根県","テックランド大田店"],["m","島根県","テックランド松江学園南店"],["m","島根県","テックランド松江店"],["m","島根県","テックランド江津店"],["m","島根県","テックランド浜田港町店"],["m","島根県","テックランド益田店"],["m","島根県","テックランド隠岐店"],["m","岡山県","YAMADA web.com 東岡山店"],["m","岡山県","テックランドNew岡南店"],["m","岡山県","テックランド井原店"],["m","岡山県","テックランド倉敷玉島店"],["m","岡山県","テックランド倉敷神田店"],["m","岡山県","テックランド児島店"],["m","岡山県","テックランド岡山下中野店"],["m","岡山県","テックランド岡山本店"],["m","岡山県","テックランド新見店"],["m","岡山県","テックランド津山店"],["m","岡山県","テックランド瀬戸内店"],["m","岡山県","テックランド玉野店"],["m","岡山県","テックランド総社店"],["m","岡山県","テックランド美作店"],["m","岡山県","テックランド赤磐店"],["m","岡山県","テックランド高梁店"],["m","岡山県","ヤマダアウトレット鴨方店"],["m","広島県","Tecc LIFE SELECT 福山店"],["m","広島県","テックランド 広島アルパーク店"],["m","広島県","テックランド三原店"],["m","広島県","テックランド世羅店"],["m","広島県","テックランド佐伯店"],["m","広島県","テックランド備後府中店"],["m","広島県","テックランド呉店"],["m","広島県","テックランド安芸坂店"],["m","広島県","テックランド安芸高田店"],["m","広島県","テックランド広島八木店"],["m","広島県","テックランド東広島店"],["m","広島県","テックランド福山北店"],["m","広島県","テックランド福山西店"],["m","広島県","ヤマダアウトレット熊野店"],["m","広島県","ヤマダデンキ広島本店"],["m","山口県","テックランドNew長門店"],["m","山口県","テックランドゆめシティ下関店"],["m","山口県","テックランド下関店"],["m","山口県","テックランド下関長府店"],["m","山口県","テックランド周南店"],["m","山口県","テックランド宇部中央店"],["m","山口県","テックランド宇部北店"],["m","山口県","テックランド宇部店"],["m","山口県","テックランド山口中央店"],["m","山口県","テックランド山口本店"],["m","山口県","テックランド岩国店"],["m","山口県","テックランド新南陽店"],["m","山口県","テックランド柳井店"],["m","山口県","テックランド萩店"],["m","山口県","テックランド防府店"],["m","山口県","ヤマダアウトレット宇部東店"],["m","山口県","ヤマダアウトレット玖珂店"],["m","徳島県","Tecc LIFE SELECT 徳島本店"],["m","徳島県","テックランドマルナカ徳島店"],["m","徳島県","テックランド徳島松茂店"],["m","徳島県","テックランド徳島藍住店"],["m","徳島県","テックランド鳴門店"],["m","徳島県","ヤマダアウトレット吉野川店"],["m","香川県","Tecc LIFE SELECT 高松春日本店"],["m","香川県","テックランドNew高松レインボー通り店"],["m","香川県","テックランド丸亀店"],["m","香川県","テックランド坂出店"],["m","香川県","テックランド東かがわ店"],["m","香川県","テックランド綾川店"],["m","香川県","テックランド観音寺店"],["m","香川県","テックランド高松鶴市店"],["m","香川県","ヤマダアウトレットさぬき長尾店"],["m","香川県","ヤマダアウトレット三豊店"],["m","愛媛県","YAMADA web.com松山問屋町店"],["m","愛媛県","テックランド今治店"],["m","愛媛県","テックランド大洲店"],["m","愛媛県","テックランド宇和島店"],["m","愛媛県","テックランド新居浜店"],["m","愛媛県","テックランド松山本店"],["m","愛媛県","テックランド西予店"],["m","愛媛県","ヤマダアウトレット西条店"],["m","高知県","Tecc LIFE SELECT 高知本店"],["m","高知県","テックランド宿毛店"],["m","高知県","テックランド高知佐川店"],["m","高知県","テックランド高知四万十店"],["m","高知県","テックランド高知土佐店"],["m","高知県","テックランド高知安芸店"],["m","高知県","テックランド高知店"],["m","高知県","テックランド高知旭店"],["m","高知県","テックランド高知須崎店"],["m","福岡県","Tecc LIFE SELECT福岡志免本店"],["m","福岡県","テックランド イオンモール筑紫野店"],["m","福岡県","テックランド イオン岡垣店"],["m","福岡県","テックランドNew久留米中央店"],["m","福岡県","テックランドNew甘木店"],["m","福岡県","テックランドNew筑紫野基山店"],["m","福岡県","テックランドうきは吉井店"],["m","福岡県","テックランドららぽーと福岡店"],["m","福岡県","テックランド久留米店"],["m","福岡県","テックランド八女店"],["m","福岡県","テックランド八幡西店"],["m","福岡県","テックランド北九州八幡店"],["m","福岡県","テックランド北九州小倉店"],["m","福岡県","テックランド博多本店"],["m","福岡県","テックランド城南店AV・生活館"],["m","福岡県","テックランド城南店デジタル館"],["m","福岡県","テックランド大牟田南店"],["m","福岡県","テックランド大牟田店"],["m","福岡県","テックランド宗像店"],["m","福岡県","テックランド小倉本店"],["m","福岡県","テックランド新宮店"],["m","福岡県","テックランド柳川店"],["m","福岡県","テックランド田川店"],["m","福岡県","テックランド直方店"],["m","福岡県","テックランド福岡春日店"],["m","福岡県","テックランド福岡西店"],["m","福岡県","テックランド福岡賀茂店"],["m","福岡県","テックランド福岡香椎店"],["m","福岡県","テックランド筑紫野店"],["m","福岡県","テックランド苅田店"],["m","福岡県","テックランド若松店"],["m","福岡県","テックランド行橋店"],["m","福岡県","テックランド門司店(モジテン)"],["m","福岡県","テックランド飯塚店"],["m","福岡県","ヤマダアウトレット福間店"],["m","佐賀県","テックランド New唐津店"],["m","佐賀県","テックランド上峰店"],["m","佐賀県","テックランド伊万里店"],["m","佐賀県","テックランド佐賀本店"],["m","佐賀県","テックランド多久店"],["m","佐賀県","テックランド鳥栖店"],["m","佐賀県","テックランド鹿島井手店"],["m","佐賀県","家電住まいる館×YAMADA web.com 佐賀南部バイパス店"],["m","長崎県","テックランド佐世保本店"],["m","長崎県","テックランド大村店"],["m","長崎県","テックランド島原店"],["m","長崎県","テックランド時津店"],["m","長崎県","テックランド諫早店"],["m","長崎県","テックランド長崎本店"],["m","熊本県","Tecc LIFE SELECT 熊本春日店"],["m","熊本県","テックランドNew八代インター店"],["m","熊本県","テックランド人吉店"],["m","熊本県","テックランド八代店"],["m","熊本県","テックランド天草店"],["m","熊本県","テックランド山鹿店"],["m","熊本県","テックランド御船店"],["m","熊本県","テックランド熊本本店"],["m","熊本県","テックランド玉名店"],["m","熊本県","テックランド菊池店"],["m","熊本県","テックランド菊陽店"],["m","熊本県","テックランド阿蘇店"],["m","熊本県","ヤマダアウトレット熊本南店"],["m","大分県","YAMADA web.com 大分本店"],["m","大分県","テックランド 大分わさだ店"],["m","大分県","テックランド三光店"],["m","大分県","テックランド中津店"],["m","大分県","テックランド別府駅前店"],["m","大分県","テックランド大分佐伯店"],["m","大分県","テックランド大分日田店"],["m","大分県","テックランド宇佐店"],["m","大分県","テックランド杵築店"],["m","大分県","テックランド臼杵店"],["m","大分県","テックランド豊後高田店"],["m","大分県","ヤマダアウトレット皆春店"],["m","宮崎県","テックランドえびの店"],["m","宮崎県","テックランド串間店"],["m","宮崎県","テックランド宮崎花ヶ島店"],["m","宮崎県","テックランド小林店"],["m","宮崎県","テックランド延岡店"],["m","宮崎県","テックランド恒久店"],["m","宮崎県","テックランド新宮崎本店PC館&家電館"],["m","宮崎県","テックランド日南店"],["m","宮崎県","テックランド日向店"],["m","宮崎県","テックランド西都店"],["m","宮崎県","テックランド都城店"],["m","宮崎県","テックランド高鍋店"],["m","鹿児島県","テックランドNew出水店"],["m","鹿児島県","テックランドNew加世田店"],["m","鹿児島県","テックランド伊佐店"],["m","鹿児島県","テックランド伊集院店"],["m","鹿児島県","テックランド国分店"],["m","鹿児島県","テックランド垂水店"],["m","鹿児島県","テックランド奄美店"],["m","鹿児島県","テックランド姶良店"],["m","鹿児島県","テックランド指宿店"],["m","鹿児島県","テックランド曽於末吉店"],["m","鹿児島県","テックランド枕崎店"],["m","鹿児島県","テックランド種子島店"],["m","鹿児島県","テックランド薩摩川内店"],["m","鹿児島県","テックランド谷山店"],["m","鹿児島県","テックランド阿久根店"],["m","鹿児島県","テックランド霧島店"],["m","鹿児島県","テックランド鹿児島中央ライカ店"],["m","鹿児島県","テックランド鹿児島北店"],["m","鹿児島県","テックランド鹿児島本店"],["m","鹿児島県","テックランド鹿屋店"],["m","沖縄県","YAMADA web.com 浦添店"],["m","沖縄県","テックランド てだこ浦西店"],["m","沖縄県","テックランドイオンタウン南城大里店"],["m","沖縄県","テックランド具志川店"],["m","沖縄県","テックランド名護店"],["m","沖縄県","テックランド宮古島店"],["m","沖縄県","テックランド豊見城店"],["m","沖縄県","テックランド那覇本店"]]</script>
+
 <script>
 "use strict";
 /* =========================================================================
@@ -430,13 +452,16 @@ const S = {
   history: { history: [] },
   campaigns: [],
   watchlist: { items: [] },
-  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [], visitEvents: [] },
+  stores: [],
+  store: { accounts: [], sims: [], lottery: {}, customCampaigns: [], services: DEFAULT_SERVICES.slice(), pat: "", campaignMeta: {}, carriers: null, customItems: [], visitEvents: [], visitStores: [] },
   meta: {},
   session: { amazon: false, bandai: false },
   ui: {
     q: "", cat: "すべて", priceRange: "all", sort: "model", expanded: {},
     lot: "open", lotKind: "all", service: null, carrier: null,
-    jan: null, janQuery: "", janResult: null, showPass: {}, linksUpdating: false
+    jan: null, janQuery: "", janResult: null, showPass: {}, linksUpdating: false,
+    visitStore: "", storeAddOpen: false, storeManage: false,
+    storeChain: "yodobashi", storePref: "", storeQ: ""
   }
 };
 
@@ -578,8 +603,18 @@ function applyBoot(b) {
     campaignMeta: st.campaignMeta || {},
     carriers: st.carriers || null,
     customItems: st.customItems || [],
-    visitEvents: Array.isArray(st.visitEvents) ? st.visitEvents : []
+    visitEvents: Array.isArray(st.visitEvents) ? st.visitEvents : [],
+    visitStores: Array.isArray(st.visitStores) ? st.visitStores.filter((n) => typeof n === "string" && n.trim()) : []
   };
+  // 店舗来店カレンダー: 実店舗カタログ（data/stores.json。アプリ版は bootstrap から）
+  const cat = (b.stores && Array.isArray(b.stores.stores)) ? b.stores.stores : (Array.isArray(b.stores) ? b.stores : []);
+  if (cat.length) S.stores = cat;
+  if (!S.store.visitStores.length) {
+    const local = loadVisitStoresLocal();
+    if (local.length) S.store.visitStores = local;
+  } else {
+    try { localStorage.setItem("rieki.visitStores", JSON.stringify(S.store.visitStores)); } catch (e) {}
+  }
   // 店舗来店カレンダー: アプリ版の保存領域にまだ無いキーのときは、WebView内の保存から復元する
   if (!S.store.visitEvents.length) {
     const local = loadVisitEventsLocal();
@@ -617,6 +652,8 @@ async function boot() {
   }
   if (!b) b = await demoBoot();
   applyBoot(b);
+  loadStoresInline();          // 同梱の店舗カタログ（data/stores.json と同じ内容）
+  loadStoresRemote();          // ブラウザ表示時は data/stores.json を直接読む
   setTimeout(refreshSessionStates, 0);
   render();
 }
@@ -1972,6 +2009,128 @@ function loadVisitEventsLocal() {
   } catch (e) { return []; }
 }
 
+/* ---- 店舗来店カレンダー: 登録店舗（マイ店舗）---- */
+function visitStores() { return Array.isArray(S.store.visitStores) ? S.store.visitStores : []; }
+function saveVisitStores() {
+  S.store.visitStores = visitStores();
+  saveStore("visitStores");                    // アプリ版（端末内の保存領域）
+  try { localStorage.setItem("rieki.visitStores", JSON.stringify(S.store.visitStores)); } catch (e) { console.warn(e); }
+}
+function loadVisitStoresLocal() {
+  try {
+    const raw = localStorage.getItem("rieki.visitStores");
+    const a = raw ? JSON.parse(raw) : null;
+    return Array.isArray(a) ? a.filter((n) => typeof n === "string" && n.trim()) : [];
+  } catch (e) { return []; }
+}
+
+/* ---- 実店舗カタログ（data/stores.json）---- */
+const VISIT_CHAINS = [
+  { id: "yodobashi", label: "ヨドバシ" },
+  { id: "bic", label: "ビックカメラ" },
+  { id: "yamada", label: "ヤマダ" },
+  { id: "other", label: "その他" }
+];
+function storeCatalog() { return Array.isArray(S.stores) ? S.stores : []; }
+function loadStoresInline() {
+  if (storeCatalog().length) return;
+  const el = document.getElementById("stores-json");
+  if (!el) return;
+  try {
+    const a = JSON.parse(el.textContent || "[]");
+    if (!Array.isArray(a) || !a.length) return;
+    const ch = { y: "yodobashi", b: "bic", m: "yamada" };
+    S.stores = a.map((r) => Array.isArray(r) ? { chain: ch[r[0]] || r[0], pref: r[1], name: r[2] } : r);
+  } catch (e) { console.warn("stores inline", e); }
+}
+function loadStoresRemote() {
+  if (storeCatalog().length) return Promise.resolve();
+  if (typeof fetch !== "function") return Promise.resolve();
+  return fetch("../data/stores.json", { cache: "no-store" })
+    .then((r) => r.json())
+    .then((d) => {
+      const a = d && Array.isArray(d.stores) ? d.stores : null;
+      if (!a || !a.length) return;
+      S.stores = a;
+      if ($("#ve-store-box")) refreshStoreBox();
+    })
+    .catch(() => {});
+}
+function refreshStoreBox() {
+  const box = $("#ve-store-box");
+  if (box) box.innerHTML = visitStoreBoxHTML();
+}
+function renderStoreList() {
+  const box = $("#ve-store-list");
+  if (box) box.innerHTML = storeResultsHTML();
+}
+function visitStoreBoxHTML() {
+  const list = visitStores();
+  const sel = S.ui.visitStore || "";
+  const manage = !!S.ui.storeManage;
+  const addOpen = !!S.ui.storeAddOpen;
+  const chips = list.map((n) => `
+    <span class="store-chip-wrap${n === sel ? " on" : ""}">
+      <button class="chip${n === sel ? " on" : ""}" data-act="pickStore" data-name="${esc(n)}">${esc(n)}</button>
+      ${manage ? `<button class="store-x" data-act="removeStore" data-name="${esc(n)}" aria-label="${esc(n)}を削除">×</button>` : ""}
+    </span>`).join("");
+  return `
+    ${list.length ? `<div class="store-chips">${chips}</div>` : `<div class="hintbox" style="margin-bottom:8px">まだ店舗が登録されていません。下の「＋ 店舗を追加」から、よく行くお店を登録してください。</div>`}
+    ${sel ? `<div class="tiny muted" style="margin:0 0 8px">「${esc(sel)}」で追加します</div>` : ""}
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      <button class="btn sm${addOpen ? "" : " primary"}" data-act="toggleStoreAdd">${addOpen ? "閉じる" : "＋ 店舗を追加"}</button>
+      ${list.length ? `<button class="link-btn" data-act="toggleStoreManage">${manage ? "整理を終える" : "店舗を整理"}</button>` : ""}
+    </div>
+    ${addOpen ? storeAddHTML() : ""}`;
+}
+function storeAddHTML() {
+  const chain = S.ui.storeChain || "yodobashi";
+  const chains = VISIT_CHAINS.map((c) => `<button class="chip${c.id === chain ? " on" : ""}" data-act="setStoreChain" data-chain="${c.id}">${esc(c.label)}</button>`).join("");
+  if (chain === "other") {
+    return `<div class="store-add">
+      <div class="chips">${chains}</div>
+      <input id="ve-store-other" placeholder="店舗名（例：エディオン 広島本店）" autocomplete="off">
+      <button class="btn wide primary" style="margin-top:8px" data-act="addStoreOther">この店舗を登録</button>
+    </div>`;
+  }
+  const prefs = [];
+  storeCatalog().forEach((s) => { if (s && s.chain === chain && s.pref && prefs.indexOf(s.pref) < 0) prefs.push(s.pref); });
+  const prefOpts = ['<option value="">すべての都道府県</option>'].concat(
+    prefs.map((p) => `<option value="${esc(p)}"${p === S.ui.storePref ? " selected" : ""}>${esc(p)}</option>`)
+  ).join("");
+  return `<div class="store-add">
+    <div class="chips">${chains}</div>
+    <div class="form-grid store-filter">
+      <select id="ve-store-pref">${prefOpts}</select>
+      <input id="ve-store-q" placeholder="店名で絞り込み（例：新宿）" value="${esc(S.ui.storeQ || "")}" autocomplete="off">
+    </div>
+    <div id="ve-store-list" class="store-list">${storeResultsHTML()}</div>
+  </div>`;
+}
+function storeResultsHTML() {
+  const chain = S.ui.storeChain || "yodobashi";
+  const pref = S.ui.storePref || "";
+  const q = String(S.ui.storeQ || "").trim();
+  if (!storeCatalog().length) {
+    return `<div class="hintbox" style="margin-top:8px">店舗リストを読み込めていません。通信できる場所で開き直すか、「その他」から自由入力してください。</div>`;
+  }
+  let arr = storeCatalog().filter((s) => s && s.chain === chain && s.name);
+  if (pref) arr = arr.filter((s) => s.pref === pref);
+  if (q) arr = arr.filter((s) => String(s.name).indexOf(q) >= 0);
+  if (!arr.length) return `<div class="hintbox" style="margin-top:8px">見つかりませんでした。キーワードを短くするか、「その他」で自由入力してください。</div>`;
+  const LIMIT = (chain === "yamada" && !pref && !q) ? 40 : 300;
+  const shown = arr.slice(0, LIMIT);
+  const reg = {};
+  visitStores().forEach((n) => { reg[n] = true; });
+  const rows = shown.map((s) => `<button class="store-item${reg[s.name] ? " added" : ""}" data-act="addStoreFromList" data-name="${esc(s.name)}">
+      <span class="nm">${esc(s.name)}</span>
+      <span class="pf">${esc(s.pref)}${reg[s.name] ? " ・登録済み" : ""}</span>
+    </button>`).join("");
+  const more = arr.length > shown.length ? `<div class="tiny muted" style="padding:6px 2px">ほか ${arr.length - shown.length} 店。都道府県かキーワードで絞り込んでください。</div>` : "";
+  const cnt = `<div class="tiny muted" style="padding:2px 2px 4px">${arr.length}店${pref ? "（" + esc(pref) + "）" : ""}</div>`;
+  return cnt + `<div class="store-rows">${rows}</div>` + more;
+}
+
 function renderMore() {
   if (S.ui.more === "calendar") { renderMoreCalendar(); return; }
   const today = todayStr();
@@ -1983,7 +2142,7 @@ function renderMore() {
       <span class="more-ic">${ICON_CAL}</span>
       <span class="more-main"><b>店舗来店カレンダー</b><span>${next
         ? "次の予定 " + esc(jpDateFull(next.date)) + " " + esc(next.title) + (upcoming.length > 1 ? " ほか" + (upcoming.length - 1) + "件" : "")
-        : "店舗まわりの予定を日付でメモ（カレンダー＋予定の追加・削除）"}</span></span>
+        : "登録店舗から1タップで来店予定を追加（カレンダー＋店舗登録）"}</span></span>
       <span class="caret">›</span>
     </button>
     <button class="more-card" data-act="soonFeature" data-key="hikari">
@@ -2058,6 +2217,15 @@ function renderMoreCalendar() {
 function openVisitDay(ds) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(ds || "")) ? ds : todayStr();
   S.ui.visitDay = date;
+  // シートを開くたびに店舗選択はリセット（登録店舗そのものは残る）
+  S.ui.visitStore = "";
+  S.ui.storeAddOpen = false;
+  S.ui.storeManage = false;
+  S.ui.storeChain = "yodobashi";
+  S.ui.storePref = "";
+  S.ui.storeQ = "";
+  loadStoresInline();
+  loadStoresRemote();
   const list = eventsOnDay(date);
   openSheet(`<div class="sheet-head"><h2>${esc(jpDateFull(date))} の予定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
@@ -2072,14 +2240,14 @@ function openVisitDay(ds) {
       <div class="form-row" style="margin-top:14px"><label>日付</label>
         <input type="date" id="ve-date" value="${esc(date)}">
       </div>
-      <div class="form-row"><label>店舗・タイトル</label>
-        <input id="ve-title" placeholder="買取一丁目 持ち込み など" autocomplete="off">
-        <div class="chips" style="margin-top:8px">
-          ${["買取一丁目", "買取商店", "森森買取", "携帯空間", "量販店"].map((n) => `<button class="chip" style="padding:5px 10px;font-size:11.5px" data-act="visitQuick" data-title="${esc(n)}">${esc(n)}</button>`).join("")}
-        </div>
+      <div class="form-row"><label>店舗</label>
+        <div id="ve-store-box">${visitStoreBoxHTML()}</div>
+      </div>
+      <div class="form-row"><label>補足タイトル（任意）</label>
+        <input id="ve-title" placeholder="機種受け取り / MNP手続き など" autocomplete="off">
       </div>
       <div class="form-row"><label>メモ（任意）</label>
-        <textarea id="ve-memo" placeholder="持ち物・予約時間・買取価格のメモなど"></textarea>
+        <textarea id="ve-memo" placeholder="予約時間・持ち物・担当者メモなど"></textarea>
       </div>
       <button class="btn primary wide" data-act="saveVisit">この日に追加する</button>
     </div>`);
@@ -2088,15 +2256,19 @@ function openVisitDay(ds) {
 function saveVisit() {
   const dateEl = $("#ve-date"), titleEl = $("#ve-title"), memoEl = $("#ve-memo");
   const date = (dateEl && dateEl.value) || "";
-  const title = ((titleEl && titleEl.value) || "").trim();
+  const store = S.ui.visitStore || "";
+  const supp = ((titleEl && titleEl.value) || "").trim();
   const memo = ((memoEl && memoEl.value) || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
-  if (!title) { toast("店舗・タイトルを入力してください"); return; }
-  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo }]);
+  if (!store && !supp) { toast("店舗を選ぶか、補足タイトルを入力してください"); return; }
+  const title = store ? (supp ? store + " " + supp : store) : supp;
+  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store }]);
   saveVisitEvents();
   S.ui.more = "calendar";
   S.ui.calY = Number(date.slice(0, 4));
   S.ui.calM = Number(date.slice(5, 7)) - 1;
+  S.ui.visitStore = "";
+  S.ui.storeAddOpen = false;
   closeSheet();
   renderMore();
   toast("予定を追加しました");
@@ -2285,9 +2457,67 @@ document.addEventListener("click", (e) => {
     }
     case "visitDay": openVisitDay(t.dataset.date); break;
     case "visitAdd": openVisitDay(t.dataset.date); break;
-    case "visitQuick": {
-      const el = $("#ve-title");
-      if (el) { el.value = t.dataset.title || ""; el.focus(); }
+    case "pickStore": {
+      S.ui.visitStore = t.dataset.name || "";
+      refreshStoreBox();
+      break;
+    }
+    case "toggleStoreAdd": {
+      S.ui.storeAddOpen = !S.ui.storeAddOpen;
+      if (S.ui.storeAddOpen && !S.ui.storeChain) S.ui.storeChain = "yodobashi";
+      refreshStoreBox();
+      if (S.ui.storeAddOpen) { const q = $("#ve-store-q"); if (q) setTimeout(() => q.focus(), 40); }
+      break;
+    }
+    case "setStoreChain": {
+      S.ui.storeChain = t.dataset.chain || "yodobashi";
+      S.ui.storePref = "";
+      S.ui.storeQ = "";
+      refreshStoreBox();
+      const q = $("#ve-store-q");
+      if (q) setTimeout(() => q.focus(), 40);
+      break;
+    }
+    case "toggleStoreManage": {
+      S.ui.storeManage = !S.ui.storeManage;
+      refreshStoreBox();
+      break;
+    }
+    case "removeStore": {
+      const name = t.dataset.name || "";
+      S.store.visitStores = visitStores().filter((n) => n !== name);
+      saveVisitStores();
+      if (S.ui.visitStore === name) S.ui.visitStore = "";
+      refreshStoreBox();
+      toast("店舗を削除しました");
+      break;
+    }
+    case "addStoreFromList": {
+      const name = t.dataset.name || "";
+      if (name && visitStores().indexOf(name) < 0) {
+        S.store.visitStores = visitStores().concat([name]);
+        saveVisitStores();
+      }
+      S.ui.visitStore = name;
+      S.ui.storeAddOpen = false;
+      S.ui.storeQ = "";
+      refreshStoreBox();
+      toast("「" + name + "」を登録しました");
+      break;
+    }
+    case "addStoreOther": {
+      const el = $("#ve-store-other");
+      const name = ((el && el.value) || "").trim();
+      if (!name) { toast("店舗名を入力してください"); break; }
+      if (visitStores().indexOf(name) < 0) {
+        S.store.visitStores = visitStores().concat([name]);
+        saveVisitStores();
+      }
+      S.ui.visitStore = name;
+      S.ui.storeAddOpen = false;
+      S.ui.storeQ = "";
+      refreshStoreBox();
+      toast("「" + name + "」を登録しました");
       break;
     }
     case "saveVisit": saveVisit(); break;
@@ -2427,6 +2657,14 @@ document.addEventListener("click", (e) => {
     case "closeSheet": closeSheet(); break;
     default: break;
   }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t && t.id === "ve-store-pref") { S.ui.storePref = t.value || ""; renderStoreList(); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t && t.id === "ve-store-q") { S.ui.storeQ = t.value || ""; renderStoreList(); }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 window.addEventListener("hashchange", () => {});

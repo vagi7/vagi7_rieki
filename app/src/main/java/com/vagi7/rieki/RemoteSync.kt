@@ -162,6 +162,8 @@ class RemoteSync(private val context: Context) {
             "data/profit-history.json" to "data/profit-history.json",
             "data/campaigns.json" to "data/campaigns.json",
             "data/watchlist.json" to "data/watchlist.json",
+            // v2.7: 店舗来店カレンダー用の実店舗リスト（ヨドバシ/ビック/ヤマダ）
+            "data/stores.json" to "data/stores.json",
             "data/profit-latest.png" to "data/profit-latest.png",
             // v2.5.5: 一覧画像の4分割（スマホ・ゲーム①・ゲーム②・家電）
             "data/profit-latest-smartphone.png" to "data/profit-latest-smartphone.png",
