@@ -1,7 +1,31 @@
 {
   "version": 1,
-  "updated_at": "2026-12-03T17:15:00+09:00",
+  "updated_at": "2026-12-04T08:35:00+09:00",
   "campaigns": [
+    {
+      "id": "amazon-B0GXCX46KQ",
+      "title": "ポケカ 30th カードセット ナエトル・ヒコザル・ポッチャマ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCX46KQ",
+      "note": "12/4 招待リクエスト済みを確認（Amazon.co.jp公式・新品・定価¥1,200／12か月間有効）。買い物かごの出品者はメディア王国¥1,950だが、他の出品者から新品を選ぶとAmazon.co.jp公式¥1,200の招待枠が出る",
+      "date": "2026-12-04",
+      "asin": "B0GXCX46KQ",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCX46KQ.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0GXCC7W7Q",
+      "title": "ポケカ 30th カードセット チコリータ・ヒノアラシ・ワニノコ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCC7W7Q",
+      "note": "12/4 招待リクエスト済みを確認（Amazon.co.jp公式・新品・定価¥1,200／12か月間有効）。他の出品者から新品を選ぶとAmazon.co.jp公式枠が出る",
+      "date": "2026-12-04",
+      "asin": "B0GXCC7W7Q",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCC7W7Q.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
     {
       "id": "amazon-B0GP928YDZ",
       "title": "ポケカ ストームエメラルダ BOX（¥6,006）",
@@ -77,6 +101,19 @@
       "result_date": "",
       "date": "2026-12-02",
       "image": "https://images-na.ssl-images-amazon.com/images/P/B0FX7X71KK.09.MZZZZZZZ.jpg"
+    },
+    {
+      "id": "preban-1000262408",
+      "title": "ワンピカ OP-18「神の支配」BOX【2次:2027年1月発送分】（¥5,760）",
+      "store": "プレバン",
+      "type": "抽選",
+      "url": "https://p-bandai.jp/item/item-1000262408/",
+      "note": "受付12/4 12:00〜12/10 23:00。当選発表12月中旬・発送2027年1月予定。1人1個。プレミアムバンダイで本商品を購入済みの人は応募対象外。支払はクレカ前払い／プレバンPay／ペイディ。12/4 08:20時点は開始前で申込ボタン無効",
+      "apply_start": "2026-12-04",
+      "apply_end": "2026-12-10",
+      "result_date": "",
+      "date": "2026-12-04",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0HFVPJF4Q.09.MZZZZZZZ.jpg"
     },
     {
       "id": "amazon-B0GXCRBL5J",
