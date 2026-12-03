@@ -449,6 +449,24 @@ function openUrl(url) {
   const r = bridge("openUrl", url);
   if (r === null) window.open(url, "_blank");
 }
+/* v2.5.5: 一覧画像の4分割（スマホ・ゲーム①・ゲーム②・家電） */
+const PROFIT_IMAGE_TABS = [["スマホ", "smartphone"], ["ゲーム①", "game1"], ["ゲーム②", "game2"], ["家電", "appliance"]];
+function profitImageUrl(key) {
+  return "https://raw.githubusercontent.com/vagi7/vagi7_rieki/main/data/profit-latest-" + key + ".png";
+}
+function profitImages() {
+  return PROFIT_IMAGE_TABS.map((t) => ({ label: t[0], key: t[1], url: profitImageUrl(t[1]) }));
+}
+/* ブラウザ表示（アプリ外）のときはリンク一覧を出す */
+function openProfitImageLinks(imgs) {
+  openSheet(`<div class="sheet-head"><h2>利益表の画像</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hintbox">アプリ版では4枚をタブで切り替えて拡大・保存できます（この画面はブラウザ表示用です）。</div>
+      <div class="stack" style="margin-top:10px">
+        ${imgs.map((im) => `<button class="btn wide" data-act="openUrl" data-url="${esc(im.url)}">${esc(im.label)}の画像を開く</button>`).join("")}
+      </div>
+    </div>`);
+}
 function saveStore(key) {
   try { bridge("setStore", key, JSON.stringify(S.store[key])); } catch (e) { console.warn(e); }
 }
@@ -1367,6 +1385,7 @@ function prefillLinksSims() {
     const ex = S.store.sims.filter((s) => s.number === k.number)[0];
     if (ex) {
       ex.carrier = "linksmate";
+      if (ex.deleted) { delete ex.deleted; delete ex.deletedAt; }
       if (!ex.label) ex.label = "グループ" + k.group;
       updated++;
       return;
@@ -1398,6 +1417,8 @@ window.RiekiWeb.onLinksImport = function (json) {
     const code = String(x.mnpCode || "").trim();
     const ex = S.store.sims.filter((s) => digits(s.number) === digits(num))[0];
     if (ex) {
+      // v2.5.5: 削除済みでもLinksMateにまだ居る回線なら復元して更新する（重複を作らない）
+      if (ex.deleted) { delete ex.deleted; delete ex.deletedAt; }
       // 自動で取れた項目（SIM種別・状態・MNP）だけ更新し、名義・端末・店舗・メモは残す
       if (x.simType) ex.simType = x.simType;
       if (x.status) ex.status = x.status;
@@ -1469,9 +1490,12 @@ function renderSims() {
   }
   if (!S.ui.carrier || !carriers.filter((c) => c.id === S.ui.carrier).length) S.ui.carrier = carriers[0].id;
   const simsAll = S.store.sims || [];
-  const sims = simsAll.filter((s) => s.carrier === S.ui.carrier)
+  const liveSims = simsAll.filter((s) => !s.deleted);
+  const sims = liveSims.filter((s) => s.carrier === S.ui.carrier)
     .sort((a, b) => simStatusRank(a) - simStatusRank(b));
   const active = sims.filter((s) => s.status !== "canceled").length;
+  const deleted = simsAll.filter((s) => s.deleted)
+    .sort((a, b) => String(b.deletedAt || "").localeCompare(String(a.deletedAt || "")));
   $("#view").innerHTML = `
     <div class="carrier-tabs">
       ${carriers.map((c) => {
@@ -1492,7 +1516,14 @@ function renderSims() {
         <button class="btn primary wide" data-act="linksFetch" ${S.ui.linksUpdating ? "disabled" : ""}>${S.ui.linksUpdating ? "⏳ 更新中です…" : (sims.length ? "🔄 Linksから回線情報を更新" : "⚡ LinksからSIM情報を取得")}</button>
       </div>` : ""}
     <button class="btn wide primary" style="margin-top:8px" data-act="addSim">＋ SIMを追加</button>
-    <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。</div>`;
+    ${deleted.length ? `<div class="card" style="margin-top:12px;padding:0">
+      <button class="between" style="width:100%;padding:11px 13px;background:none;border:0;text-align:left" data-act="toggleDeleted">
+        <span style="font-size:12.5px;font-weight:700">🗑️ 削除済みSIM（${deleted.length}件）</span>
+        <span class="small muted">${S.ui.deletedOpen ? "▲ 閉じる" : "▼ 開く"}</span>
+      </button>
+      ${S.ui.deletedOpen ? `<div style="border-top:1px solid var(--line)">${deleted.map(deletedSimRow).join("")}</div>` : ""}
+    </div>` : ""}
+    <div class="hintbox" style="margin-top:14px">☆＝契約中 / ✖＝解約済。タップで詳細・編集・MNP発行・キャリア切替ができます。削除したSIMは「🗑️ 削除済みSIM」から戻せます。</div>`;
 }
 function simMnpCode(s) { return String((s && (s.mnpCode || s.mnpNumber)) || "").trim(); }
 function simIsMnp(s) { return !!s && s.status !== "canceled" && (s.status === "mnp" || !!simMnpCode(s)); }
@@ -1508,10 +1539,11 @@ function simRow(s) {
   const code = simMnpCode(s);
   const days = daysSince(s.contractDate);
   const isLinks = s.carrier === "linksmate";
-  const titleTxt = isLinks ? (s.number || s.label || "SIM") : (s.label || "SIM");
-  const subParts = isLinks
-    ? [s.simType || "—", s.group ? "グループ" + s.group : ""].filter(Boolean)
-    : [s.number || "番号未登録", s.simType || "—", s.group ? "グループ" + s.group : ""].filter(Boolean);
+  // v2.5.5: 太字は電話番号（未登録ならラベル）。「グループ◯◯」はLinksMateのときだけ表示する。
+  const titleTxt = s.number || s.label || "SIM";
+  const subParts = [s.simType || "—"]
+    .concat(isLinks && s.group ? ["グループ" + s.group] : [])
+    .filter(Boolean);
   return `<article class="card" style="padding:0;margin-bottom:8px">
     <div class="sim-row ${mnp ? "mnp" : ""}" data-act="openSim" data-id="${esc(s.id)}">
       <span class="sim-mark ${mnp ? "mnp" : ""}">${mark}</span>
@@ -1530,7 +1562,7 @@ function openSimForm(simId, presetCarrier) {
     <div class="sheet-body">
       <div class="form-grid">
         <div class="form-row"><label>キャリア</label><select id="sf-carrier">${carriers.map((c) => `<option value="${esc(c.id)}" ${c.id === carrier ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
-        <div class="form-row"><label>ラベル</label><input id="sf-label" value="${esc(s ? s.label : "SIM" + (((S.store.sims || []).filter(x => x.carrier === carrier).length) + 1))}"></div>
+        <div class="form-row"><label>ラベル</label><input id="sf-label" value="${esc(s ? s.label : "SIM" + (((S.store.sims || []).filter(x => x.carrier === carrier && !x.deleted).length) + 1))}"></div>
       </div>
       <div class="form-row"><label>契約日（カレンダーから選択）</label><input type="date" id="sf-date" value="${esc(s ? s.contractDate : todayStr())}"></div>
       <div class="form-row"><label>電話番号</label><input id="sf-number" inputmode="tel" value="${esc(s ? s.number : "")}" placeholder="080-0000-0000"></div>
@@ -1599,14 +1631,57 @@ function saveSim(id) {
 }
 function deleteSim(id) {
   const s = (S.store.sims || []).filter((x) => x.id === id)[0];
-  confirmSheet("SIMを削除", (s ? (s.label + " / " + (s.number || "番号未登録")) : "") + " を削除します。契約履歴も端末内から消えます。", "doDeleteSim", id);
+  confirmSheet("SIMを削除", (s ? (s.label + " / " + (s.number || "番号未登録")) : "") + " を削除します。削除済みSIM一覧に残り、あとから復元できます。", "doDeleteSim", id);
 }
 function doDeleteSim(id) {
-  S.store.sims = S.store.sims.filter((s) => s.id !== id);
+  const s = (S.store.sims || []).filter((x) => x.id === id)[0];
+  if (s) {
+    // v2.5.5: すぐには消さず、ゴミ箱（削除済みSIM）に移す
+    s.deleted = true;
+    s.deletedAt = new Date().toISOString();
+    s.status = s.status || "active";
+  }
+  saveStore("sims");
+  closeSheet();
+  S.ui.deletedOpen = true;
+  render();
+  toast("削除しました（🗑️ 削除済みSIMから復元できます）");
+}
+function deletedSimRow(s) {
+  const when = String(s.deletedAt || "").slice(0, 10);
+  return `<div style="padding:10px 13px;border-bottom:1px solid var(--line)">
+    <div class="between" style="gap:8px">
+      <div style="min-width:0">
+        <b style="font-size:13px;display:block">${esc(s.number || s.label || "SIM")}</b>
+        <span class="small muted">${esc(carrierById(s.carrier).name)} ・ ${esc(s.simType || "—")}${when ? " ・ 削除 " + esc(when) : ""}</span>
+      </div>
+      <div class="row" style="gap:6px;flex:none">
+        <button class="btn sm" data-act="restoreSim" data-id="${esc(s.id)}">復元</button>
+        <button class="btn sm danger" data-act="purgeSim" data-id="${esc(s.id)}">完全削除</button>
+      </div>
+    </div>
+  </div>`;
+}
+function restoreSim(id) {
+  const s = (S.store.sims || []).filter((x) => x.id === id)[0];
+  if (!s) return;
+  delete s.deleted;
+  delete s.deletedAt;
+  saveStore("sims");
+  render();
+  toast("復元しました");
+}
+function purgeSim(id) {
+  const s = (S.store.sims || []).filter((x) => x.id === id)[0];
+  if (!s) return;
+  confirmSheet("完全に削除", (s.number || s.label || "SIM") + " を端末から完全に消します。元に戻せません。", "doPurgeSim", id);
+}
+function doPurgeSim(id) {
+  S.store.sims = (S.store.sims || []).filter((s) => s.id !== id);
   saveStore("sims");
   closeSheet();
   render();
-  toast("削除しました");
+  toast("完全に削除しました");
 }
 function openSwitchCarrier(id) {
   const s = S.store.sims.filter((x) => x.id === id)[0];
@@ -1626,6 +1701,11 @@ function doSwitchCarrier(id, to) {
   if (!s) return;
   const from = carrierById(s.carrier).name, target = carrierById(to).name;
   s.carrier = to;
+  // v2.5.5: LinksMate以外では「グループ◯◯」を出さないので、データ側も残さない
+  if (to !== "linksmate") {
+    delete s.group;
+    if (/^グループ\d*$/.test(s.label || "")) s.label = s.number || "SIM";
+  }
   s.contractDate = todayStr();
   s.status = "active";
   s.history = (s.history || []).concat([{ date: todayStr(), action: "キャリア切替（MNP） " + from + " → " + target }]);
@@ -1889,9 +1969,9 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "showImage": {
-      const url = "https://raw.githubusercontent.com/vagi7/vagi7_rieki/main/data/profit-latest.png";
-      const r = bridge("showImage", url);
-      if (r === null) openUrl(url);
+      const imgs = profitImages();
+      const r = bridge("showImages", JSON.stringify(imgs), 0);
+      if (r === null) openProfitImageLinks(imgs);
       break;
     }
     case "refresh": {
@@ -1937,6 +2017,10 @@ document.addEventListener("click", (e) => {
     }
     case "doDeleteAccount": doDeleteAccount(id); break;
     case "doDeleteSim": doDeleteSim(id); break;
+    case "toggleDeleted": S.ui.deletedOpen = !S.ui.deletedOpen; renderSims(); break;
+    case "restoreSim": restoreSim(id); break;
+    case "purgeSim": purgeSim(id); break;
+    case "doPurgeSim": doPurgeSim(id); break;
     case "cycleStatus": {
       const cur = statusOf(camp, accId);
       const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];

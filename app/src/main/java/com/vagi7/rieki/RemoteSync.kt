@@ -162,7 +162,12 @@ class RemoteSync(private val context: Context) {
             "data/profit-history.json" to "data/profit-history.json",
             "data/campaigns.json" to "data/campaigns.json",
             "data/watchlist.json" to "data/watchlist.json",
-            "data/profit-latest.png" to "data/profit-latest.png"
+            "data/profit-latest.png" to "data/profit-latest.png",
+            // v2.5.5: 一覧画像の4分割（スマホ・ゲーム①・ゲーム②・家電）
+            "data/profit-latest-smartphone.png" to "data/profit-latest-smartphone.png",
+            "data/profit-latest-game1.png" to "data/profit-latest-game1.png",
+            "data/profit-latest-game2.png" to "data/profit-latest-game2.png",
+            "data/profit-latest-appliance.png" to "data/profit-latest-appliance.png"
         )
     }
 }

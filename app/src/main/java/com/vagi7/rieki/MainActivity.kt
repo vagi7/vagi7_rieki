@@ -500,8 +500,18 @@ class MainActivity : ComponentActivity() {
     }
 
     fun launchImageViewer(url: String) {
+        launchImageViewer(url, "", 0)
+    }
+
+    /** v2.5.5: 4分割タブ付きビューア。imagesJson が空なら url の1枚表示（従来どおり）。 */
+    fun launchImageViewer(url: String, imagesJson: String, index: Int) {
         runOnUiThread {
-            startActivity(Intent(this, ImageViewerActivity::class.java).putExtra(ImageViewerActivity.EXTRA_URL, url))
+            startActivity(
+                Intent(this, ImageViewerActivity::class.java)
+                    .putExtra(ImageViewerActivity.EXTRA_URL, url)
+                    .putExtra(ImageViewerActivity.EXTRA_IMAGES, imagesJson)
+                    .putExtra(ImageViewerActivity.EXTRA_INDEX, index)
+            )
         }
     }
 
@@ -571,6 +581,10 @@ class RiekiBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun showImage(url: String) = activity.launchImageViewer(url)
+
+    /** v2.5.5: {"label","key","url"} の配列で4分割タブを開く。 */
+    @JavascriptInterface
+    fun showImages(imagesJson: String, index: Int) = activity.launchImageViewer("", imagesJson, index)
 
     @JavascriptInterface
     fun copyText(label: String, text: String) = activity.copyToClipboard(label, text)

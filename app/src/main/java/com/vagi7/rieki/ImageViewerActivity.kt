@@ -30,6 +30,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONArray
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
@@ -39,15 +40,28 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 利益表PNG（GitHub の data/profit-latest.png）をピンチズームで表示する。
- * 端末キャッシュ → assets → ネットワークの順で読む（オフラインでも開ける）。
+ * 利益表PNGをピンチズームで表示する。
+ *
+ * v2.5.5: 4分割版（スマホ / ゲーム① / ゲーム② / 家電）を上部の白黒タブで切り替えられる。
+ * 画像1枚だけを渡されたときは従来どおりタブなしで表示する（後方互換）。
+ * 端末キャッシュ（filesDir/data）→ assets → ネットワークの順で読む（オフラインでも開ける）。
  */
 class ImageViewerActivity : ComponentActivity() {
+
+    /** 1枚分の表示情報。key はキャッシュ名の suffix（空なら従来の profit-latest.png）。 */
+    private data class Img(val label: String, val url: String, val key: String)
 
     private lateinit var imageView: ZoomableImageView
     private lateinit var progress: ProgressBar
     private lateinit var errorView: TextView
     private lateinit var topBar: LinearLayout
+    private lateinit var tabRow: LinearLayout
+    private lateinit var content: FrameLayout
+    private var images: List<Img> = emptyList()
+    private var tabs: List<TextView> = emptyList()
+    private var current = 0
+    private var loadedIndex = -1
+    private var loadToken = 0
     private var sourceFile: File? = null
     private var saving = false
 
@@ -61,43 +75,28 @@ class ImageViewerActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
-        val url = intent.getStringExtra(EXTRA_URL) ?: ""
+        images = readImages()
+        current = intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, (images.size - 1).coerceAtLeast(0))
 
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        imageView = ZoomableImageView(this).apply {
-            layoutParams = FrameLayout.LayoutParams(-1, -1)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
         }
-        root.addView(imageView)
 
-        progress = ProgressBar(this).apply {
-            layoutParams = FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
-            indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
-        }
-        root.addView(progress)
-
-        errorView = TextView(this).apply {
-            text = "画像を読み込めませんでした"
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            visibility = TextView.GONE
-            layoutParams = FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
-        }
-        root.addView(errorView)
-
+        // ---- 上部バー（タイトル・保存・閉じる） ----
         topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#CC000000"))
             setPadding(dp(14), dp(10), dp(10), dp(10))
-            layoutParams = FrameLayout.LayoutParams(-1, -2, Gravity.TOP)
         }
-        topBar.addView(TextView(this).apply {
+        val title = TextView(this).apply {
             text = "本日の利益表"
             setTextColor(Color.WHITE)
             textSize = 15f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        })
+        }
+        topBar.addView(title)
         topBar.addView(TextView(this).apply {
             text = "ピンチで拡大"
             setTextColor(Color.parseColor("#CCFFFFFF"))
@@ -119,39 +118,159 @@ class ImageViewerActivity : ComponentActivity() {
             setPadding(dp(10), 0, dp(6), 0)
             setOnClickListener { finish() }
         })
-        root.addView(topBar)
+
+        // ---- 4分割タブ（2枚以上のときだけ） ----
+        tabRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), 0, dp(10), dp(10))
+        }
+        tabs = images.mapIndexed { i, img ->
+            TextView(this).apply {
+                text = img.label
+                textSize = 12.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(11), dp(6), dp(11), dp(6))
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                lp.setMargins(dp(2), 0, dp(2), 0)
+                layoutParams = lp
+                setOnClickListener { select(i) }
+            }
+        }
+        tabs.forEach { tabRow.addView(it) }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#111111"))
+            layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        header.addView(topBar)
+        if (tabs.size > 1) header.addView(tabRow)
+        root.addView(header)
+
+        // ---- 画像本体 ----
+        content = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+        }
+        imageView = ZoomableImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(-1, -1)
+        }
+        content.addView(imageView)
+
+        progress = ProgressBar(this).apply {
+            layoutParams = FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+            indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+        }
+        content.addView(progress)
+
+        errorView = TextView(this).apply {
+            text = "画像を読み込めませんでした"
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            visibility = TextView.GONE
+            layoutParams = FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+        }
+        content.addView(errorView)
+        root.addView(content)
 
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topBar.setPadding(dp(14), dp(10) + bars.top, dp(10), dp(10))
-            imageView.setPadding(0, 0, 0, bars.bottom)
+            header.setPadding(0, bars.top, 0, 0)
+            content.setPadding(0, 0, 0, bars.bottom)
             insets
         }
 
-        load(url)
+        updateTabs()
+        load(current, force = true)
     }
 
-    private fun load(url: String) {
-        val cached = File(File(filesDir, "data"), "profit-latest.png")
+    /** Intent から表示する画像リストを組み立てる。 */
+    private fun readImages(): List<Img> {
+        val json = intent.getStringExtra(EXTRA_IMAGES)
+        if (!json.isNullOrBlank()) {
+            val list = runCatching {
+                val arr = JSONArray(json)
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    val url = o.optString("url", "")
+                    val label = o.optString("label", "")
+                    val key = o.optString("key", "")
+                    if (label.isBlank()) null else Img(label, url, key)
+                }
+            }.getOrDefault(emptyList())
+            if (list.isNotEmpty()) return list
+        }
+        val url = intent.getStringExtra(EXTRA_URL) ?: ""
+        return listOf(Img("本日の利益表", url, ""))
+    }
+
+    private fun select(index: Int) {
+        if (index !in images.indices) return
+        current = index
+        updateTabs()
+        if (index == loadedIndex) return
+        load(index, force = true)
+    }
+
+    private fun updateTabs() {
+        tabs.forEachIndexed { i, tv ->
+            val on = i == current
+            tv.background = GradientDrawable().apply {
+                cornerRadius = dp(9).toFloat()
+                setColor(if (on) Color.WHITE else Color.parseColor("#1FFFFFFF"))
+                setStroke(dp(1), Color.parseColor(if (on) "#FFFFFF" else "#59FFFFFF"))
+            }
+            tv.setTextColor(if (on) Color.BLACK else Color.parseColor("#E6FFFFFF"))
+            tv.setTypeface(tv.typeface, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
+    }
+
+    private fun cacheName(img: Img): String =
+        if (img.key.isBlank()) "profit-latest.png" else "profit-latest-${img.key}.png"
+
+    private fun assetName(img: Img): String = "data/" + cacheName(img)
+
+    private fun load(index: Int, force: Boolean) {
+        val img = images.getOrNull(index) ?: return
+        if (!force && index == loadedIndex) return
+        val token = ++loadToken
+        sourceFile = null
+        progress.visibility = ProgressBar.VISIBLE
+        errorView.visibility = TextView.GONE
+        val cached = File(File(filesDir, "data"), cacheName(img))
+        val assetPath = assetName(img)
         Thread {
-            val bitmap: Bitmap? = when {
-                cached.isFile -> decode(cached).also { if (it != null) sourceFile = cached }
-                else -> {
-                    val fromAsset = runCatching {
-                        assets.open("data/profit-latest.png").use { BitmapFactory.decodeStream(it) }
-                    }.getOrNull()
-                    fromAsset ?: download(url)?.let { bytes ->
-                        cached.parentFile?.mkdirs()
-                        runCatching { cached.writeBytes(bytes) }
-                        decode(cached).also { if (it != null) sourceFile = cached }
-                    }
+            var bitmap: Bitmap? = null
+            var file: File? = null
+            if (cached.isFile) {
+                bitmap = decode(cached)
+                if (bitmap != null) file = cached
+            }
+            if (bitmap == null) {
+                bitmap = runCatching {
+                    assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+                }.getOrNull()
+                if (bitmap != null) file = null
+            }
+            if (bitmap == null) {
+                val bytes = download(img.url)
+                if (bytes != null) {
+                    cached.parentFile?.mkdirs()
+                    runCatching { cached.writeBytes(bytes) }
+                    bitmap = decode(cached)
+                    if (bitmap != null) file = cached
                 }
             }
+            val result = bitmap
             runOnUiThread {
+                if (token != loadToken) return@runOnUiThread
                 progress.visibility = ProgressBar.GONE
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap)
+                if (result != null) {
+                    sourceFile = file
+                    loadedIndex = index
+                    imageView.setImageBitmap(result)
                     imageView.resetZoom()
                 } else {
                     errorView.visibility = TextView.VISIBLE
@@ -165,7 +284,7 @@ class ImageViewerActivity : ComponentActivity() {
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, opts)
         var sample = 1
-        val maxSide = 2400
+        val maxSide = 4000
         while (opts.outWidth / sample > maxSide || opts.outHeight / sample > maxSide) sample *= 2
         BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
     }.getOrNull()
@@ -176,7 +295,7 @@ class ImageViewerActivity : ComponentActivity() {
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.connectTimeout = 8000
             conn.readTimeout = 20000
-            conn.setRequestProperty("User-Agent", "RiekiApp/2.0 (Android)")
+            conn.setRequestProperty("User-Agent", "RiekiApp/2.5 (Android)")
             try {
                 if (conn.responseCode in 200..299) conn.inputStream.use { it.readBytes() } else null
             } finally {
@@ -208,8 +327,9 @@ class ImageViewerActivity : ComponentActivity() {
             return
         }
         saving = true
+        val img = images.getOrNull(current)
         Thread {
-            val ok = runCatching { writeToGallery(bytes) }.getOrNull() == true
+            val ok = runCatching { writeToGallery(bytes, img) }.getOrNull() == true
             runOnUiThread {
                 saving = false
                 toast(if (ok) "画像を保存しました（Pictures/Rieki）" else "保存できませんでした")
@@ -231,8 +351,10 @@ class ImageViewerActivity : ComponentActivity() {
         }.getOrNull()
     }
 
-    private fun writeToGallery(bytes: ByteArray): Boolean {
-        val name = "rieki-profit-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.JAPAN).format(Date()) + ".png"
+    private fun writeToGallery(bytes: ByteArray, img: Img?): Boolean {
+        val suffix = if (img == null || img.key.isBlank()) "" else "-" + img.key
+        val name = "rieki-profit" + suffix + "-" +
+            SimpleDateFormat("yyyyMMdd-HHmmss", Locale.JAPAN).format(Date()) + ".png"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.Images.Media.DISPLAY_NAME, name)
@@ -263,6 +385,9 @@ class ImageViewerActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_URL = "url"
+        /** 4分割タブ用: [{"label":"スマホ","key":"smartphone","url":"https://…png"}, …] */
+        const val EXTRA_IMAGES = "images"
+        const val EXTRA_INDEX = "index"
     }
 }
 

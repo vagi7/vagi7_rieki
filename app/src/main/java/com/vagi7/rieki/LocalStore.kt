@@ -197,7 +197,11 @@ class LocalStore(private val context: Context) {
             "data/profit-history.json",
             "data/campaigns.json",
             "data/watchlist.json",
-            "data/profit-latest.png"
+            "data/profit-latest.png",
+            "data/profit-latest-smartphone.png",
+            "data/profit-latest-game1.png",
+            "data/profit-latest-game2.png",
+            "data/profit-latest-appliance.png"
         )
     }
 }

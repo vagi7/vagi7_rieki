@@ -49,13 +49,14 @@ gradle assembleDebug
 # 出力: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`versionCode 8` / `versionName 2.5.1` / `applicationId com.vagi7.rieki`（v1/v2と同じ署名なので上書き更新可）。
+`versionCode 12` / `versionName 2.5.5` / `applicationId com.vagi7.rieki`（v1/v2と同じ署名なので上書き更新可）。
 
 ## 毎朝のデータ更新
 
 `scripts/sync_app_data.py` が以下をまとめて行います（毎朝の利益表配信のあとに実行）。
 
 1. `downloads/profit-table-<日付>.png` → `data/profit-latest.png`（＋ `assets/`）
+1b. `downloads/profit-table-<日付>-{smartphone,game1,game2,appliance}.png` → `data/profit-latest-<key>.png`（＋ `assets/`）。アプリ「一覧画像」の4分割タブ用（v2.5.5）
 2. `data/profit-history/*.json` → `data/profit-history.json`（アプリの推移グラフ用）
 3. 最新スナップショット → `data/profit-latest.json`、`watchlist.json`、`campaigns.json`、`web/index.html` を `assets/` へ同期
 
