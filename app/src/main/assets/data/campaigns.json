@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-04T08:35:00+09:00",
+  "updated_at": "2026-12-04T11:34:00+09:00",
   "campaigns": [
     {
       "id": "amazon-B0GXCX46KQ",
@@ -294,6 +294,18 @@
       "asin": "B0GXCSGX8Y",
       "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCSGX8Y.09.MZZZZZZZ.jpg",
       "requested_by_pickle": true
+    },
+    {
+      "id": "edion-poke122501",
+      "title": "ポケカ 30th CELEBRATION ほか7種 再販抽選（エディオン・トレカキャピタル）",
+      "store": "エディオン",
+      "type": "抽選",
+      "url": "https://edion-cp.com/poke122501",
+      "note": "受付12/4 10:00〜12/6 23:59。結果12/24中（SMS）・購入12/25〜12/28指定店舗。各種エディオン会員＋SMS認証必須、1人1回（トレカキャピタルと重複応募無効）。※BOXはシュリンク外し渡し。30th CELEBRATION BOXはシュリンクなしでも買取最高¥15,800（定価¥7,200、+¥8,600/+119%）。",
+      "apply_start": "2026-12-04",
+      "apply_end": "2026-12-06",
+      "result_date": "2026-12-24",
+      "date": "2026-12-04"
     }
   ]
 }
