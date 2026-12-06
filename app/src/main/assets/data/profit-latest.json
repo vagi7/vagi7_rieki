@@ -263,10 +263,10 @@
       "spec": "BEE-S-KB6PA",
       "best_buyback": 58700,
       "best_buyback_shop": "買取商店",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 53980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 4720,
+      "rate": 8.74,
       "buyback": {
         "買取一丁目": 57000,
         "買取商店": 58700,
@@ -275,7 +275,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 53980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -290,10 +290,10 @@
       "spec": "BEE-S-KB6AA",
       "best_buyback": 81600,
       "best_buyback_shop": "買取wiki",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 69980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 11620,
+      "rate": 16.6,
       "buyback": {
         "買取一丁目": 81000,
         "買取商店": 81500,
@@ -302,7 +302,7 @@
         "買取wiki": 81600
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 69980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -344,10 +344,10 @@
       "spec": "HEG-S-KABAA",
       "best_buyback": 44900,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 47980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -3080,
+      "rate": -6.42,
       "buyback": {
         "買取一丁目": 44700,
         "買取商店": 44700,
@@ -356,9 +356,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 47980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 47980
       },
       "jan": "4902370548501",
       "shop_urls": {
@@ -371,10 +371,10 @@
       "spec": "HEG-S-KCAAA",
       "best_buyback": 45800,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 38980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 6820,
+      "rate": 17.5,
       "buyback": {
         "買取一丁目": 45500,
         "買取商店": null,
@@ -383,7 +383,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 38980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -398,10 +398,10 @@
       "spec": "HEG-S-KEAAA",
       "best_buyback": 45800,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 38980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 6820,
+      "rate": 17.5,
       "buyback": {
         "買取一丁目": 45500,
         "買取商店": null,
@@ -410,7 +410,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 38980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -425,10 +425,10 @@
       "spec": "HEG-S-KDAAA",
       "best_buyback": 45800,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 38980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 6820,
+      "rate": 17.5,
       "buyback": {
         "買取一丁目": 45500,
         "買取商店": null,
@@ -437,7 +437,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 38980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -452,10 +452,10 @@
       "spec": "HEG-S-RAAAA",
       "best_buyback": 45800,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 37980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 7820,
+      "rate": 20.59,
       "buyback": {
         "買取一丁目": 45500,
         "買取商店": 44600,
@@ -464,7 +464,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 37980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -479,10 +479,10 @@
       "spec": "HAD-S-KABAH",
       "best_buyback": 43500,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 42490,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 1010,
+      "rate": 2.38,
       "buyback": {
         "買取一丁目": 43300,
         "買取商店": 43300,
@@ -491,9 +491,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 42490,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 43980
       },
       "jan": "4902370550733",
       "shop_urls": {
@@ -506,10 +506,10 @@
       "spec": "HAD-S-KAAAH",
       "best_buyback": 43500,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 43980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -480,
+      "rate": -1.09,
       "buyback": {
         "買取一丁目": 43300,
         "買取商店": 43300,
@@ -518,7 +518,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 43980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -560,10 +560,10 @@
       "spec": "HDH-S-YAZAA",
       "best_buyback": 30000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 29980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 20,
+      "rate": 0.07,
       "buyback": {
         "買取一丁目": 29900,
         "買取商店": 29900,
@@ -572,9 +572,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 29980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 29980
       },
       "jan": "4902370542936",
       "shop_urls": {
@@ -587,10 +587,10 @@
       "spec": "HDH-S-BAZAA",
       "best_buyback": 29900,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 29980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -80,
+      "rate": -0.27,
       "buyback": {
         "買取一丁目": 29500,
         "買取商店": 29500,
@@ -599,9 +599,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 29980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 29980
       },
       "jan": "4902370542943",
       "shop_urls": {
@@ -641,10 +641,10 @@
       "spec": "HDH-S-BBZAA",
       "best_buyback": 30000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 29980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 20,
+      "rate": 0.07,
       "buyback": {
         "買取一丁目": 29900,
         "買取商店": 29900,
@@ -653,9 +653,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 29980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 29980
       },
       "jan": "4902370547672",
       "shop_urls": {
@@ -668,10 +668,10 @@
       "spec": "HDH-S-DAZAA",
       "best_buyback": 30600,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 22980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 7620,
+      "rate": 33.16,
       "buyback": {
         "買取一丁目": 30500,
         "買取商店": 29100,
@@ -680,7 +680,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 22980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -722,10 +722,10 @@
       "spec": "CFI-7000B01",
       "best_buyback": 240000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 137980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 102020,
+      "rate": 73.94,
       "buyback": {
         "買取一丁目": null,
         "買取商店": 239700,
@@ -734,7 +734,7 @@
         "買取wiki": 239800
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 137980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -749,10 +749,10 @@
       "spec": "CFI-2000A01",
       "best_buyback": 126700,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 97980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 28720,
+      "rate": 29.31,
       "buyback": {
         "買取一丁目": 126400,
         "買取商店": 126400,
@@ -761,7 +761,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 97980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -776,10 +776,10 @@
       "spec": "CFIJ-10018",
       "best_buyback": 129000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 107980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 21020,
+      "rate": 19.47,
       "buyback": {
         "買取一丁目": 128000,
         "買取商店": 128700,
@@ -788,7 +788,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 107980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -803,10 +803,10 @@
       "spec": "CFI-2000B01",
       "best_buyback": 118900,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 89980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 28920,
+      "rate": 32.14,
       "buyback": {
         "買取一丁目": 118600,
         "買取商店": 118600,
@@ -815,7 +815,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 89980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -830,10 +830,10 @@
       "spec": "CFIJ-10019",
       "best_buyback": 121200,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 99980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 21220,
+      "rate": 21.22,
       "buyback": {
         "買取一丁目": 120700,
         "買取商店": 120900,
@@ -842,7 +842,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 99980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -911,10 +911,10 @@
       "spec": "EP2-00708",
       "best_buyback": 117200,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 109980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 7220,
+      "rate": 6.56,
       "buyback": {
         "買取一丁目": 116800,
         "買取商店": 117000,
@@ -923,9 +923,9 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 109980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 109980
       },
       "jan": "4549576247038",
       "shop_urls": {
@@ -938,10 +938,10 @@
       "spec": "RRT-00015",
       "best_buyback": 126700,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 87980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 38720,
+      "rate": 44.01,
       "buyback": {
         "買取一丁目": 126300,
         "買取商店": 126500,
@@ -950,7 +950,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 87980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -992,10 +992,10 @@
       "spec": "EP2-10065",
       "best_buyback": 81000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 54900,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 26100,
+      "rate": 47.54,
       "buyback": {
         "買取一丁目": 80400,
         "買取商店": 80800,
@@ -1004,7 +1004,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 54900,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1019,10 +1019,10 @@
       "spec": "XXU-00015",
       "best_buyback": 89600,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 49970,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 39630,
+      "rate": 79.31,
       "buyback": {
         "買取一丁目": 89300,
         "買取商店": 89400,
@@ -1031,7 +1031,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 49970,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1100,10 +1100,10 @@
       "spec": "128GB",
       "best_buyback": 62000,
       "best_buyback_shop": "森森買取",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 69300,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -7300,
+      "rate": -10.53,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
@@ -1112,7 +1112,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 69300,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1151,10 +1151,10 @@
       "spec": "128GB",
       "best_buyback": 37400,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 49000,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -11600,
+      "rate": -23.67,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
@@ -1163,7 +1163,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 49000,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1175,10 +1175,10 @@
       "spec": "256GB",
       "best_buyback": 42900,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 58860,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -15960,
+      "rate": -27.12,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
@@ -1187,7 +1187,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 58860,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1199,10 +1199,10 @@
       "spec": "Steam直販",
       "best_buyback": 120500,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 167980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -47480,
+      "rate": -28.27,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
@@ -1211,7 +1211,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 167980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1223,10 +1223,10 @@
       "spec": "Steam直販",
       "best_buyback": 165300,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 167980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -2680,
+      "rate": -1.6,
       "buyback": {
         "買取一丁目": null,
         "買取商店": 164800,
@@ -1235,7 +1235,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 167980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1247,10 +1247,10 @@
       "spec": "Steam直販",
       "best_buyback": 138200,
       "best_buyback_shop": "携帯空間",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
+      "cheapest_retail": 137980,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": 220,
+      "rate": 0.16,
       "buyback": {
         "買取一丁目": null,
         "買取商店": 138000,
@@ -1259,7 +1259,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 137980,
         "ビック": null,
         "ヤマダ": null
       },
@@ -1288,6 +1288,33 @@
         "ヤマダ": 35640
       },
       "jan": "4548736162234"
+    },
+    {
+      "id": "x100vi",
+      "model": "FUJIFILM X100VI（日本語・英語版）",
+      "spec": "X100VI シルバー",
+      "best_buyback": 290300,
+      "best_buyback_shop": "買取一丁目",
+      "cheapest_retail": 315700,
+      "cheapest_retail_shop": "ヨドバシ",
+      "profit": -25400,
+      "rate": -8.05,
+      "buyback": {
+        "買取一丁目": 290300,
+        "買取商店": null,
+        "森森買取": null,
+        "携帯空間": null,
+        "買取wiki": null
+      },
+      "retail": {
+        "ヨドバシ": 315700,
+        "ビック": null,
+        "ヤマダ": null
+      },
+      "jan": "4547410554281",
+      "shop_urls": {
+        "買取一丁目": "https://www.1-chome.com/wineDetail/6454/6454"
+      }
     },
     {
       "id": "instax-mini13",
@@ -1464,33 +1491,6 @@
       "jan": "4549995635232",
       "shop_urls": {
         "買取一丁目": "https://www.1-chome.com/wineDetail/7470/7470"
-      }
-    },
-    {
-      "id": "x100vi",
-      "model": "FUJIFILM X100VI（日本語・英語版）",
-      "spec": "X100VI シルバー",
-      "best_buyback": 290300,
-      "best_buyback_shop": "買取一丁目",
-      "cheapest_retail": null,
-      "cheapest_retail_shop": null,
-      "profit": null,
-      "rate": null,
-      "buyback": {
-        "買取一丁目": 290300,
-        "買取商店": null,
-        "森森買取": null,
-        "携帯空間": null,
-        "買取wiki": null
-      },
-      "retail": {
-        "ヨドバシ": null,
-        "ビック": null,
-        "ヤマダ": null
-      },
-      "jan": "4547410554281",
-      "shop_urls": {
-        "買取一丁目": "https://www.1-chome.com/wineDetail/6454/6454"
       }
     }
   ]
