@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-06",
-  "captured_at": "2026-12-06T08:45:00+09:00",
+  "date": "2026-12-07",
+  "captured_at": "2026-12-07T08:35:00+09:00",
   "shops_retail": [
     "ヨドバシ",
     "ビック",
@@ -59,7 +59,7 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": null,
+        "ヨドバシ": 251790,
         "ビック": null,
         "ヤマダ": 239800
       },
@@ -243,7 +243,7 @@
       "buyback": {
         "買取一丁目": 54200,
         "買取商店": 54000,
-        "森森買取": 53500,
+        "森森買取": 53400,
         "携帯空間": 52200,
         "買取wiki": null
       },
@@ -275,8 +275,8 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 53980,
         "ビック": null,
+        "ヨドバシ": 53980,
         "ヤマダ": null
       },
       "jan": "4902370553031",
@@ -302,8 +302,8 @@
         "買取wiki": 81600
       },
       "retail": {
-        "ヨドバシ": 69980,
         "ビック": null,
+        "ヨドバシ": 69980,
         "ヤマダ": null
       },
       "jan": "4902370552683",
@@ -353,7 +353,7 @@
         "買取商店": 44700,
         "森森買取": 44900,
         "携帯空間": 44900,
-        "買取wiki": null
+        "買取wiki": 43800
       },
       "retail": {
         "ヨドバシ": 47980,
@@ -520,7 +520,7 @@
       "retail": {
         "ヨドバシ": 43980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 43980
       },
       "jan": "4902370551198",
       "shop_urls": {
@@ -531,16 +531,16 @@
       "id": "switch-lite-grey",
       "model": "Nintendo Switch Lite グレー",
       "spec": "HDH-S-GAZAA",
-      "best_buyback": 29900,
+      "best_buyback": 29800,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 29730,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 170,
-      "rate": 0.57,
+      "profit": 70,
+      "rate": 0.24,
       "buyback": {
         "買取一丁目": 29500,
         "買取商店": 29500,
-        "森森買取": 29900,
+        "森森買取": 29800,
         "携帯空間": 27000,
         "買取wiki": null
       },
@@ -585,16 +585,16 @@
       "id": "switch-lite-turquoise",
       "model": "Nintendo Switch Lite ターコイズ",
       "spec": "HDH-S-BAZAA",
-      "best_buyback": 29900,
+      "best_buyback": 29800,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 29980,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -80,
-      "rate": -0.27,
+      "profit": -180,
+      "rate": -0.6,
       "buyback": {
         "買取一丁目": 29500,
         "買取商店": 29500,
-        "森森買取": 29900,
+        "森森買取": 29800,
         "携帯空間": 27000,
         "買取wiki": null
       },
@@ -612,16 +612,16 @@
       "id": "switch-lite-coral",
       "model": "Nintendo Switch Lite コーラル",
       "spec": "HDH-S-PAZAA",
-      "best_buyback": 29900,
-      "best_buyback_shop": "森森買取",
+      "best_buyback": 29800,
+      "best_buyback_shop": "買取一丁目",
       "cheapest_retail": 29720,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 180,
-      "rate": 0.61,
+      "profit": 80,
+      "rate": 0.27,
       "buyback": {
         "買取一丁目": 29800,
         "買取商店": 29800,
-        "森森買取": 29900,
+        "森森買取": 29800,
         "携帯空間": 27800,
         "買取wiki": null
       },
@@ -747,16 +747,16 @@
       "id": "ps5-slim-disc",
       "model": "PlayStation 5 ディスク Slim",
       "spec": "CFI-2000A01",
-      "best_buyback": 126700,
-      "best_buyback_shop": "携帯空間",
+      "best_buyback": 127000,
+      "best_buyback_shop": "森森買取",
       "cheapest_retail": 97980,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 28720,
-      "rate": 29.31,
+      "profit": 29020,
+      "rate": 29.62,
       "buyback": {
         "買取一丁目": 126400,
         "買取商店": 126400,
-        "森森買取": 126600,
+        "森森買取": 127000,
         "携帯空間": 126700,
         "買取wiki": null
       },
@@ -801,16 +801,16 @@
       "id": "ps5-slim-digital",
       "model": "PlayStation 5 デジタル Slim",
       "spec": "CFI-2000B01",
-      "best_buyback": 118900,
-      "best_buyback_shop": "携帯空間",
+      "best_buyback": 119300,
+      "best_buyback_shop": "森森買取",
       "cheapest_retail": 89980,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 28920,
-      "rate": 32.14,
+      "profit": 29320,
+      "rate": 32.59,
       "buyback": {
         "買取一丁目": 118600,
         "買取商店": 118600,
-        "森森買取": 118800,
+        "森森買取": 119300,
         "携帯空間": 118900,
         "買取wiki": null
       },
@@ -829,7 +829,7 @@
       "model": "PlayStation 5 デジタル Slim ダブル",
       "spec": "CFIJ-10019",
       "best_buyback": 121200,
-      "best_buyback_shop": "携帯空間",
+      "best_buyback_shop": "森森買取",
       "cheapest_retail": 99980,
       "cheapest_retail_shop": "ヨドバシ",
       "profit": 21220,
@@ -837,7 +837,7 @@
       "buyback": {
         "買取一丁目": 120700,
         "買取商店": 120900,
-        "森森買取": 121000,
+        "森森買取": 121200,
         "携帯空間": 121200,
         "買取wiki": null
       },
@@ -909,16 +909,16 @@
       "id": "xbox-x-1tb",
       "model": "Xbox Series X 1TB",
       "spec": "EP2-00708",
-      "best_buyback": 117200,
-      "best_buyback_shop": "携帯空間",
+      "best_buyback": 117500,
+      "best_buyback_shop": "森森買取",
       "cheapest_retail": 109980,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 7220,
-      "rate": 6.56,
+      "profit": 7520,
+      "rate": 6.84,
       "buyback": {
         "買取一丁目": 116800,
         "買取商店": 117000,
-        "森森買取": 117000,
+        "森森買取": 117500,
         "携帯空間": 117200,
         "買取wiki": null
       },
@@ -935,24 +935,24 @@
     {
       "id": "xbox-x",
       "model": "Xbox Series X",
-      "spec": "RRT-00015",
-      "best_buyback": 126700,
-      "best_buyback_shop": "携帯空間",
-      "cheapest_retail": 87980,
+      "spec": "EP2-63835",
+      "best_buyback": 126900,
+      "best_buyback_shop": "森森買取",
+      "cheapest_retail": 117980,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": 38720,
-      "rate": 44.01,
+      "profit": 8920,
+      "rate": 7.56,
       "buyback": {
         "買取一丁目": 126300,
         "買取商店": 126500,
-        "森森買取": 126600,
+        "森森買取": 126900,
         "携帯空間": 126700,
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 87980,
+        "ヨドバシ": 117980,
         "ビック": null,
-        "ヤマダ": null
+        "ヤマダ": 117980
       },
       "jan": "4549576161617",
       "shop_urls": {
@@ -1211,8 +1211,8 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 167980,
         "ビック": null,
+        "ヨドバシ": 167980,
         "ヤマダ": null
       },
       "jan": "0814585022513"
@@ -1235,8 +1235,8 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 167980,
         "ビック": null,
+        "ヨドバシ": 167980,
         "ヤマダ": null
       },
       "jan": "0814585022308"
@@ -1259,8 +1259,8 @@
         "買取wiki": null
       },
       "retail": {
-        "ヨドバシ": 137980,
         "ビック": null,
+        "ヨドバシ": 137980,
         "ヤマダ": null
       },
       "jan": "0814585022254"
@@ -1269,23 +1269,23 @@
       "id": "wf1000xm6",
       "model": "SONY WF-1000XM6",
       "spec": "WF-1000XM6 B",
-      "best_buyback": 33200,
+      "best_buyback": 33000,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 34100,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -900,
-      "rate": -2.64,
+      "profit": -1100,
+      "rate": -3.23,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
-        "森森買取": 33200,
+        "森森買取": 33000,
         "携帯空間": null,
         "買取wiki": null
       },
       "retail": {
         "ヨドバシ": 34100,
         "ビック": null,
-        "ヤマダ": 35640
+        "ヤマダ": null
       },
       "jan": "4548736162234"
     },
@@ -1380,7 +1380,7 @@
       "buyback": {
         "買取一丁目": 50000,
         "買取商店": null,
-        "森森買取": 50000,
+        "森森買取": 49500,
         "携帯空間": null,
         "買取wiki": null
       },
@@ -1398,16 +1398,16 @@
       "id": "ehna0k",
       "model": "パナソニック ナノケア EH-NA0K",
       "spec": "EH-NA0K-K",
-      "best_buyback": 28100,
+      "best_buyback": 27900,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 34650,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -6550,
-      "rate": -18.9,
+      "profit": -6750,
+      "rate": -19.48,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
-        "森森買取": 28100,
+        "森森買取": 27900,
         "携帯空間": null,
         "買取wiki": null
       },
@@ -1446,16 +1446,16 @@
       "id": "jbl-flip7",
       "model": "JBL Flip 7",
       "spec": "JBLFLIP7BLK",
-      "best_buyback": 12500,
+      "best_buyback": 12000,
       "best_buyback_shop": "森森買取",
       "cheapest_retail": 16390,
       "cheapest_retail_shop": "ヨドバシ",
-      "profit": -3890,
-      "rate": -23.73,
+      "profit": -4390,
+      "rate": -26.78,
       "buyback": {
         "買取一丁目": null,
         "買取商店": null,
-        "森森買取": 12500,
+        "森森買取": 12000,
         "携帯空間": null,
         "買取wiki": null
       },
