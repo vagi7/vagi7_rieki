@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated_at": "2026-12-07",
+ "updated_at": "2026-12-08",
  "history": [
   {
    "date": "2026-12-02",
@@ -1919,6 +1919,347 @@
      "cheapest_retail": 16390,
      "profit": -4390,
      "rate": -26.78
+    },
+    "airpodspro3": {
+     "best_buyback": 30500,
+     "cheapest_retail": 42800,
+     "profit": -12300,
+     "rate": -28.74
+    }
+   }
+  },
+  {
+   "date": "2026-12-08",
+   "items": {
+    "ip18pro-256": {
+     "best_buyback": 211000,
+     "cheapest_retail": 219800,
+     "profit": -8800,
+     "rate": -4.0
+    },
+    "ip18promax-256": {
+     "best_buyback": 230000,
+     "cheapest_retail": 239800,
+     "profit": -9800,
+     "rate": -4.09
+    },
+    "ip17pro-256": {
+     "best_buyback": 178500,
+     "cheapest_retail": 204540,
+     "profit": -26040,
+     "rate": -12.73
+    },
+    "ip17promax-256": {
+     "best_buyback": 196500,
+     "cheapest_retail": 225540,
+     "profit": -29040,
+     "rate": -12.88
+    },
+    "ip17-256": {
+     "best_buyback": 144800,
+     "cheapest_retail": 159800,
+     "profit": -15000,
+     "rate": -9.39
+    },
+    "ip17e-256": {
+     "best_buyback": 116200,
+     "cheapest_retail": 124800,
+     "profit": -8600,
+     "rate": -6.89
+    },
+    "air-256": {
+     "best_buyback": 135000,
+     "cheapest_retail": 189800,
+     "profit": -54800,
+     "rate": -28.87
+    },
+    "ipduo-256": {
+     "best_buyback": 353000,
+     "cheapest_retail": 364800,
+     "profit": -11800,
+     "rate": -3.23
+    },
+    "switch2": {
+     "best_buyback": 54300,
+     "cheapest_retail": 59980,
+     "profit": -5680,
+     "rate": -9.47
+    },
+    "switch2-mk": {
+     "best_buyback": 58700,
+     "cheapest_retail": 53980,
+     "profit": 4720,
+     "rate": 8.74
+    },
+    "switch2-multi": {
+     "best_buyback": 81500,
+     "cheapest_retail": 69980,
+     "profit": 11520,
+     "rate": 16.46
+    },
+    "switch-oled-white": {
+     "best_buyback": 42300,
+     "cheapest_retail": 47980,
+     "profit": -5680,
+     "rate": -11.84
+    },
+    "switch-oled-neon": {
+     "best_buyback": 44900,
+     "cheapest_retail": 47980,
+     "profit": -3080,
+     "rate": -6.42
+    },
+    "switch-oled-splatoon": {
+     "best_buyback": 45800,
+     "cheapest_retail": 38980,
+     "profit": 6820,
+     "rate": 17.5
+    },
+    "switch-oled-scarlet": {
+     "best_buyback": 45800,
+     "cheapest_retail": 38980,
+     "profit": 6820,
+     "rate": 17.5
+    },
+    "switch-oled-zelda": {
+     "best_buyback": 45800,
+     "cheapest_retail": 38980,
+     "profit": 6820,
+     "rate": 17.5
+    },
+    "switch-oled-mario": {
+     "best_buyback": 45800,
+     "cheapest_retail": 37980,
+     "profit": 7820,
+     "rate": 20.59
+    },
+    "switch-neon": {
+     "best_buyback": 43500,
+     "cheapest_retail": 42490,
+     "profit": 1010,
+     "rate": 2.38
+    },
+    "switch-v2-grey": {
+     "best_buyback": 43500,
+     "cheapest_retail": 43980,
+     "profit": -480,
+     "rate": -1.09
+    },
+    "switch-lite-grey": {
+     "best_buyback": 29900,
+     "cheapest_retail": 29730,
+     "profit": 170,
+     "rate": 0.57
+    },
+    "switch-lite-yellow": {
+     "best_buyback": 30200,
+     "cheapest_retail": 29980,
+     "profit": 220,
+     "rate": 0.73
+    },
+    "switch-lite-turquoise": {
+     "best_buyback": 29900,
+     "cheapest_retail": 29980,
+     "profit": -80,
+     "rate": -0.27
+    },
+    "switch-lite-coral": {
+     "best_buyback": 29900,
+     "cheapest_retail": 29720,
+     "profit": 180,
+     "rate": 0.61
+    },
+    "switch-lite-blue": {
+     "best_buyback": 30200,
+     "cheapest_retail": 29980,
+     "profit": 220,
+     "rate": 0.73
+    },
+    "switch-lite-hyrule": {
+     "best_buyback": 30600,
+     "cheapest_retail": 22980,
+     "profit": 7620,
+     "rate": 33.16
+    },
+    "alarmo": {
+     "best_buyback": 10800,
+     "cheapest_retail": 12480,
+     "profit": -1680,
+     "rate": -13.46
+    },
+    "ps5-pro": {
+     "best_buyback": 241500,
+     "cheapest_retail": 137980,
+     "profit": 103520,
+     "rate": 75.03
+    },
+    "ps5-slim-disc": {
+     "best_buyback": 128000,
+     "cheapest_retail": 97980,
+     "profit": 30020,
+     "rate": 30.64
+    },
+    "ps5-slim-disc-double": {
+     "best_buyback": 129500,
+     "cheapest_retail": 107980,
+     "profit": 21520,
+     "rate": 19.93
+    },
+    "ps5-slim-digital": {
+     "best_buyback": 120600,
+     "cheapest_retail": 89980,
+     "profit": 30620,
+     "rate": 34.03
+    },
+    "ps5-slim-digital-double": {
+     "best_buyback": 122000,
+     "cheapest_retail": 99980,
+     "profit": 22020,
+     "rate": 22.02
+    },
+    "ps-portal": {
+     "best_buyback": 34600,
+     "cheapest_retail": 39680,
+     "profit": -5080,
+     "rate": -12.8
+    },
+    "ps5-disc-drive": {
+     "best_buyback": 9600,
+     "cheapest_retail": 11680,
+     "profit": -2080,
+     "rate": -17.81
+    },
+    "xbox-x-1tb": {
+     "best_buyback": 119000,
+     "cheapest_retail": 109980,
+     "profit": 9020,
+     "rate": 8.2
+    },
+    "xbox-x": {
+     "best_buyback": 127500,
+     "cheapest_retail": 117980,
+     "profit": 9520,
+     "rate": 8.07
+    },
+    "xbox-s-1tb": {
+     "best_buyback": 89700,
+     "cheapest_retail": 97479,
+     "profit": -7779,
+     "rate": -7.98
+    },
+    "xbox-s-512": {
+     "best_buyback": 81500,
+     "cheapest_retail": 54900,
+     "profit": 26600,
+     "rate": 48.45
+    },
+    "xbox-s-1tb-black": {
+     "best_buyback": 89700,
+     "cheapest_retail": 49970,
+     "profit": 39730,
+     "rate": 79.51
+    },
+    "quest3s-128": {
+     "best_buyback": 48500,
+     "cheapest_retail": 57000,
+     "profit": -8500,
+     "rate": -14.91
+    },
+    "quest3s-256": {
+     "best_buyback": 62500,
+     "cheapest_retail": 77000,
+     "profit": -14500,
+     "rate": -18.83
+    },
+    "quest3-128": {
+     "best_buyback": 62000,
+     "cheapest_retail": 69300,
+     "profit": -7300,
+     "rate": -10.53
+    },
+    "quest3-512": {
+     "best_buyback": 92600,
+     "cheapest_retail": 97185,
+     "profit": -4585,
+     "rate": -4.72
+    },
+    "pico4-128": {
+     "best_buyback": 37200,
+     "cheapest_retail": 49000,
+     "profit": -11800,
+     "rate": -24.08
+    },
+    "pico4-256": {
+     "best_buyback": 42700,
+     "cheapest_retail": 58860,
+     "profit": -16160,
+     "rate": -27.45
+    },
+    "steamdeck-oled-1tb-white": {
+     "best_buyback": 120500,
+     "cheapest_retail": 167980,
+     "profit": -47480,
+     "rate": -28.27
+    },
+    "steamdeck-oled-1tb": {
+     "best_buyback": 165300,
+     "cheapest_retail": 167980,
+     "profit": -2680,
+     "rate": -1.6
+    },
+    "steamdeck-oled-512": {
+     "best_buyback": 138400,
+     "cheapest_retail": 137980,
+     "profit": 420,
+     "rate": 0.3
+    },
+    "wf1000xm6": {
+     "best_buyback": 33000,
+     "cheapest_retail": 35640,
+     "profit": -2640,
+     "rate": -7.41
+    },
+    "x100vi": {
+     "best_buyback": 290300,
+     "cheapest_retail": 315700,
+     "profit": -25400,
+     "rate": -8.05
+    },
+    "instax-mini13": {
+     "best_buyback": 10800,
+     "cheapest_retail": 12100,
+     "profit": -1300,
+     "rate": -10.74
+    },
+    "wh1000xm6": {
+     "best_buyback": 50100,
+     "cheapest_retail": 59400,
+     "profit": -9300,
+     "rate": -15.66
+    },
+    "hotcook": {
+     "best_buyback": 27700,
+     "cheapest_retail": 32859,
+     "profit": -5159,
+     "rate": -15.7
+    },
+    "ehna0k": {
+     "best_buyback": 28200,
+     "cheapest_retail": 34650,
+     "profit": -6450,
+     "rate": -18.61
+    },
+    "ehnb70": {
+     "best_buyback": 32500,
+     "cheapest_retail": 40590,
+     "profit": -8090,
+     "rate": -19.93
+    },
+    "jbl-flip7": {
+     "best_buyback": 12400,
+     "cheapest_retail": 16390,
+     "profit": -3990,
+     "rate": -24.34
     },
     "airpodspro3": {
      "best_buyback": 30500,
