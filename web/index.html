@@ -2312,18 +2312,64 @@ function takeVisitLines(line) {
   if (m) return { val: visitCarShort(m[1]), rest: L.slice(0, m.index) + " " + L.slice(m.index + m[0].length) };
   return { val: "", rest: L };
 }
+function parseVisitValue(raw) {
+  const s = tidyVisitText(raw);
+  if (!s) return 0;
+  const parts = s.split(/[+＋、,]/);
+  let total = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i].trim();
+    if (!p) continue;
+    const m = p.match(/(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*(?:円|pt|ポイント|points?)?\s*(?:[×xX*＊]\s*(\d+)|(\d+)\s*(?:台|回|件|枚|本|個))?/i);
+    if (!m) continue;
+    const amt = parseVisitAmount(m[1]);
+    const mult = Number(m[2] || m[3] || 1) || 1;
+    total += amt * mult;
+  }
+  return total;
+}
+function eventProfitBreakdown(e) {
+  if (!e) return { storePt: 0, cash: 0, paypay: 0, total: 0 };
+  const storePt = parseVisitValue(e.points);
+  const cash = parseVisitValue(e.discount);
+  const paypay = parseVisitValue(e.paypay);
+  return { storePt: storePt, cash: cash, paypay: paypay, total: storePt + cash + paypay };
+}
+function sumVisitProfits(list) {
+  return (list || []).reduce((acc, e) => {
+    const p = eventProfitBreakdown(e);
+    acc.storePt += p.storePt;
+    acc.cash += p.cash;
+    acc.paypay += p.paypay;
+    acc.total += p.total;
+    return acc;
+  }, { storePt: 0, cash: 0, paypay: 0, total: 0 });
+}
+function takeVisitPayPay(line) {
+  const L = String(line || "");
+  const m = L.match(/(?:後日\s*)?(?:PayPay|ペイペイ|PP)\s*(?:ポイント|pt)?\s*[:：]?\s*(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|円)?/i)
+    || L.match(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|円)?\s*(?:PayPay|ペイペイ)/i);
+  if (!m) return { val: "", rest: L };
+  let num = Number(String(m[1]).replace(/,/g, ""));
+  if (m[2]) num = num * 10000;
+  if (!num) return { val: "", rest: L };
+  const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
+  const val = Math.round(num).toLocaleString("en-US") + "pt" + (mm.n > 1 ? " ×" + mm.n : "");
+  return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
+}
 function arrangeVisitText(text, cur) {
   const c = cur || {};
   const out = {
-    time: tidyVisitText(c.time), lines: tidyVisitText(c.lines),
-    points: tidyVisitText(c.points), discount: tidyVisitText(c.discount), memo: ""
+    lines: tidyVisitText(c.lines),
+    points: tidyVisitText(c.points), discount: tidyVisitText(c.discount),
+    paypay: tidyVisitText(c.paypay), memo: ""
   };
-  const pre = { time: out.time, lines: out.lines, points: out.points, discount: out.discount };
+  const pre = { lines: out.lines, points: out.points, discount: out.discount, paypay: out.paypay };
   const rest = [];
   String(text == null ? "" : text).replace(/\r/g, "").split("\n").forEach((raw) => {
     let line = cleanVisitLine(raw);
     if (!line) return;
-    if (!out.time) { const r = takeVisitTime(line); if (r.val) { out.time = r.val; line = r.rest; } }
+    if (!out.paypay) { const r = takeVisitPayPay(line); if (r.val) { out.paypay = r.val; line = r.rest; } }
     if (!out.points) { const r = takeVisitPoints(line); if (r.val) { out.points = r.val; line = r.rest; } }
     if (!out.discount) { const r = takeVisitDiscount(line); if (r.val) { out.discount = r.val; line = r.rest; } }
     if (!pre.lines) { const r = takeVisitLines(line); if (r.val) { out.lines = out.lines ? out.lines + " / " + r.val : r.val; line = r.rest; } }
@@ -2379,17 +2425,19 @@ function normVisitLines(raw) {
 function visitTagsHTML(e) {
   if (!e) return "";
   const t = [];
-  if (e.time) t.push(`<span class="vtag time">🕒 ${esc(e.time)}</span>`);
   if (e.lines) t.push(`<span class="vtag">📶 ${esc(e.lines)}</span>`);
-  if (e.points) t.push(`<span class="vtag">🎁 ${esc(e.points)}</span>`);
-  if (e.discount) t.push(`<span class="vtag">🏷️ 家電値引 ${esc(e.discount)}</span>`);
+  if (e.points) t.push(`<span class="vtag">🎁 量販店 ${esc(e.points)}</span>`);
+  if (e.discount) t.push(`<span class="vtag">💴 現金値引 ${esc(e.discount)}</span>`);
+  if (e.paypay) t.push(`<span class="vtag">🅿️ PayPay ${esc(e.paypay)}</span>`);
+  const p = eventProfitBreakdown(e);
+  if (p.total > 0) t.push(`<span class="vtag" style="font-weight:700;background:#111;color:#fff">💰 計 ${yen(p.total)}</span>`);
   if (!t.length) return "";
   return `<div class="vtags">${t.join("")}</div>`;
 }
 function arrangeVisitFields() {
   const memoEl = $("#ve-memo");
   if (!memoEl) return;
-  const els = { time: $("#ve-time"), lines: $("#ve-lines"), points: $("#ve-points"), discount: $("#ve-discount") };
+  const els = { lines: $("#ve-lines"), points: $("#ve-points"), discount: $("#ve-discount"), paypay: $("#ve-paypay") };
   const cur = {};
   Object.keys(els).forEach((k) => { cur[k] = els[k] ? String(els[k].value || "") : ""; });
   const before = String(memoEl.value || "");
@@ -2406,6 +2454,7 @@ function arrangeVisitFields() {
   });
   memoEl.value = res.memo;
   memoEl.dispatchEvent(new Event("input", { bubbles: true }));
+  updateVisitProfitPreview();
   if (!n && before === res.memo) toast("振り分ける内容が見つかりませんでした");
   else toast("✨ " + (n ? n + "項目を振り分けて" : "") + "メモを整えました");
 }
@@ -2649,6 +2698,7 @@ function renderMoreCalendar() {
     .sort((a, b) => (a.remindAt < b.remindAt ? -1 : a.remindAt > b.remindAt ? 1 : 0));
   const addDate = today.slice(0, 7) === key ? today : key + "-01";
   const totalRows = monthEvents.length + monthRems.length;
+  const monthProf = sumVisitProfits(monthEvents);
   $("#view").innerHTML = `
     <div class="row" style="margin:2px 0 10px">
       <button class="btn ghost" data-act="moreList">← その他</button>
@@ -2666,6 +2716,13 @@ function renderMoreCalendar() {
         ${cells.join("")}
       </div>
     </div>
+    ${monthProf.total > 0 ? `<div class="card" style="margin-top:10px;padding:10px 12px">
+      <div class="between" style="gap:8px">
+        <span class="small" style="font-weight:700">💰 ${m + 1}月の累計利益</span>
+        <b style="font-size:15px">${yen(monthProf.total)}</b>
+      </div>
+      <div class="tiny muted" style="margin-top:4px">量販店 ${monthProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(monthProf.cash)} ＋ PayPay ${monthProf.paypay.toLocaleString("en-US")}pt</div>
+    </div>` : ""}
     <div class="between" style="margin:12px 2px 8px">
       <span class="section-title" style="margin:0">この月の予定${totalRows ? "（" + totalRows + "件）" : ""}</span>
       <button class="btn sm" data-act="visitAdd" data-date="${addDate}">＋ 予定を追加</button>
@@ -2682,7 +2739,7 @@ function renderMoreCalendar() {
         <span class="visit-main"><b>${esc(evStoreName(e))}（${esc(ymdSlash(e.date))}来店）</b><span>${esc(remindLabel(e.remindMonths))}のリマインド：${esc(ymdSlash(e.remindAt))}${e.remindDismissed ? " ・確認済み" : ""}</span></span>
         <span class="caret muted">›</span>
       </div>`).join("") : `<div class="empty small">この月の予定はまだありません<br><span class="tiny">日付をタップすると予定を追加できます</span></div>`}
-    <div class="hintbox" style="margin-top:12px">予定は 🕒 時間・📶 回線・🎁 ポイント・🏷️ 家電値引 のバッジでひと目で分かります。🔔 の日は再来店の目安です。</div>`;
+    <div class="hintbox" style="margin-top:12px">量販店ポイント・現金値引き・後日PayPayポイントを入れると、その日の累計利益を自動で計算します。🔔 の日は再来店の目安です。</div>`;
 }
 
 function openVisitDay(ds) {
@@ -2701,9 +2758,17 @@ function openVisitDay(ds) {
   loadStoresInline();
   loadStoresRemote();
   const list = eventsOnDay(date);
+  const dayProf = sumVisitProfits(list);
   const remindChips = VISIT_REMIND_OPTS.map(([m, label]) => `<button class="chip${Number(S.ui.visitRemind) === m ? " on" : ""}" data-act="setVisitRemind" data-months="${m}">${esc(label)}</button>`).join("");
   openSheet(`<div class="sheet-head"><h2>${esc(jpDateFull(date))} の予定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
+      ${dayProf.total > 0 ? `<div class="card" style="padding:10px 12px;margin-bottom:10px;background:#f7f7f7">
+        <div class="between" style="gap:8px">
+          <span class="small" style="font-weight:700">💰 この日の累計利益</span>
+          <b style="font-size:16px">${yen(dayProf.total)}</b>
+        </div>
+        <div class="tiny muted" style="margin-top:4px">量販店 ${dayProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(dayProf.cash)} ＋ PayPay ${dayProf.paypay.toLocaleString("en-US")}pt</div>
+      </div>` : ""}
       ${list.length ? list.map((e) => `
         <article class="card" style="padding:11px 12px${editing && e.id === editing.id ? ";border-color:#111" : ""}">
           <div class="between" style="gap:8px">
@@ -2725,24 +2790,25 @@ function openVisitDay(ds) {
         <div id="ve-store-box">${visitStoreBoxHTML()}</div>
       </div>
       <div class="form-row"><label>補足タイトル（任意）</label>
-        <input id="ve-title" placeholder="機種受け取り / MNP手続き など" autocomplete="off" value="${esc(editing ? evSupp(editing) : "")}">
+        <input id="ve-title" autocomplete="off" value="${esc(editing ? evSupp(editing) : "")}">
       </div>
       <div class="form-row">
         <label>予定の内容（任意）</label>
         <div class="ve-fields">
-          <div class="form-row"><label>時間</label><input id="ve-time" placeholder="14:00" autocomplete="off" value="${esc(editing ? (editing.time || "") : "")}"></div>
-          <div class="form-row"><label>回線・案件</label><input id="ve-lines" placeholder="L→Y ×2" autocomplete="off" value="${esc(editing ? (editing.lines || "") : "")}"></div>
-          <div class="form-row"><label>ポイント</label><input id="ve-points" placeholder="20,000pt ×2" autocomplete="off" value="${esc(editing ? (editing.points || "") : "")}"></div>
-          <div class="form-row"><label>家電値引</label><input id="ve-discount" placeholder="¥33,000" autocomplete="off" value="${esc(editing ? (editing.discount || "") : "")}"></div>
+          <div class="form-row"><label>回線・案件</label><input id="ve-lines" autocomplete="off" value="${esc(editing ? (editing.lines || "") : "")}"></div>
+          <div class="form-row"><label>量販店ポイント</label><input id="ve-points" autocomplete="off" value="${esc(editing ? (editing.points || "") : "")}"></div>
+          <div class="form-row"><label>現金値引き</label><input id="ve-discount" autocomplete="off" value="${esc(editing ? (editing.discount || "") : "")}"></div>
+          <div class="form-row"><label>後日PayPayポイント</label><input id="ve-paypay" autocomplete="off" value="${esc(editing ? (editing.paypay || "") : "")}"></div>
         </div>
+        <div id="ve-profit-preview" class="tiny muted" style="margin-top:6px"></div>
         <div class="chips ve-quick">${["L→Y ×1", "L→Y ×2", "UQ ×1", "UQ ×2", "Y ×1", "Y ×2"].map((v) => `<button class="chip" data-act="pickVisitLines" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div>
       </div>
       <div class="form-row">
         <div class="ve-head"><label>メモ（任意）</label>
           <button class="btn ghost" data-act="arrangeVisit">✨ 整える</button>
         </div>
-        <textarea id="ve-memo" placeholder="14時 Y2回線 20000pt 2台 家電値引き33000 免許証持参">${esc(editing ? (editing.memo || "") : "")}</textarea>
-        <div class="tiny muted" style="margin-top:5px">「✨ 整える」で、時間・回線・ポイント・家電値引を空いている欄に自動で振り分け、残りを「・◯◯」の箇条書きにします。</div>
+        <textarea id="ve-memo">${esc(editing ? (editing.memo || "") : "")}</textarea>
+        <div class="tiny muted" style="margin-top:5px">「✨ 整える」で、回線・量販店ポイント・現金値引き・後日PayPayを空いている欄に自動で振り分け、残りを「・◯◯」の箇条書きにします。</div>
       </div>
       <div class="form-row"><label>アプリ内通知（再来店目安）</label>
         <div class="chips">${remindChips}</div>
@@ -2752,6 +2818,11 @@ function openVisitDay(ds) {
       ${editing ? `<button class="btn wide" style="margin-top:8px" data-act="cancelVisitEdit">キャンセル</button>` : ""}
     </div>`);
   enhanceClearInputs(document);
+  ["#ve-points", "#ve-discount", "#ve-paypay"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.addEventListener("input", updateVisitProfitPreview);
+  });
+  updateVisitProfitPreview();
   const dEl = $("#ve-date");
   if (dEl) dEl.addEventListener("change", updateRemindHint);
 }
@@ -2766,6 +2837,14 @@ function updateRemindHint() {
     : "通知は出しません";
 }
 
+function updateVisitProfitPreview() {
+  const el = $("#ve-profit-preview");
+  if (!el) return;
+  const fld = (sel) => { const f = $(sel); return f ? String(f.value || "") : ""; };
+  const cur = eventProfitBreakdown({ points: fld("#ve-points"), discount: fld("#ve-discount"), paypay: fld("#ve-paypay") });
+  if (cur.total <= 0) { el.innerHTML = ""; return; }
+  el.innerHTML = `💰 この入力の利益：<b>${yen(cur.total)}</b>（量販店 ${cur.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(cur.cash)} ＋ PayPay ${cur.paypay.toLocaleString("en-US")}pt）`;
+}
 function saveVisit() {
   const dateEl = $("#ve-date"), titleEl = $("#ve-title"), memoEl = $("#ve-memo");
   const date = (dateEl && dateEl.value) || "";
@@ -2773,10 +2852,10 @@ function saveVisit() {
   const supp = ((titleEl && titleEl.value) || "").trim();
   const memo = ((memoEl && memoEl.value) || "").replace(/\r/g, "").trim();
   const fld = (sel) => { const el = $(sel); return el ? String(el.value || "") : ""; };
-  const time = normVisitTime(fld("#ve-time"));
   const lines = normVisitLines(fld("#ve-lines"));
   const points = normVisitPoints(fld("#ve-points"));
   const discount = normVisitDiscount(fld("#ve-discount"));
+  const paypay = normVisitPoints(fld("#ve-paypay"));
   const rm = Number(S.ui.visitRemind || 0);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
   if (!store && !supp) { toast("店舗を選ぶか、補足タイトルを入力してください"); return; }
@@ -2787,7 +2866,7 @@ function saveVisit() {
   if (ex) {
     const keepDismissed = !!ex.remindDismissed && String(ex.remindAt || "") === remindAt;
     ex.date = date; ex.title = title; ex.memo = memo; ex.store = store; ex.supp = supp;
-    ex.time = time; ex.lines = lines; ex.points = points; ex.discount = discount;
+    ex.time = ""; ex.lines = lines; ex.points = points; ex.discount = discount; ex.paypay = paypay;
     ex.remindMonths = rm; ex.remindAt = remindAt; ex.remindDismissed = keepDismissed;
     S.ui.visitEdit = "";
     saveVisitEvents();
@@ -2802,7 +2881,7 @@ function saveVisit() {
     toast("予定を変更しました");
     return;
   }
-  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: time, lines: lines, points: points, discount: discount, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
+  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: "", lines: lines, points: points, discount: discount, paypay: paypay, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
   saveVisitEvents();
   S.ui.more = "calendar";
   S.ui.calY = Number(date.slice(0, 4));
