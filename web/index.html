@@ -364,10 +364,14 @@ nav{
 .vtag{display:inline-block;font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:.01em;border:1px solid #D6D6D0;background:#FAFAF8;color:#333;border-radius:6px;padding:1px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vtag.time{background:#111;border-color:#111;color:#fff}
 .vmem{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:4px;white-space:pre-wrap;word-break:break-word}
-.ve-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ve-fields{display:flex;flex-direction:column;gap:8px}
 .ve-fields .form-row{margin-bottom:0}
 .ve-fields label{font-size:11px;margin-bottom:3px}
 .ve-fields input{padding:9px 11px;font-size:13.5px;border-radius:10px}
+.ve-row{display:flex;align-items:center;gap:6px}
+.ve-row input.ve-amt{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.ve-row input.ve-mult{width:58px;flex:none;text-align:center;font-variant-numeric:tabular-nums}
+.ve-unit{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .ve-quick{margin:7px 0 0;gap:6px;padding-bottom:0}
 .ve-quick .chip{padding:5px 10px;font-size:11.5px}
 .ve-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
@@ -2434,23 +2438,56 @@ function visitTagsHTML(e) {
   if (!t.length) return "";
   return `<div class="vtags">${t.join("")}</div>`;
 }
+function splitVisitValMult(raw) {
+  const s = tidyVisitText(raw);
+  if (!s) return { val: "", mult: "" };
+  const m = s.match(/(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*(?:円|pt|ポイント|points?)?\s*(?:[×xX*＊]\s*(\d+)|(\d+)\s*(?:台|回線|回|件|枚|本|個))?/i);
+  if (!m) return { val: s, mult: "" };
+  const amt = parseVisitAmount(m[1]);
+  const mult = Number(m[2] || m[3] || 0);
+  return {
+    val: amt ? String(amt) : "",
+    mult: mult > 1 ? String(mult) : (mult === 1 ? "1" : "")
+  };
+}
+function joinVisitValMult(valRaw, multRaw, kind) {
+  const vs = tidyVisitText(valRaw);
+  if (!vs) return "";
+  const amt = parseVisitAmount(vs);
+  if (!amt) return vs;
+  const ms = tidyVisitText(multRaw).replace(/[^\d]/g, "");
+  const mult = Number(ms || 0);
+  const base = kind === "yen" ? ("¥" + amt.toLocaleString("en-US")) : (amt.toLocaleString("en-US") + "pt");
+  return mult > 1 ? (base + " ×" + mult + "回線") : base;
+}
 function arrangeVisitFields() {
   const memoEl = $("#ve-memo");
   if (!memoEl) return;
-  const els = { lines: $("#ve-lines"), points: $("#ve-points"), discount: $("#ve-discount"), paypay: $("#ve-paypay") };
-  const cur = {};
-  Object.keys(els).forEach((k) => { cur[k] = els[k] ? String(els[k].value || "") : ""; });
+  const cur = {
+    lines: $("#ve-lines") ? String($("#ve-lines").value || "") : "",
+    points: joinVisitValMult($("#ve-points") ? $("#ve-points").value : "", $("#ve-points-mult") ? $("#ve-points-mult").value : "", "pt"),
+    discount: joinVisitValMult($("#ve-discount") ? $("#ve-discount").value : "", $("#ve-discount-mult") ? $("#ve-discount-mult").value : "", "yen"),
+    paypay: joinVisitValMult($("#ve-paypay") ? $("#ve-paypay").value : "", $("#ve-paypay-mult") ? $("#ve-paypay-mult").value : "", "pt")
+  };
   const before = String(memoEl.value || "");
   const res = arrangeVisitText(before, cur);
   let n = 0;
-  Object.keys(els).forEach((k) => {
-    const el = els[k];
-    if (!el || !res[k] || res[k] === cur[k]) return;
-    el.value = res[k];
+  const applyLine = (el, val) => {
+    if (!el || !val || val === String(el.value || "")) return;
+    el.value = val;
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.classList.add("flash");
     setTimeout(() => el.classList.remove("flash"), 900);
     n++;
+  };
+  applyLine($("#ve-lines"), res.lines);
+  [["#ve-points", "#ve-points-mult", res.points, cur.points],
+   ["#ve-discount", "#ve-discount-mult", res.discount, cur.discount],
+   ["#ve-paypay", "#ve-paypay-mult", res.paypay, cur.paypay]].forEach(([vSel, mSel, nextVal, prevVal]) => {
+    if (!nextVal || nextVal === prevVal) return;
+    const sp = splitVisitValMult(nextVal);
+    applyLine($(vSel), sp.val);
+    if (sp.mult) applyLine($(mSel), sp.mult);
   });
   memoEl.value = res.memo;
   memoEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2796,9 +2833,30 @@ function openVisitDay(ds) {
         <label>予定の内容（任意）</label>
         <div class="ve-fields">
           <div class="form-row"><label>回線・案件</label><input id="ve-lines" autocomplete="off" value="${esc(editing ? (editing.lines || "") : "")}"></div>
-          <div class="form-row"><label>量販店ポイント</label><input id="ve-points" autocomplete="off" value="${esc(editing ? (editing.points || "") : "")}"></div>
-          <div class="form-row"><label>現金値引き</label><input id="ve-discount" autocomplete="off" value="${esc(editing ? (editing.discount || "") : "")}"></div>
-          <div class="form-row"><label>後日PayPayポイント</label><input id="ve-paypay" autocomplete="off" value="${esc(editing ? (editing.paypay || "") : "")}"></div>
+          <div class="form-row"><label>量販店ポイント</label>
+            <div class="ve-row">
+              <input id="ve-points" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.points).val : "")}">
+              <span class="ve-unit">pt ×</span>
+              <input id="ve-points-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.points).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
+          <div class="form-row"><label>現金値引き</label>
+            <div class="ve-row">
+              <input id="ve-discount" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.discount).val : "")}">
+              <span class="ve-unit">円 ×</span>
+              <input id="ve-discount-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.discount).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
+          <div class="form-row"><label>後日PayPayポイント</label>
+            <div class="ve-row">
+              <input id="ve-paypay" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.paypay).val : "")}">
+              <span class="ve-unit">pt ×</span>
+              <input id="ve-paypay-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.paypay).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
         </div>
         <div id="ve-profit-preview" class="tiny muted" style="margin-top:6px"></div>
         <div class="chips ve-quick">${["L→Y ×1", "L→Y ×2", "UQ ×1", "UQ ×2", "Y ×1", "Y ×2"].map((v) => `<button class="chip" data-act="pickVisitLines" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div>
@@ -2818,7 +2876,7 @@ function openVisitDay(ds) {
       ${editing ? `<button class="btn wide" style="margin-top:8px" data-act="cancelVisitEdit">キャンセル</button>` : ""}
     </div>`);
   enhanceClearInputs(document);
-  ["#ve-points", "#ve-discount", "#ve-paypay"].forEach((sel) => {
+  ["#ve-points", "#ve-points-mult", "#ve-discount", "#ve-discount-mult", "#ve-paypay", "#ve-paypay-mult"].forEach((sel) => {
     const el = $(sel);
     if (el) el.addEventListener("input", updateVisitProfitPreview);
   });
@@ -2841,7 +2899,11 @@ function updateVisitProfitPreview() {
   const el = $("#ve-profit-preview");
   if (!el) return;
   const fld = (sel) => { const f = $(sel); return f ? String(f.value || "") : ""; };
-  const cur = eventProfitBreakdown({ points: fld("#ve-points"), discount: fld("#ve-discount"), paypay: fld("#ve-paypay") });
+  const cur = eventProfitBreakdown({
+    points: joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt"),
+    discount: joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen"),
+    paypay: joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt")
+  });
   if (cur.total <= 0) { el.innerHTML = ""; return; }
   el.innerHTML = `💰 この入力の利益：<b>${yen(cur.total)}</b>（量販店 ${cur.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(cur.cash)} ＋ PayPay ${cur.paypay.toLocaleString("en-US")}pt）`;
 }
@@ -2853,9 +2915,9 @@ function saveVisit() {
   const memo = ((memoEl && memoEl.value) || "").replace(/\r/g, "").trim();
   const fld = (sel) => { const el = $(sel); return el ? String(el.value || "") : ""; };
   const lines = normVisitLines(fld("#ve-lines"));
-  const points = normVisitPoints(fld("#ve-points"));
-  const discount = normVisitDiscount(fld("#ve-discount"));
-  const paypay = normVisitPoints(fld("#ve-paypay"));
+  const points = joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt");
+  const discount = joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen");
+  const paypay = joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt");
   const rm = Number(S.ui.visitRemind || 0);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
   if (!store && !supp) { toast("店舗を選ぶか、補足タイトルを入力してください"); return; }
