@@ -2319,7 +2319,7 @@ function takeVisitLines(line) {
 function parseVisitValue(raw) {
   const s = tidyVisitText(raw);
   if (!s) return 0;
-  const parts = s.split(/[+＋、,]/);
+  const parts = s.split(/[+＋、]/);
   let total = 0;
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i].trim();
