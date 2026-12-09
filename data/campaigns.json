@@ -1,7 +1,133 @@
 {
   "version": 1,
-  "updated_at": "2026-12-09T08:35:00+09:00",
+  "updated_at": "2026-12-09T17:20:00+09:00",
   "campaigns": [
+    {
+      "id": "amazon-B0HB3JQ6P4",
+      "title": "ワンピカ Heroines Edition vol.2【EB-05】BOX（¥5,782）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0HB3JQ6P4",
+      "note": "12/9 17:10時点でAmazon.co.jp公式・新品・定価¥5,782の招待枠に「招待をリクエストする」が出ていたため、ピルクルが押して「招待がリクエストされました」表示を確認（12か月間有効・入荷時に招待メール）。買取最高¥9,200（LHUB・12/9時点、定価比 +¥3,418/+59%）で本命級。",
+      "date": "2026-12-09",
+      "asin": "B0HB3JQ6P4",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0HB3JQ6P4.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0FQB2BQHM",
+      "title": "ワンピカ 蒼海の七傑【OP-14】BOX（¥5,280）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0FQB2BQHM",
+      "note": "12/9 17:12時点でAmazon.co.jp公式・新品・定価¥5,280（通常価格¥10,800の51%OFF表示）の招待枠に「招待をリクエストする」が出ていたため、ピルクルが押して「招待がリクエストされました」表示を確認（12か月間有効）。買取最高¥8,000（買取ミライ・12/9時点、定価比 +¥2,720/+52%）。",
+      "date": "2026-12-09",
+      "asin": "B0FQB2BQHM",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0FQB2BQHM.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": true
+    },
+    {
+      "id": "amazon-B0GXCYMRGL",
+      "title": "ポケカ 30th カードセット フシギダネ・ヒトカゲ・ゼニガメ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCYMRGL",
+      "note": "12/9 17:15時点でAmazon.co.jp公式・新品・定価¥1,200の招待枠に「招待がリクエストされました」表示＝リクエスト済みを確認（ピルクルは今回押していない／12か月間有効）。他の出品者の新品（¥1,950〜¥2,780）から「他の出品者から新品」を開くとAmazon.co.jp公式¥1,200の招待枠が出る。これで30thカードセット9種すべて登録完了。",
+      "date": "2026-12-09",
+      "asin": "B0GXCYMRGL",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCYMRGL.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": false
+    },
+    {
+      "id": "amazon-B0GXCX36HP",
+      "title": "ポケカ 30th カードセット キモリ・アチャモ・ミズゴロウ（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCX36HP",
+      "note": "12/9 17:15時点でAmazon.co.jp公式・新品・定価¥1,200の招待枠に「招待がリクエストされました」表示＝リクエスト済みを確認（ピルクルは今回押していない／12か月間有効）。他の出品者の新品（¥1,950〜¥2,780）から「他の出品者から新品」を開くとAmazon.co.jp公式¥1,200の招待枠が出る。これで30thカードセット9種すべて登録完了。",
+      "date": "2026-12-09",
+      "asin": "B0GXCX36HP",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCX36HP.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": false
+    },
+    {
+      "id": "amazon-B0GXCTRZ8L",
+      "title": "ポケカ 30th カードセット サルノリ・ヒバニー・メッソン（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCTRZ8L",
+      "note": "12/9 17:15時点でAmazon.co.jp公式・新品・定価¥1,200の招待枠に「招待がリクエストされました」表示＝リクエスト済みを確認（ピルクルは今回押していない／12か月間有効）。他の出品者の新品（¥1,950〜¥2,780）から「他の出品者から新品」を開くとAmazon.co.jp公式¥1,200の招待枠が出る。これで30thカードセット9種すべて登録完了。",
+      "date": "2026-12-09",
+      "asin": "B0GXCTRZ8L",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCTRZ8L.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": false
+    },
+    {
+      "id": "amazon-B0GXCZ1VDC",
+      "title": "ポケカ 30th カードセット ツタージャ・ポカブ・ミジュマル（¥1,200）",
+      "store": "Amazon",
+      "type": "招待",
+      "url": "https://www.amazon.co.jp/dp/B0GXCZ1VDC",
+      "note": "12/9 17:15時点でAmazon.co.jp公式・新品・定価¥1,200の招待枠に「招待がリクエストされました」表示＝リクエスト済みを確認（ピルクルは今回押していない／12か月間有効）。他の出品者の新品（¥1,950〜¥2,780）から「他の出品者から新品」を開くとAmazon.co.jp公式¥1,200の招待枠が出る。これで30thカードセット9種すべて登録完了。",
+      "date": "2026-12-09",
+      "asin": "B0GXCZ1VDC",
+      "image": "https://images-na.ssl-images-amazon.com/images/P/B0GXCZ1VDC.09.MZZZZZZZ.jpg",
+      "requested_by_pickle": false
+    },
+    {
+      "title": "ポケカ 30th CELEBRATION BOX（¥7,200／トレカエース植田店）",
+      "store": "トレカエース",
+      "type": "抽選",
+      "id": "torekaace-ueda-30th-20261213",
+      "note": "受付12/8(火)09:00〜12/13(日)21:00。福島県いわき市・LivePocketで応募（本人確認書類＋会員登録・1人1点）、当選発表12/14予定・購入12/18〜12/20の店頭受取。定価¥7,200に対しBOX相場¥19,400（+¥12,200/+169%）で本命級。",
+      "apply_start": "2026-12-08",
+      "apply_end": "2026-12-13",
+      "result_date": "2026-12-14",
+      "date": "2026-12-09"
+    },
+    {
+      "title": "ポケカ ハドウシーカー・ストームエメラルダ・メガシンフォニア・ムニキスゼロ 再販抽選（トレカエース新取手店）",
+      "store": "トレカエース",
+      "type": "抽選",
+      "id": "torekaace-shintoride-4titles-20261213",
+      "note": "受付12/7(月)10:00〜12/13(日)22:00。茨城県取手市・LivePocket・店頭受取のみ（本人確認書類＋会員登録・1人1点）。4種から1種類を選んで応募、当選発表12/16夜〜・購入12/18〜12/20。価格はハドウシーカー¥6,000／ストームエメラルダ¥6,006／メガシンフォニア¥5,400／ムニキスゼロ¥5,400で、BOX相場はハドウ¥6,700（+¥700）・ストーム¥7,450（+¥1,444）・シンフォニア¥7,450前後・ムニキス¥7,200（+¥1,800）。",
+      "apply_start": "2026-12-07",
+      "apply_end": "2026-12-13",
+      "result_date": "2026-12-16",
+      "date": "2026-12-09"
+    },
+    {
+      "title": "ポケカ ハドウシーカー BOX（¥6,000／ブックエース坂東店）",
+      "store": "ブックエース",
+      "type": "抽選",
+      "id": "bookace-bando-hadou-20261213",
+      "note": "受付12/7(月)10:00〜12/13(日)21:00。茨城県坂東市・LivePocket・店頭受取のみ（本人確認書類＋Vポイントカード・1人1点）。当選発表12/16予定・購入12/18〜12/20。定価¥6,000に対しBOX買取は¥6,700前後（+¥700/+12%）で薄利。",
+      "apply_start": "2026-12-07",
+      "apply_end": "2026-12-13",
+      "result_date": "2026-12-16",
+      "date": "2026-12-09"
+    },
+    {
+      "title": "ポケカ ハドウシーカー BOX（¥6,000／トレカオーシャン 市川行徳店）",
+      "store": "トレカオーシャン",
+      "type": "抽選",
+      "id": "trakaocean-hadou-20261209",
+      "note": "受付12/6(日)15:34〜12/9(水)23:59（本日締切）。千葉県市川市行徳・LivePocketで応募し、店X(@trakaocean)のフォロー＋告知のリポストも必要（1人1回・代理購入不可・本人確認）。当選発表12/10(木)メール・購入12/13の店頭のみ。定価¥6,000に対しBOX買取は¥6,700前後（+¥700/+12%）で薄利だが、松戸から近い市川の店頭受取。",
+      "apply_start": "2026-12-06",
+      "apply_end": "2026-12-09",
+      "result_date": "2026-12-10",
+      "date": "2026-12-09"
+    },
+    {
+      "title": "ポケカ ハドウシーカー BOX（¥6,000／北国書林 辰口店）",
+      "store": "北国書林",
+      "type": "抽選",
+      "id": "kitaguni-tatsunokuchi-hadou-20261210",
+      "note": "受付12/6(日)00:00〜12/10(木)00:00（実質本日12/9中）。Webフォーム応募・1人1BOXまでで、氏名・電話番号・生年月日を正確に入れないと結果を確認できない。受取方法は応募ページで要確認。定価¥6,000に対しBOX買取は¥6,700前後（+¥700/+12%）で薄利。",
+      "apply_start": "2026-12-06",
+      "apply_end": "2026-12-10",
+      "date": "2026-12-09"
+    },
     {
       "id": "gangu-stellamiracle-20261209",
       "title": "ポケカ デッキビルドBOX ステラミラクル（¥4,200／ガンギHOBBYSHOP）",
@@ -223,10 +349,11 @@
       "store": "ONE PIECEカードゲーム公式ショップ・デクスタ",
       "type": "抽選",
       "url": "https://bandainamco-am.co.jp/official_shop/onepiece-cardgame/index.html",
-      "note": "受付12/9(水)10:00〜12/13(日)23:59（予告情報・公式告知で要確認）。お一人様1回・1店舗のみ（複数店舗の応募は不可）。抽選販売日は12/19(土)〜12/20(日)で店舗により異なり、購入時に購入チケット画面・申込時の会員情報・本人確認書類を照合（顔認証を導入）。期間中はST-37・ST-38も当選者のみ販売。ナムコパークスの会員登録＋バンダイナムコIDが必要。定価¥5,760。",
+      "note": "受付12/9(水)10:00〜12/13(日)23:59（ナムコパークス/クロスストアの各店チケットページで受付中を確認）。お一人様1回・1店舗のみ（複数店舗の応募は不可）。抽選販売日は12/19(土)〜12/20(日)で店舗により異なり、当選発表12/16(水)17:00（当選者のみメール・マイページの入場チケット一覧）。購入時に購入チケット画面＋申込時の会員情報＋本人確認書類（マイナンバーカードかパスポート）を照合し、顔認証も実施。1人1BOXまで・BOXはレジでテープカット。期間中はST-37・ST-38も当選者のみ販売（在庫限り）。ナムコパークスの会員登録＋バンダイナムコIDが必要。定価¥5,760に対し買取最高¥9,200（LHUB・12/9、+¥3,440/+60%）。",
       "apply_start": "2026-12-09",
       "apply_end": "2026-12-13",
-      "date": "2026-12-08"
+      "date": "2026-12-08",
+      "result_date": "2026-12-16"
     },
     {
       "id": "bunshodo-southosawa-30th-20261213",
