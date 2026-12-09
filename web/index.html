@@ -505,7 +505,7 @@ const S = {
   session: { amazon: false, bandai: false },
   ui: {
     q: "", cat: "すべて", priceRange: "all", sort: "model", expanded: {},
-    lot: "open", lotKind: "all", service: null, carrier: null,
+    lot: "open", lotKind: "all", lotDeletedOpen: false, service: null, carrier: null,
     jan: null, janQuery: "", janResult: null, showPass: {}, linksUpdating: false,
     visitStore: "", storeAddOpen: false, storeManage: false,
     storeChain: "yodobashi", storePref: "", storeQ: "",
@@ -1242,6 +1242,7 @@ function renderLottery() {
   const subs = LOT_SUBS;
   const kinds = [["all", "すべて"], ["lottery", "抽選"], ["invite", "招待"]];
   const groups = lotteryGroups(S.ui.lotKind);
+  const deleted = deletedCampaigns();
   $("#view").innerHTML = `
     <div class="carrier-tabs" style="margin-bottom:8px">
       ${kinds.map((k) => `<button class="ctab ${S.ui.lotKind === k[0] ? "on" : ""}" data-act="lotKind" data-kind="${k[0]}"><span>${k[1]}</span></button>`).join("")}
@@ -1251,7 +1252,14 @@ function renderLottery() {
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
       <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
-    <div id="lot-list" class="swipe-area">${lotteryListHTML(S.ui.lot)}</div>`;
+    <div id="lot-list" class="swipe-area">${lotteryListHTML(S.ui.lot)}</div>
+    ${deleted.length ? `<div class="card" style="margin-top:12px;padding:0">
+      <button class="between" style="width:100%;padding:11px 13px;background:none;border:0;text-align:left" data-act="toggleDeletedCamp">
+        <span style="font-size:12.5px;font-weight:700">🗑️ 削除済みの抽選・招待（${deleted.length}件）</span>
+        <span class="small muted">${S.ui.lotDeletedOpen ? "▲ 閉じる" : "▼ 開く"}</span>
+      </button>
+      ${S.ui.lotDeletedOpen ? `<div style="border-top:1px solid var(--line)">${deleted.map(deletedCampRow).join("")}</div>` : ""}
+    </div>` : ""}`;
   // 指で左右にスワイプして 開催中→結果待ち→過去 を切り替える（種別チップの絞り込みはそのまま）
   mountSwipe($("#lot-list"), {
     items: LOT_SUBS.map((s) => s[0]),
@@ -1262,6 +1270,7 @@ function renderLottery() {
 }
 function lotteryGroups(kind) {
   const filtered = allCampaigns().filter((c) => {
+    if (campMeta(c.id).deleted) return false;
     if (kind === "lottery") return c.type === "抽選";
     if (kind === "invite") return c.type === "招待";
     return true;
@@ -1269,6 +1278,25 @@ function lotteryGroups(kind) {
   const groups = { open: [], waiting: [], past: [] };
   filtered.forEach((c) => { groups[campGroup(c)].push(c); });
   return groups;
+}
+function deletedCampaigns() {
+  return allCampaigns().filter((c) => !!campMeta(c.id).deleted);
+}
+function deletedCampRow(c) {
+  const m = campMeta(c.id);
+  const when = String(m.deletedAt || "").slice(0, 10);
+  return `<div style="padding:10px 13px;border-bottom:1px solid var(--line)">
+    <div class="between" style="gap:8px">
+      <div style="min-width:0">
+        <b style="font-size:13px;display:block">${esc(c.title)}</b>
+        <span class="small muted">${esc(c.store || "その他")} ・ ${esc(c.type || "抽選")}${when ? " ・ 削除 " + esc(when) : ""}</span>
+      </div>
+      <div class="row" style="gap:6px;flex:none">
+        <button class="btn sm" data-act="restoreCamp" data-camp="${esc(c.id)}">復元</button>
+        ${c.local ? `<button class="btn sm danger" data-act="purgeCamp" data-camp="${esc(c.id)}">完全削除</button>` : ""}
+      </div>
+    </div>
+  </div>`;
 }
 function lotteryListHTML(lot) {
   const list = lotteryGroups(S.ui.lotKind)[lot] || [];
@@ -1312,7 +1340,7 @@ function campCard(c) {
       ${isSingleAccountService(c.store) ? `<span></span>` : `<a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>`}
       <span class="row" style="gap:6px">
         <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">期間を編集</button>
-        ${c.local ? `<button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>` : ""}
+        <button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>
       </span>
     </div>
   </article>`;
@@ -3364,12 +3392,37 @@ document.addEventListener("click", (e) => {
     }
     case "deleteCamp": {
       const c = allCampaigns().filter((x) => x.id === camp)[0];
-      confirmSheet("抽選を削除", (c ? c.title : "") + " を削除します。", "doDeleteCamp", camp);
+      confirmSheet("抽選を削除", (c ? c.title : "") + " を一覧から削除します。下の「🗑️ 削除済みの抽選・招待」から復元できます。", "doDeleteCamp", camp);
       break;
     }
     case "doDeleteCamp": {
-      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== (id || camp));
-      saveStore("customCampaigns"); closeSheet(); render(); toast("削除しました");
+      const targetId = id || camp;
+      if (!S.store.campaignMeta[targetId]) S.store.campaignMeta[targetId] = {};
+      S.store.campaignMeta[targetId].deleted = true;
+      S.store.campaignMeta[targetId].deletedAt = new Date().toISOString();
+      saveStore("campaignMeta"); closeSheet(); render(); toast("削除しました（🗑️ 削除済みから復元できます）");
+      break;
+    }
+    case "toggleDeletedCamp": S.ui.lotDeletedOpen = !S.ui.lotDeletedOpen; renderLottery(); break;
+    case "restoreCamp": {
+      if (S.store.campaignMeta[camp]) {
+        delete S.store.campaignMeta[camp].deleted;
+        delete S.store.campaignMeta[camp].deletedAt;
+        saveStore("campaignMeta");
+      }
+      renderLottery(); toast("復元しました");
+      break;
+    }
+    case "purgeCamp": {
+      const c = allCampaigns().filter((x) => x.id === camp)[0];
+      confirmSheet("完全に削除", (c ? c.title : "") + " を完全に消します。元に戻せません。", "doPurgeCamp", camp);
+      break;
+    }
+    case "doPurgeCamp": {
+      const targetId = id || camp;
+      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== targetId);
+      if (S.store.campaignMeta[targetId]) { delete S.store.campaignMeta[targetId]; saveStore("campaignMeta"); }
+      saveStore("customCampaigns"); closeSheet(); render(); toast("完全に削除しました");
       break;
     }
     case "doDeleteAccount": doDeleteAccount(id); break;
