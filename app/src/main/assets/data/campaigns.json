@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-11T17:25:00+09:00",
+  "updated_at": "2026-12-11T17:30:00+09:00",
   "campaigns": [
     {
       "id": "gangu-terafestex-20261216",
@@ -21,7 +21,9 @@
       "url": "https://x.com/TSUTAYA_Card_ks/status/2125128930457973244",
       "note": "受付〜12/13(日)23:59。X（@TSUTAYA_Card_ks）をフォロー＋対象ポストをリポストで応募、当選5名・定価販売。購入12/16(水)〜12/22(火)に北千住店（東京都足立区・松戸から近い）店頭のみ・発送なし。定価¥10,800に対し30thカードセット9種の買取は¥14,000前後（12/11・TCG85317845）で+¥3,200/+30%。",
       "apply_end": "2026-12-13",
-      "date": "2026-12-11"
+      "date": "2026-12-11",
+      "applied_by_pickle": true,
+      "applied_note": "12/11 17:15 X(@pochitto_sokuho)で@TSUTAYA_Card_ksをフォロー＋対象ポストをリポスト完了（当選5名・締切12/13 23:59・購入は北千住店頭12/16〜12/22）"
     },
     {
       "id": "pokecalounge-shibuya-storm-hadou-20261213",
