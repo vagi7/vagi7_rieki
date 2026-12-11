@@ -1239,7 +1239,11 @@ function campGroup(c) {
     if (sts.every((s) => s === "applied" || s === "won" || s === "lost")) return "waiting";
     return "open";
   }
-  if (!accs.length) return "open";
+  if (!accs.length) {
+    if (c.applied_by_pickle || c.requested_by_pickle) return "waiting";
+    return "open";
+  }
+  if (c.applied_by_pickle || c.requested_by_pickle) return "waiting";
   if (sts.some((s) => s === "unapplied")) return "open";
   return "waiting";
 }
@@ -1330,6 +1334,7 @@ function campCard(c) {
            <span>結果発表 <b>${d.result ? jpDate(d.result) : "未定"}</b></span>`}
     </div>
     ${c.note ? `<div class="camp-note">${esc(c.note)}</div>` : ""}
+    ${c.applied_by_pickle ? `<div class="small" style="margin:6px 0 2px;font-weight:700;color:#111">✅ ピルクル応募済み${c.applied_note ? `（${esc(c.applied_note)}）` : ""}</div>` : ""}
     <div class="acc-list">
       ${isSingleAccountService(c.store)
         ? `<button class="btn primary wide" data-act="campSingleLogin" data-camp="${esc(c.id)}">${sessionLoggedIn(c.store) ? "応募ページを開く" : "🔑 ログインして応募ページを開く"}</button>`
