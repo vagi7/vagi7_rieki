@@ -1,7 +1,65 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T17:45:00+09:00",
+  "updated_at": "2026-12-13T08:20:00+09:00",
   "campaigns": [
+    {
+      "id": "extoreca-25th-anicore-tsujo",
+      "title": "ポケカ 25th ANNIVERSARY COLLECTION 定価抽選（1口0pt／エクストレカ 抽選用オリパ）",
+      "store": "エクストレカ",
+      "type": "抽選",
+      "url": "https://oripa.ex-toreca.com/pack/35262",
+      "note": "常設の抽選用オリパ「【6/22-】抽選用-25thアニコレ」。1口0Pt・1人1回限定・SMS認証済みアカウントのみ。引いた人から抽選でBOXを定価販売（応募は無料）。抽選券は発送不可・還元OK。",
+      "date": "2026-12-13",
+      "applied_by_pickle": true,
+      "applied_note": "12/13 08:14 0Ptで1回引き『抽選券（還元OK）【25th ANNIVERSARY COLLECTION】』獲得＝応募完了。¥0。"
+    },
+    {
+      "id": "extoreca-nanjamo-tsujo",
+      "title": "ポケカ ナンジャモ ワンコイン 定価抽選（1口0pt／エクストレカ 抽選用オリパ）",
+      "store": "エクストレカ",
+      "type": "抽選",
+      "url": "https://oripa.ex-toreca.com/pack/47826",
+      "note": "常設の抽選用オリパ「【9/28-】抽選用-ナンジャモ」。1口0Pt・1人1回限定・SMS認証済みアカウントのみ。引いた人から抽選で定価販売（応募は無料）。抽選券は発送不可・還元OK。",
+      "date": "2026-12-13",
+      "applied_by_pickle": true,
+      "applied_note": "12/13 08:13 0Ptで1回引き『抽選券（還元OK）【ナンジャモ ワンコイン】』獲得＝応募完了。¥0。"
+    },
+    {
+      "id": "extoreca-30th-premiumdeck-tsujo",
+      "title": "ポケカ 30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー 定価抽選（1口0pt／エクストレカ 抽選用オリパ）",
+      "store": "エクストレカ",
+      "type": "抽選",
+      "url": "https://oripa.ex-toreca.com/pack/46929",
+      "note": "常設の抽選用オリパ「【9/21-】抽選用-30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー」。1口0Pt・1人1回限定・SMS認証済みアカウントのみ。引いた人から抽選で定価販売（応募は無料／締切記載なし）。当選者のみ登録メールへ案内、抽選券は発送不可・還元OK。",
+      "date": "2026-12-13",
+      "applied_by_pickle": true,
+      "applied_note": "12/13 08:11 0Ptで1回引き『抽選券（還元OK）』獲得＝応募完了。¥0。"
+    },
+    {
+      "id": "tsutaya-kitasenju-30thbox-20261213",
+      "title": "ポケカ 30th CELEBRATION 1BOX 購入権 再販抽選（シュリンク/ペリ剥がし／TSUTAYA Trading Card北千住・LivePocket抽選）",
+      "store": "TSUTAYA",
+      "type": "抽選",
+      "url": "https://livepocket.jp/e/l8e--",
+      "note": "受付〜12/13(日)20:00。申込¥0。お1人様1回・店頭シリアル不要。店舗公式X(@TSUTAYA_Card_ks)のフォロー必須。購入時はQRチケット＋運転免許証かマイナンバーカード（名義一致・代理不可）。購入期間12/21(月)〜12/25(金)20:00。東京都足立区の近場店頭受取。",
+      "apply_end": "2026-12-13",
+      "date": "2026-12-13",
+      "applied_by_pickle": true,
+      "applied_note": "12/13 08:12 LivePocketで申込完了（注文番号1072514640・¥0）"
+    },
+    {
+      "id": "furuichi-lalaportfujimi-30th-20261214",
+      "title": "ポケカ 30th CELEBRATION 1BOX（¥7,200・シュリンクなし／ふるいち ららぽーと富士見店・LivePocket抽選）",
+      "store": "ふるいち",
+      "type": "抽選",
+      "url": "https://livepocket.jp/e/zjr39",
+      "note": "受付〜12/14(月)20:00。申込¥0（当選後の購入時に支払い）。お1人様1回。結果12/15〜12/16、購入12/19(土)〜12/20(日)店頭。購入時は顔写真付き本人確認書類が必要。シュリンクを剥がしてお渡し。埼玉県富士見市の近場店頭受取。",
+      "apply_end": "2026-12-14",
+      "result_date": "2026-12-15",
+      "date": "2026-12-13",
+      "applied_by_pickle": true,
+      "applied_note": "12/13 08:07 LivePocketで申込完了（注文番号1072514228・¥0）"
+    },
     {
       "id": "pokepa365-hadoushika-20261212",
       "title": "ポケカ ハドウシーカー BOX 定価抽選販売（12/7再販2／ポケパ365 通販）",
@@ -49,7 +107,7 @@
       "result_date": "2026-12-15",
       "date": "2026-12-12",
       "applied_by_pickle": false,
-      "applied_note": "未応募：受付が12/13(日)11:00開始のため、12/13の巡回で応募する"
+      "applied_note": "未応募：受付12/13(日)11:00〜20:00。08:00監視時点は受付前のため、11:02の単発スケジュールで3商品を応募する。"
     },
     {
       "id": "torekaace-deiztown-tsukuba-30th-20261213",
@@ -1184,15 +1242,6 @@
       "date": "2026-12-11",
       "applied_by_pickle": true,
       "applied_note": "12/11 錦糸町応募済み（1072121334）"
-    },
-    {
-      "id": "maxgame-hamamatsu-30th-20261221",
-      "title": "ポケカ 30th CELEBRATION BOX 抽選（マックスゲーム浜松町店 ¥7,000）",
-      "store": "マックスゲーム",
-      "type": "抽選",
-      "note": "受付〜12/21(月)20:00（まとめサイト情報）。販売価格¥7,000は定価¥7,200より安く、相場約¥19,600に対し+¥12,600（+180%）。応募方法・URLは店舗告知で要確認。",
-      "apply_end": "2026-12-21",
-      "date": "2026-12-11"
     }
   ]
 }
