@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T17:45:00+09:00",
+  "updated_at": "2026-12-12T17:55:00+09:00",
   "campaigns": [
+    {
+      "id": "manzokuya-ikebukuro-1box-giveaway-20270131",
+      "title": "ポケカ 1BOX プレゼント（超まんぞく屋 池袋店オープン記念・Xフォロー&RT）",
+      "store": "超まんぞく屋",
+      "type": "抽選",
+      "url": "https://x.com/manzokuyaI/status/2131660333064265967",
+      "note": "締切2027/1/31。@manzokuyaIをフォロー＋対象ポストをリポストで応募（無料・購入不要、当選1名様に1BOX）。池袋店は2026/12/26(土)プレオープン・2027/1/15(金)本オープン（GiGO隣 セイコービル4F、土日12-22時/平日14-22時）。受取方法は当選DMで案内。東京都豊島区池袋の近場。",
+      "apply_start": "2026-12-12",
+      "apply_end": "2027-01-31",
+      "date": "2026-12-12",
+      "applied_by_pickle": true,
+      "applied_note": "12/12 17:52 @pochitto_sokuho でフォロー＋リポスト完了"
+    },
     {
       "id": "fewmany-shinjuku-30thcardset-20261213",
       "title": "ポケカ 30th CELEBRATION カードセット 抽選3種（FEWMANY 新宿マルイアネックス店・LivePocket抽選）",
