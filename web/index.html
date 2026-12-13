@@ -374,10 +374,6 @@ nav{
 .ve-unit{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .ve-quick{margin:7px 0 0;gap:6px;padding-bottom:0}
 .ve-quick .chip{padding:5px 10px;font-size:11.5px}
-.ve-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-.ve-head label{margin:0}
-.ve-head .btn{padding:5px 10px;font-size:11.5px;border-radius:9px}
-.flash{border-color:#111!important;box-shadow:0 0 0 2px rgba(17,17,17,.12)}
 .cal-cell{position:relative}
 .cal-cell .bell{position:absolute;top:2px;right:2px;font-size:8px;line-height:1;opacity:.85}
 
@@ -2187,7 +2183,7 @@ function loadVisitEventsLocal() {
   } catch (e) { return []; }
 }
 
-/* ---- v2.9: 予定の専用欄（時間・回線・ポイント・家電値引）と「✨ 整える」自動整形 ---- */
+/* ---- 来店予定の専用欄（回線・量販店ポイント・現金値引き・後日PayPay・紹介CP）---- */
 function halfWideVisit(s) {
   return String(s == null ? "" : s)
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
@@ -2196,19 +2192,6 @@ function halfWideVisit(s) {
     .replace(/￥/g, "¥");
 }
 function tidyVisitText(s) { return String(s == null ? "" : halfWideVisit(s)).replace(/\s+/g, " ").trim(); }
-function cleanVisitLine(s) {
-  return halfWideVisit(s)
-    .replace(/^[\s・･\-–—―*＊●○◎◇◆■□▲△▼▽※>＞]+/, "")
-    .replace(/^\d{1,2}[.)．、]\s*/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-function stripVisitEdges(s) {
-  return String(s || "")
-    .replace(/^(?:から|まで|に|の|で|は|を|が|、|,|〜|~|-|－|\s)+/, "")
-    .replace(/(?:から|まで|、|,|〜|~|-|－|\s)+$/, "")
-    .trim();
-}
 const VISIT_CAR_ALT = "(?:LinksMate|Links|リンクスメイト|リンクス|Y!?mobile|ワイモバイル|ワイモバ|UQ[ ]?mobile|UQ|SoftBank|ソフトバンク|ソフバン|docomo|ドコモ|Rakuten|楽天モバイル|楽天|IIJmio|IIJ|LINEMO|mineo|日本通信|日通|L|Y|SB|Do|au)";
 const VISIT_CAR_SHORT = {
   l: "L", links: "L", linksmate: "L", "リンクス": "L", "リンクスメイト": "L",
@@ -2265,37 +2248,6 @@ function takeVisitTime(line) {
   }
   return { val: val, rest: rest };
 }
-function takeVisitPoints(line) {
-  const L = String(line || "");
-  const m = L.match(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|points?)(?![a-z])/i)
-    || L.match(/(?:pt|ポイント)\s*[:：]?\s*(\d[\d,]*(?:\.\d+)?)\s*(万)?/i);
-  if (!m) return { val: "", rest: L };
-  let num = Number(String(m[1]).replace(/,/g, ""));
-  if (m[2]) num = num * 10000;
-  if (!num) return { val: "", rest: L };
-  const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
-  const val = Math.round(num).toLocaleString("en-US") + "pt" + (mm.n > 1 ? " ×" + mm.n : "");
-  return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
-}
-function takeVisitDiscount(line) {
-  const L = String(line || "");
-  const AMT = "((?:\\d[\\d,]*(?:\\.\\d+)?)(?:万(?:\\d{1,4})?)?)";
-  const res = [
-    new RegExp("(?:家電(?:製品)?\\s*)?値引(?:き)?\\s*[:：]?\\s*[¥￥]?\\s*" + AMT + "\\s*円?"),
-    new RegExp(AMT + "\\s*円\\s*(?:の)?\\s*(?:家電)?\\s*(?:値引き|値引|割引)"),
-    new RegExp("[¥￥]\\s*" + AMT)
-  ];
-  for (let i = 0; i < res.length; i++) {
-    const m = L.match(res[i]);
-    if (!m) continue;
-    const num = parseVisitAmount(m[1]);
-    if (!num) continue;
-    const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
-    const val = "¥" + num.toLocaleString("en-US") + (mm.n > 1 ? " ×" + mm.n : "");
-    return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
-  }
-  return { val: "", rest: L };
-}
 function takeVisitLines(line) {
   const L = String(line || "");
   let m = L.match(VISIT_ARROW_RE);
@@ -2338,11 +2290,12 @@ function parseVisitValue(raw) {
   return total;
 }
 function eventProfitBreakdown(e) {
-  if (!e) return { storePt: 0, cash: 0, paypay: 0, total: 0 };
+  if (!e) return { storePt: 0, cash: 0, paypay: 0, refcp: 0, total: 0 };
   const storePt = parseVisitValue(e.points);
   const cash = parseVisitValue(e.discount);
   const paypay = parseVisitValue(e.paypay);
-  return { storePt: storePt, cash: cash, paypay: paypay, total: storePt + cash + paypay };
+  const refcp = parseVisitValue(e.refcp);   // 紹介CP（未登録の古い予定は0扱い）
+  return { storePt: storePt, cash: cash, paypay: paypay, refcp: refcp, total: storePt + cash + paypay + refcp };
 }
 function sumVisitProfits(list) {
   return (list || []).reduce((acc, e) => {
@@ -2350,43 +2303,10 @@ function sumVisitProfits(list) {
     acc.storePt += p.storePt;
     acc.cash += p.cash;
     acc.paypay += p.paypay;
+    acc.refcp += p.refcp;
     acc.total += p.total;
     return acc;
-  }, { storePt: 0, cash: 0, paypay: 0, total: 0 });
-}
-function takeVisitPayPay(line) {
-  const L = String(line || "");
-  const m = L.match(/(?:後日\s*)?(?:PayPay|ペイペイ|PP)\s*(?:ポイント|pt)?\s*[:：]?\s*(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|円)?/i)
-    || L.match(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|円)?\s*(?:PayPay|ペイペイ)/i);
-  if (!m) return { val: "", rest: L };
-  let num = Number(String(m[1]).replace(/,/g, ""));
-  if (m[2]) num = num * 10000;
-  if (!num) return { val: "", rest: L };
-  const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
-  const val = Math.round(num).toLocaleString("en-US") + "pt" + (mm.n > 1 ? " ×" + mm.n : "");
-  return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
-}
-function arrangeVisitText(text, cur) {
-  const c = cur || {};
-  const out = {
-    lines: tidyVisitText(c.lines),
-    points: tidyVisitText(c.points), discount: tidyVisitText(c.discount),
-    paypay: tidyVisitText(c.paypay), memo: ""
-  };
-  const pre = { lines: out.lines, points: out.points, discount: out.discount, paypay: out.paypay };
-  const rest = [];
-  String(text == null ? "" : text).replace(/\r/g, "").split("\n").forEach((raw) => {
-    let line = cleanVisitLine(raw);
-    if (!line) return;
-    if (!out.paypay) { const r = takeVisitPayPay(line); if (r.val) { out.paypay = r.val; line = r.rest; } }
-    if (!out.points) { const r = takeVisitPoints(line); if (r.val) { out.points = r.val; line = r.rest; } }
-    if (!out.discount) { const r = takeVisitDiscount(line); if (r.val) { out.discount = r.val; line = r.rest; } }
-    if (!pre.lines) { const r = takeVisitLines(line); if (r.val) { out.lines = out.lines ? out.lines + " / " + r.val : r.val; line = r.rest; } }
-    line = stripVisitEdges(cleanVisitLine(line));
-    if (line) line.split(/[・･]/).map((x) => stripVisitEdges(x)).filter(Boolean).forEach((x) => rest.push(x));
-  });
-  out.memo = rest.map((l) => "・" + l).join("\n");
-  return out;
+  }, { storePt: 0, cash: 0, paypay: 0, refcp: 0, total: 0 });
 }
 function normVisitTime(raw) {
   const s = tidyVisitText(raw);
@@ -2395,33 +2315,6 @@ function normVisitTime(raw) {
   if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
   const h = s.match(/^(\d{1,2})$/);
   if (h && Number(h[1]) <= 23) return String(Number(h[1])).padStart(2, "0") + ":00";
-  return s;
-}
-function normVisitPoints(raw) {
-  const s = tidyVisitText(raw);
-  if (!s) return "";
-  const t = takeVisitPoints(s);
-  if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
-  const m = s.match(/^(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:[×xX]\s*(\d+)|(\d+)\s*(?:台|回|件|枚|本|個))?$/);
-  if (m) {
-    let n = Number(String(m[1]).replace(/,/g, ""));
-    if (m[2]) n = n * 10000;
-    const cnt = Number(m[3] || m[4] || 0);
-    if (n) return Math.round(n).toLocaleString("en-US") + "pt" + (cnt > 1 ? " ×" + cnt : "");
-  }
-  return s;
-}
-function normVisitDiscount(raw) {
-  const s = tidyVisitText(raw);
-  if (!s) return "";
-  const t = takeVisitDiscount(s);
-  if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
-  const m = s.match(/^(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*円?\s*(?:[×xX]\s*(\d+)|(\d+)\s*(?:台|回|件|枚))?$/);
-  if (m) {
-    const n = parseVisitAmount(m[1]);
-    const cnt = Number(m[2] || m[3] || 0);
-    if (n) return "¥" + n.toLocaleString("en-US") + (cnt > 1 ? " ×" + cnt : "");
-  }
   return s;
 }
 function normVisitLines(raw) {
@@ -2438,6 +2331,7 @@ function visitTagsHTML(e) {
   if (e.points) t.push(`<span class="vtag">🎁 量販店 ${esc(e.points)}</span>`);
   if (e.discount) t.push(`<span class="vtag">💴 現金値引 ${esc(e.discount)}</span>`);
   if (e.paypay) t.push(`<span class="vtag">🅿️ PayPay ${esc(e.paypay)}</span>`);
+  if (e.refcp) t.push(`<span class="vtag">🤝 紹介CP ${esc(e.refcp)}</span>`);
   const p = eventProfitBreakdown(e);
   if (p.total > 0) t.push(`<span class="vtag" style="font-weight:700;background:#111;color:#fff">💰 計 ${yen(p.total)}</span>`);
   if (!t.length) return "";
@@ -2464,41 +2358,6 @@ function joinVisitValMult(valRaw, multRaw, kind) {
   const mult = Number(ms || 0);
   const base = kind === "yen" ? ("¥" + amt.toLocaleString("en-US")) : (amt.toLocaleString("en-US") + "pt");
   return mult > 1 ? (base + " ×" + mult + "回線") : base;
-}
-function arrangeVisitFields() {
-  const memoEl = $("#ve-memo");
-  if (!memoEl) return;
-  const cur = {
-    lines: $("#ve-lines") ? String($("#ve-lines").value || "") : "",
-    points: joinVisitValMult($("#ve-points") ? $("#ve-points").value : "", $("#ve-points-mult") ? $("#ve-points-mult").value : "", "pt"),
-    discount: joinVisitValMult($("#ve-discount") ? $("#ve-discount").value : "", $("#ve-discount-mult") ? $("#ve-discount-mult").value : "", "yen"),
-    paypay: joinVisitValMult($("#ve-paypay") ? $("#ve-paypay").value : "", $("#ve-paypay-mult") ? $("#ve-paypay-mult").value : "", "pt")
-  };
-  const before = String(memoEl.value || "");
-  const res = arrangeVisitText(before, cur);
-  let n = 0;
-  const applyLine = (el, val) => {
-    if (!el || !val || val === String(el.value || "")) return;
-    el.value = val;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.classList.add("flash");
-    setTimeout(() => el.classList.remove("flash"), 900);
-    n++;
-  };
-  applyLine($("#ve-lines"), res.lines);
-  [["#ve-points", "#ve-points-mult", res.points, cur.points],
-   ["#ve-discount", "#ve-discount-mult", res.discount, cur.discount],
-   ["#ve-paypay", "#ve-paypay-mult", res.paypay, cur.paypay]].forEach(([vSel, mSel, nextVal, prevVal]) => {
-    if (!nextVal || nextVal === prevVal) return;
-    const sp = splitVisitValMult(nextVal);
-    applyLine($(vSel), sp.val);
-    if (sp.mult) applyLine($(mSel), sp.mult);
-  });
-  memoEl.value = res.memo;
-  memoEl.dispatchEvent(new Event("input", { bubbles: true }));
-  updateVisitProfitPreview();
-  if (!n && before === res.memo) toast("振り分ける内容が見つかりませんでした");
-  else toast("✨ " + (n ? n + "項目を振り分けて" : "") + "メモを整えました");
 }
 /* ---- 来店リマインド（再来店目安） ---- */
 const VISIT_REMIND_OPTS = [[6, "6ヶ月後"], [3, "3ヶ月後"], [12, "1年後"], [0, "なし"]];
@@ -2763,7 +2622,7 @@ function renderMoreCalendar() {
         <span class="small" style="font-weight:700">💰 ${m + 1}月の累計利益</span>
         <b style="font-size:15px">${yen(monthProf.total)}</b>
       </div>
-      <div class="tiny muted" style="margin-top:4px">量販店 ${monthProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(monthProf.cash)} ＋ PayPay ${monthProf.paypay.toLocaleString("en-US")}pt</div>
+      <div class="tiny muted" style="margin-top:4px">量販店 ${monthProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(monthProf.cash)} ＋ PayPay ${monthProf.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(monthProf.refcp)}</div>
     </div>` : ""}
     <div class="between" style="margin:12px 2px 8px">
       <span class="section-title" style="margin:0">この月の予定${totalRows ? "（" + totalRows + "件）" : ""}</span>
@@ -2781,7 +2640,7 @@ function renderMoreCalendar() {
         <span class="visit-main"><b>${esc(evStoreName(e))}（${esc(ymdSlash(e.date))}来店）</b><span>${esc(remindLabel(e.remindMonths))}のリマインド：${esc(ymdSlash(e.remindAt))}${e.remindDismissed ? " ・確認済み" : ""}</span></span>
         <span class="caret muted">›</span>
       </div>`).join("") : `<div class="empty small">この月の予定はまだありません<br><span class="tiny">日付をタップすると予定を追加できます</span></div>`}
-    <div class="hintbox" style="margin-top:12px">量販店ポイント・現金値引き・後日PayPayポイントを入れると、その日の累計利益を自動で計算します。🔔 の日は再来店の目安です。</div>`;
+    <div class="hintbox" style="margin-top:12px">量販店ポイント・現金値引き・後日PayPayポイント・紹介CPを入れると、その日の累計利益を自動で計算します。🔔 の日は再来店の目安です。</div>`;
 }
 
 function openVisitDay(ds) {
@@ -2809,7 +2668,7 @@ function openVisitDay(ds) {
           <span class="small" style="font-weight:700">💰 この日の累計利益</span>
           <b style="font-size:16px">${yen(dayProf.total)}</b>
         </div>
-        <div class="tiny muted" style="margin-top:4px">量販店 ${dayProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(dayProf.cash)} ＋ PayPay ${dayProf.paypay.toLocaleString("en-US")}pt</div>
+        <div class="tiny muted" style="margin-top:4px">量販店 ${dayProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(dayProf.cash)} ＋ PayPay ${dayProf.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(dayProf.refcp)}</div>
       </div>` : ""}
       ${list.length ? list.map((e) => `
         <article class="card" style="padding:11px 12px${editing && e.id === editing.id ? ";border-color:#111" : ""}">
@@ -2862,16 +2721,21 @@ function openVisitDay(ds) {
               <span class="ve-unit">回線</span>
             </div>
           </div>
+          <div class="form-row"><label>紹介CP</label>
+            <div class="ve-row">
+              <input id="ve-refcp" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.refcp).val : "")}">
+              <span class="ve-unit">円 ×</span>
+              <input id="ve-refcp-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.refcp).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
         </div>
         <div id="ve-profit-preview" class="tiny muted" style="margin-top:6px"></div>
         <div class="chips ve-quick">${["L→Y ×1", "L→Y ×2", "UQ ×1", "UQ ×2", "Y ×1", "Y ×2"].map((v) => `<button class="chip" data-act="pickVisitLines" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div>
       </div>
       <div class="form-row">
-        <div class="ve-head"><label>メモ（任意）</label>
-          <button class="btn ghost" data-act="arrangeVisit">✨ 整える</button>
-        </div>
+        <label>メモ（任意）</label>
         <textarea id="ve-memo">${esc(editing ? (editing.memo || "") : "")}</textarea>
-        <div class="tiny muted" style="margin-top:5px">「✨ 整える」で、回線・量販店ポイント・現金値引き・後日PayPayを空いている欄に自動で振り分け、残りを「・◯◯」の箇条書きにします。</div>
       </div>
       <div class="form-row"><label>アプリ内通知（再来店目安）</label>
         <div class="chips">${remindChips}</div>
@@ -2881,7 +2745,7 @@ function openVisitDay(ds) {
       ${editing ? `<button class="btn wide" style="margin-top:8px" data-act="cancelVisitEdit">キャンセル</button>` : ""}
     </div>`);
   enhanceClearInputs(document);
-  ["#ve-points", "#ve-points-mult", "#ve-discount", "#ve-discount-mult", "#ve-paypay", "#ve-paypay-mult"].forEach((sel) => {
+  ["#ve-points", "#ve-points-mult", "#ve-discount", "#ve-discount-mult", "#ve-paypay", "#ve-paypay-mult", "#ve-refcp", "#ve-refcp-mult"].forEach((sel) => {
     const el = $(sel);
     if (el) el.addEventListener("input", updateVisitProfitPreview);
   });
@@ -2907,10 +2771,11 @@ function updateVisitProfitPreview() {
   const cur = eventProfitBreakdown({
     points: joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt"),
     discount: joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen"),
-    paypay: joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt")
+    paypay: joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt"),
+    refcp: joinVisitValMult(fld("#ve-refcp"), fld("#ve-refcp-mult"), "yen")
   });
   if (cur.total <= 0) { el.innerHTML = ""; return; }
-  el.innerHTML = `💰 この入力の利益：<b>${yen(cur.total)}</b>（量販店 ${cur.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(cur.cash)} ＋ PayPay ${cur.paypay.toLocaleString("en-US")}pt）`;
+  el.innerHTML = `💰 この入力の利益：<b>${yen(cur.total)}</b>（量販店 ${cur.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(cur.cash)} ＋ PayPay ${cur.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(cur.refcp)}）`;
 }
 function saveVisit() {
   const dateEl = $("#ve-date"), titleEl = $("#ve-title"), memoEl = $("#ve-memo");
@@ -2923,6 +2788,7 @@ function saveVisit() {
   const points = joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt");
   const discount = joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen");
   const paypay = joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt");
+  const refcp = joinVisitValMult(fld("#ve-refcp"), fld("#ve-refcp-mult"), "yen");
   const rm = Number(S.ui.visitRemind || 0);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
   if (!store && !supp) { toast("店舗を選ぶか、補足タイトルを入力してください"); return; }
@@ -2933,7 +2799,7 @@ function saveVisit() {
   if (ex) {
     const keepDismissed = !!ex.remindDismissed && String(ex.remindAt || "") === remindAt;
     ex.date = date; ex.title = title; ex.memo = memo; ex.store = store; ex.supp = supp;
-    ex.time = ""; ex.lines = lines; ex.points = points; ex.discount = discount; ex.paypay = paypay;
+    ex.time = ""; ex.lines = lines; ex.points = points; ex.discount = discount; ex.paypay = paypay; ex.refcp = refcp;
     ex.remindMonths = rm; ex.remindAt = remindAt; ex.remindDismissed = keepDismissed;
     S.ui.visitEdit = "";
     saveVisitEvents();
@@ -2948,7 +2814,7 @@ function saveVisit() {
     toast("予定を変更しました");
     return;
   }
-  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: "", lines: lines, points: points, discount: discount, paypay: paypay, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
+  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: "", lines: lines, points: points, discount: discount, paypay: paypay, refcp: refcp, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
   saveVisitEvents();
   S.ui.more = "calendar";
   S.ui.calY = Number(date.slice(0, 4));
@@ -3469,7 +3335,6 @@ document.addEventListener("click", (e) => {
       toast("「" + name + "」を登録しました");
       break;
     }
-    case "arrangeVisit": arrangeVisitFields(); break;
     case "pickVisitLines": {
       const el = $("#ve-lines");
       if (!el) break;

@@ -364,16 +364,16 @@ nav{
 .vtag{display:inline-block;font-size:10.5px;font-weight:700;line-height:1.5;letter-spacing:.01em;border:1px solid #D6D6D0;background:#FAFAF8;color:#333;border-radius:6px;padding:1px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vtag.time{background:#111;border-color:#111;color:#fff}
 .vmem{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:4px;white-space:pre-wrap;word-break:break-word}
-.ve-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ve-fields{display:flex;flex-direction:column;gap:8px}
 .ve-fields .form-row{margin-bottom:0}
 .ve-fields label{font-size:11px;margin-bottom:3px}
 .ve-fields input{padding:9px 11px;font-size:13.5px;border-radius:10px}
+.ve-row{display:flex;align-items:center;gap:6px}
+.ve-row input.ve-amt{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.ve-row input.ve-mult{width:58px;flex:none;text-align:center;font-variant-numeric:tabular-nums}
+.ve-unit{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .ve-quick{margin:7px 0 0;gap:6px;padding-bottom:0}
 .ve-quick .chip{padding:5px 10px;font-size:11.5px}
-.ve-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
-.ve-head label{margin:0}
-.ve-head .btn{padding:5px 10px;font-size:11.5px;border-radius:9px}
-.flash{border-color:#111!important;box-shadow:0 0 0 2px rgba(17,17,17,.12)}
 .cal-cell{position:relative}
 .cal-cell .bell{position:absolute;top:2px;right:2px;font-size:8px;line-height:1;opacity:.85}
 
@@ -505,7 +505,7 @@ const S = {
   session: { amazon: false, bandai: false },
   ui: {
     q: "", cat: "すべて", priceRange: "all", sort: "model", expanded: {},
-    lot: "open", lotKind: "all", service: null, carrier: null,
+    lot: "open", lotKind: "all", lotDeletedOpen: false, service: null, carrier: null,
     jan: null, janQuery: "", janResult: null, showPass: {}, linksUpdating: false,
     visitStore: "", storeAddOpen: false, storeManage: false,
     storeChain: "yodobashi", storePref: "", storeQ: "",
@@ -1215,6 +1215,7 @@ function setStatus(campId, accId, st) {
   saveStore("lottery");
 }
 function campGroup(c) {
+  const m = campMeta(c.id);
   const accs = accountsForStore(c.store);
   const sts = accs.map((a) => statusOf(c.id, a.id));
   const anyResult = sts.some((s) => s === "won" || s === "lost");
@@ -1222,8 +1223,9 @@ function campGroup(c) {
   const today = todayStr();
   if (d.result && today > d.result) return "past";
   if (anyResult && d.result && today >= d.result) return "past";
+  if (m.manualGroup === "waiting" || m.manualGroup === "open") return m.manualGroup;
   if (c.type === "招待") {
-    const base = c.date || c.added_at || (campMeta(c.id).added_at);
+    const base = c.date || c.added_at || m.added_at;
     const n = daysSince(base);
     if (n != null && n > 7 && !anyResult) return "past";
     // 招待の場合: ピルクルが代行リクエスト済み、またはアカウント全てが応募済みなら「結果待ち」へ！
@@ -1233,7 +1235,11 @@ function campGroup(c) {
     if (sts.every((s) => s === "applied" || s === "won" || s === "lost")) return "waiting";
     return "open";
   }
-  if (!accs.length) return "open";
+  if (!accs.length) {
+    if (c.applied_by_pickle || c.requested_by_pickle) return "waiting";
+    return "open";
+  }
+  if (c.applied_by_pickle || c.requested_by_pickle) return "waiting";
   if (sts.some((s) => s === "unapplied")) return "open";
   return "waiting";
 }
@@ -1242,6 +1248,7 @@ function renderLottery() {
   const subs = LOT_SUBS;
   const kinds = [["all", "すべて"], ["lottery", "抽選"], ["invite", "招待"]];
   const groups = lotteryGroups(S.ui.lotKind);
+  const deleted = deletedCampaigns();
   $("#view").innerHTML = `
     <div class="carrier-tabs" style="margin-bottom:8px">
       ${kinds.map((k) => `<button class="ctab ${S.ui.lotKind === k[0] ? "on" : ""}" data-act="lotKind" data-kind="${k[0]}"><span>${k[1]}</span></button>`).join("")}
@@ -1251,7 +1258,14 @@ function renderLottery() {
       <button class="btn primary" style="flex:1" data-act="addCampaign">＋ 抽選・招待を追加</button>
       <button class="btn" data-act="accountTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>アカウント</button>
     </div>
-    <div id="lot-list" class="swipe-area">${lotteryListHTML(S.ui.lot)}</div>`;
+    <div id="lot-list" class="swipe-area">${lotteryListHTML(S.ui.lot)}</div>
+    ${deleted.length ? `<div class="card" style="margin-top:12px;padding:0">
+      <button class="between" style="width:100%;padding:11px 13px;background:none;border:0;text-align:left" data-act="toggleDeletedCamp">
+        <span style="font-size:12.5px;font-weight:700">🗑️ 削除済みの抽選・招待（${deleted.length}件）</span>
+        <span class="small muted">${S.ui.lotDeletedOpen ? "▲ 閉じる" : "▼ 開く"}</span>
+      </button>
+      ${S.ui.lotDeletedOpen ? `<div style="border-top:1px solid var(--line)">${deleted.map(deletedCampRow).join("")}</div>` : ""}
+    </div>` : ""}`;
   // 指で左右にスワイプして 開催中→結果待ち→過去 を切り替える（種別チップの絞り込みはそのまま）
   mountSwipe($("#lot-list"), {
     items: LOT_SUBS.map((s) => s[0]),
@@ -1262,6 +1276,7 @@ function renderLottery() {
 }
 function lotteryGroups(kind) {
   const filtered = allCampaigns().filter((c) => {
+    if (campMeta(c.id).deleted) return false;
     if (kind === "lottery") return c.type === "抽選";
     if (kind === "invite") return c.type === "招待";
     return true;
@@ -1269,6 +1284,25 @@ function lotteryGroups(kind) {
   const groups = { open: [], waiting: [], past: [] };
   filtered.forEach((c) => { groups[campGroup(c)].push(c); });
   return groups;
+}
+function deletedCampaigns() {
+  return allCampaigns().filter((c) => !!campMeta(c.id).deleted);
+}
+function deletedCampRow(c) {
+  const m = campMeta(c.id);
+  const when = String(m.deletedAt || "").slice(0, 10);
+  return `<div style="padding:10px 13px;border-bottom:1px solid var(--line)">
+    <div class="between" style="gap:8px">
+      <div style="min-width:0">
+        <b style="font-size:13px;display:block">${esc(c.title)}</b>
+        <span class="small muted">${esc(c.store || "その他")} ・ ${esc(c.type || "抽選")}${when ? " ・ 削除 " + esc(when) : ""}</span>
+      </div>
+      <div class="row" style="gap:6px;flex:none">
+        <button class="btn sm" data-act="restoreCamp" data-camp="${esc(c.id)}">復元</button>
+        ${c.local ? `<button class="btn sm danger" data-act="purgeCamp" data-camp="${esc(c.id)}">完全削除</button>` : ""}
+      </div>
+    </div>
+  </div>`;
 }
 function lotteryListHTML(lot) {
   const list = lotteryGroups(S.ui.lotKind)[lot] || [];
@@ -1296,6 +1330,7 @@ function campCard(c) {
            <span>結果発表 <b>${d.result ? jpDate(d.result) : "未定"}</b></span>`}
     </div>
     ${c.note ? `<div class="camp-note">${esc(c.note)}</div>` : ""}
+    ${c.applied_by_pickle ? `<div class="small" style="margin:6px 0 2px;font-weight:700;color:#111">✅ ピルクル応募済み${c.applied_note ? `（${esc(c.applied_note)}）` : ""}</div>` : ""}
     <div class="acc-list">
       ${isSingleAccountService(c.store)
         ? `<button class="btn primary wide" data-act="campSingleLogin" data-camp="${esc(c.id)}">${sessionLoggedIn(c.store) ? "応募ページを開く" : "🔑 ログインして応募ページを開く"}</button>`
@@ -1310,9 +1345,10 @@ function campCard(c) {
     </div>
     <div class="camp-foot">
       ${isSingleAccountService(c.store) ? `<span></span>` : `<a href="#" data-act="openUrl" data-url="${esc(c.url || "")}">応募ページ ›</a>`}
-      <span class="row" style="gap:6px">
+      <span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        ${grp === "open" ? `<button class="btn sm primary" data-act="moveCampWaiting" data-camp="${esc(c.id)}">結果待ちへ</button>` : grp === "waiting" ? `<button class="btn sm" data-act="moveCampOpen" data-camp="${esc(c.id)}">開催中へ</button>` : ""}
         <button class="btn sm" data-act="editCamp" data-camp="${esc(c.id)}">期間を編集</button>
-        ${c.local ? `<button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>` : ""}
+        <button class="btn sm danger" data-act="deleteCamp" data-camp="${esc(c.id)}">削除</button>
       </span>
     </div>
   </article>`;
@@ -2147,7 +2183,7 @@ function loadVisitEventsLocal() {
   } catch (e) { return []; }
 }
 
-/* ---- v2.9: 予定の専用欄（時間・回線・ポイント・家電値引）と「✨ 整える」自動整形 ---- */
+/* ---- 来店予定の専用欄（回線・量販店ポイント・現金値引き・後日PayPay・紹介CP）---- */
 function halfWideVisit(s) {
   return String(s == null ? "" : s)
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
@@ -2156,19 +2192,6 @@ function halfWideVisit(s) {
     .replace(/￥/g, "¥");
 }
 function tidyVisitText(s) { return String(s == null ? "" : halfWideVisit(s)).replace(/\s+/g, " ").trim(); }
-function cleanVisitLine(s) {
-  return halfWideVisit(s)
-    .replace(/^[\s・･\-–—―*＊●○◎◇◆■□▲△▼▽※>＞]+/, "")
-    .replace(/^\d{1,2}[.)．、]\s*/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-function stripVisitEdges(s) {
-  return String(s || "")
-    .replace(/^(?:から|まで|に|の|で|は|を|が|、|,|〜|~|-|－|\s)+/, "")
-    .replace(/(?:から|まで|、|,|〜|~|-|－|\s)+$/, "")
-    .trim();
-}
 const VISIT_CAR_ALT = "(?:LinksMate|Links|リンクスメイト|リンクス|Y!?mobile|ワイモバイル|ワイモバ|UQ[ ]?mobile|UQ|SoftBank|ソフトバンク|ソフバン|docomo|ドコモ|Rakuten|楽天モバイル|楽天|IIJmio|IIJ|LINEMO|mineo|日本通信|日通|L|Y|SB|Do|au)";
 const VISIT_CAR_SHORT = {
   l: "L", links: "L", linksmate: "L", "リンクス": "L", "リンクスメイト": "L",
@@ -2225,37 +2248,6 @@ function takeVisitTime(line) {
   }
   return { val: val, rest: rest };
 }
-function takeVisitPoints(line) {
-  const L = String(line || "");
-  const m = L.match(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:pt|ポイント|points?)(?![a-z])/i)
-    || L.match(/(?:pt|ポイント)\s*[:：]?\s*(\d[\d,]*(?:\.\d+)?)\s*(万)?/i);
-  if (!m) return { val: "", rest: L };
-  let num = Number(String(m[1]).replace(/,/g, ""));
-  if (m[2]) num = num * 10000;
-  if (!num) return { val: "", rest: L };
-  const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
-  const val = Math.round(num).toLocaleString("en-US") + "pt" + (mm.n > 1 ? " ×" + mm.n : "");
-  return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
-}
-function takeVisitDiscount(line) {
-  const L = String(line || "");
-  const AMT = "((?:\\d[\\d,]*(?:\\.\\d+)?)(?:万(?:\\d{1,4})?)?)";
-  const res = [
-    new RegExp("(?:家電(?:製品)?\\s*)?値引(?:き)?\\s*[:：]?\\s*[¥￥]?\\s*" + AMT + "\\s*円?"),
-    new RegExp(AMT + "\\s*円\\s*(?:の)?\\s*(?:家電)?\\s*(?:値引き|値引|割引)"),
-    new RegExp("[¥￥]\\s*" + AMT)
-  ];
-  for (let i = 0; i < res.length; i++) {
-    const m = L.match(res[i]);
-    if (!m) continue;
-    const num = parseVisitAmount(m[1]);
-    if (!num) continue;
-    const mm = takeVisitMultiplier(L.slice(m.index + m[0].length));
-    const val = "¥" + num.toLocaleString("en-US") + (mm.n > 1 ? " ×" + mm.n : "");
-    return { val: val, rest: L.slice(0, m.index) + " " + mm.rest };
-  }
-  return { val: "", rest: L };
-}
 function takeVisitLines(line) {
   const L = String(line || "");
   let m = L.match(VISIT_ARROW_RE);
@@ -2281,26 +2273,40 @@ function takeVisitLines(line) {
   if (m) return { val: visitCarShort(m[1]), rest: L.slice(0, m.index) + " " + L.slice(m.index + m[0].length) };
   return { val: "", rest: L };
 }
-function arrangeVisitText(text, cur) {
-  const c = cur || {};
-  const out = {
-    time: tidyVisitText(c.time), lines: tidyVisitText(c.lines),
-    points: tidyVisitText(c.points), discount: tidyVisitText(c.discount), memo: ""
-  };
-  const pre = { time: out.time, lines: out.lines, points: out.points, discount: out.discount };
-  const rest = [];
-  String(text == null ? "" : text).replace(/\r/g, "").split("\n").forEach((raw) => {
-    let line = cleanVisitLine(raw);
-    if (!line) return;
-    if (!out.time) { const r = takeVisitTime(line); if (r.val) { out.time = r.val; line = r.rest; } }
-    if (!out.points) { const r = takeVisitPoints(line); if (r.val) { out.points = r.val; line = r.rest; } }
-    if (!out.discount) { const r = takeVisitDiscount(line); if (r.val) { out.discount = r.val; line = r.rest; } }
-    if (!pre.lines) { const r = takeVisitLines(line); if (r.val) { out.lines = out.lines ? out.lines + " / " + r.val : r.val; line = r.rest; } }
-    line = stripVisitEdges(cleanVisitLine(line));
-    if (line) line.split(/[・･]/).map((x) => stripVisitEdges(x)).filter(Boolean).forEach((x) => rest.push(x));
-  });
-  out.memo = rest.map((l) => "・" + l).join("\n");
-  return out;
+function parseVisitValue(raw) {
+  const s = tidyVisitText(raw);
+  if (!s) return 0;
+  const parts = s.split(/[+＋、]/);
+  let total = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i].trim();
+    if (!p) continue;
+    const m = p.match(/(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*(?:円|pt|ポイント|points?)?\s*(?:[×xX*＊]\s*(\d+)|(\d+)\s*(?:台|回|件|枚|本|個))?/i);
+    if (!m) continue;
+    const amt = parseVisitAmount(m[1]);
+    const mult = Number(m[2] || m[3] || 1) || 1;
+    total += amt * mult;
+  }
+  return total;
+}
+function eventProfitBreakdown(e) {
+  if (!e) return { storePt: 0, cash: 0, paypay: 0, refcp: 0, total: 0 };
+  const storePt = parseVisitValue(e.points);
+  const cash = parseVisitValue(e.discount);
+  const paypay = parseVisitValue(e.paypay);
+  const refcp = parseVisitValue(e.refcp);   // 紹介CP（未登録の古い予定は0扱い）
+  return { storePt: storePt, cash: cash, paypay: paypay, refcp: refcp, total: storePt + cash + paypay + refcp };
+}
+function sumVisitProfits(list) {
+  return (list || []).reduce((acc, e) => {
+    const p = eventProfitBreakdown(e);
+    acc.storePt += p.storePt;
+    acc.cash += p.cash;
+    acc.paypay += p.paypay;
+    acc.refcp += p.refcp;
+    acc.total += p.total;
+    return acc;
+  }, { storePt: 0, cash: 0, paypay: 0, refcp: 0, total: 0 });
 }
 function normVisitTime(raw) {
   const s = tidyVisitText(raw);
@@ -2309,33 +2315,6 @@ function normVisitTime(raw) {
   if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
   const h = s.match(/^(\d{1,2})$/);
   if (h && Number(h[1]) <= 23) return String(Number(h[1])).padStart(2, "0") + ":00";
-  return s;
-}
-function normVisitPoints(raw) {
-  const s = tidyVisitText(raw);
-  if (!s) return "";
-  const t = takeVisitPoints(s);
-  if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
-  const m = s.match(/^(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(?:[×xX]\s*(\d+)|(\d+)\s*(?:台|回|件|枚|本|個))?$/);
-  if (m) {
-    let n = Number(String(m[1]).replace(/,/g, ""));
-    if (m[2]) n = n * 10000;
-    const cnt = Number(m[3] || m[4] || 0);
-    if (n) return Math.round(n).toLocaleString("en-US") + "pt" + (cnt > 1 ? " ×" + cnt : "");
-  }
-  return s;
-}
-function normVisitDiscount(raw) {
-  const s = tidyVisitText(raw);
-  if (!s) return "";
-  const t = takeVisitDiscount(s);
-  if (t.val && !t.rest.replace(/[\s、,。・]/g, "")) return t.val;
-  const m = s.match(/^(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*円?\s*(?:[×xX]\s*(\d+)|(\d+)\s*(?:台|回|件|枚))?$/);
-  if (m) {
-    const n = parseVisitAmount(m[1]);
-    const cnt = Number(m[2] || m[3] || 0);
-    if (n) return "¥" + n.toLocaleString("en-US") + (cnt > 1 ? " ×" + cnt : "");
-  }
   return s;
 }
 function normVisitLines(raw) {
@@ -2348,35 +2327,37 @@ function normVisitLines(raw) {
 function visitTagsHTML(e) {
   if (!e) return "";
   const t = [];
-  if (e.time) t.push(`<span class="vtag time">🕒 ${esc(e.time)}</span>`);
   if (e.lines) t.push(`<span class="vtag">📶 ${esc(e.lines)}</span>`);
-  if (e.points) t.push(`<span class="vtag">🎁 ${esc(e.points)}</span>`);
-  if (e.discount) t.push(`<span class="vtag">🏷️ 家電値引 ${esc(e.discount)}</span>`);
+  if (e.points) t.push(`<span class="vtag">🎁 量販店 ${esc(e.points)}</span>`);
+  if (e.discount) t.push(`<span class="vtag">💴 現金値引 ${esc(e.discount)}</span>`);
+  if (e.paypay) t.push(`<span class="vtag">🅿️ PayPay ${esc(e.paypay)}</span>`);
+  if (e.refcp) t.push(`<span class="vtag">🤝 紹介CP ${esc(e.refcp)}</span>`);
+  const p = eventProfitBreakdown(e);
+  if (p.total > 0) t.push(`<span class="vtag" style="font-weight:700;background:#111;color:#fff">💰 計 ${yen(p.total)}</span>`);
   if (!t.length) return "";
   return `<div class="vtags">${t.join("")}</div>`;
 }
-function arrangeVisitFields() {
-  const memoEl = $("#ve-memo");
-  if (!memoEl) return;
-  const els = { time: $("#ve-time"), lines: $("#ve-lines"), points: $("#ve-points"), discount: $("#ve-discount") };
-  const cur = {};
-  Object.keys(els).forEach((k) => { cur[k] = els[k] ? String(els[k].value || "") : ""; });
-  const before = String(memoEl.value || "");
-  const res = arrangeVisitText(before, cur);
-  let n = 0;
-  Object.keys(els).forEach((k) => {
-    const el = els[k];
-    if (!el || !res[k] || res[k] === cur[k]) return;
-    el.value = res[k];
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.classList.add("flash");
-    setTimeout(() => el.classList.remove("flash"), 900);
-    n++;
-  });
-  memoEl.value = res.memo;
-  memoEl.dispatchEvent(new Event("input", { bubbles: true }));
-  if (!n && before === res.memo) toast("振り分ける内容が見つかりませんでした");
-  else toast("✨ " + (n ? n + "項目を振り分けて" : "") + "メモを整えました");
+function splitVisitValMult(raw) {
+  const s = tidyVisitText(raw);
+  if (!s) return { val: "", mult: "" };
+  const m = s.match(/(\d[\d,]*(?:\.\d+)?(?:万(?:\d{1,4})?)?)\s*(?:円|pt|ポイント|points?)?\s*(?:[×xX*＊]\s*(\d+)|(\d+)\s*(?:台|回線|回|件|枚|本|個))?/i);
+  if (!m) return { val: s, mult: "" };
+  const amt = parseVisitAmount(m[1]);
+  const mult = Number(m[2] || m[3] || 0);
+  return {
+    val: amt ? String(amt) : "",
+    mult: mult > 1 ? String(mult) : (mult === 1 ? "1" : "")
+  };
+}
+function joinVisitValMult(valRaw, multRaw, kind) {
+  const vs = tidyVisitText(valRaw);
+  if (!vs) return "";
+  const amt = parseVisitAmount(vs);
+  if (!amt) return vs;
+  const ms = tidyVisitText(multRaw).replace(/[^\d]/g, "");
+  const mult = Number(ms || 0);
+  const base = kind === "yen" ? ("¥" + amt.toLocaleString("en-US")) : (amt.toLocaleString("en-US") + "pt");
+  return mult > 1 ? (base + " ×" + mult + "回線") : base;
 }
 /* ---- 来店リマインド（再来店目安） ---- */
 const VISIT_REMIND_OPTS = [[6, "6ヶ月後"], [3, "3ヶ月後"], [12, "1年後"], [0, "なし"]];
@@ -2618,6 +2599,7 @@ function renderMoreCalendar() {
     .sort((a, b) => (a.remindAt < b.remindAt ? -1 : a.remindAt > b.remindAt ? 1 : 0));
   const addDate = today.slice(0, 7) === key ? today : key + "-01";
   const totalRows = monthEvents.length + monthRems.length;
+  const monthProf = sumVisitProfits(monthEvents);
   $("#view").innerHTML = `
     <div class="row" style="margin:2px 0 10px">
       <button class="btn ghost" data-act="moreList">← その他</button>
@@ -2635,6 +2617,13 @@ function renderMoreCalendar() {
         ${cells.join("")}
       </div>
     </div>
+    ${monthProf.total > 0 ? `<div class="card" style="margin-top:10px;padding:10px 12px">
+      <div class="between" style="gap:8px">
+        <span class="small" style="font-weight:700">💰 ${m + 1}月の累計利益</span>
+        <b style="font-size:15px">${yen(monthProf.total)}</b>
+      </div>
+      <div class="tiny muted" style="margin-top:4px">量販店 ${monthProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(monthProf.cash)} ＋ PayPay ${monthProf.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(monthProf.refcp)}</div>
+    </div>` : ""}
     <div class="between" style="margin:12px 2px 8px">
       <span class="section-title" style="margin:0">この月の予定${totalRows ? "（" + totalRows + "件）" : ""}</span>
       <button class="btn sm" data-act="visitAdd" data-date="${addDate}">＋ 予定を追加</button>
@@ -2651,7 +2640,7 @@ function renderMoreCalendar() {
         <span class="visit-main"><b>${esc(evStoreName(e))}（${esc(ymdSlash(e.date))}来店）</b><span>${esc(remindLabel(e.remindMonths))}のリマインド：${esc(ymdSlash(e.remindAt))}${e.remindDismissed ? " ・確認済み" : ""}</span></span>
         <span class="caret muted">›</span>
       </div>`).join("") : `<div class="empty small">この月の予定はまだありません<br><span class="tiny">日付をタップすると予定を追加できます</span></div>`}
-    <div class="hintbox" style="margin-top:12px">予定は 🕒 時間・📶 回線・🎁 ポイント・🏷️ 家電値引 のバッジでひと目で分かります。🔔 の日は再来店の目安です。</div>`;
+    <div class="hintbox" style="margin-top:12px">量販店ポイント・現金値引き・後日PayPayポイント・紹介CPを入れると、その日の累計利益を自動で計算します。🔔 の日は再来店の目安です。</div>`;
 }
 
 function openVisitDay(ds) {
@@ -2670,9 +2659,17 @@ function openVisitDay(ds) {
   loadStoresInline();
   loadStoresRemote();
   const list = eventsOnDay(date);
+  const dayProf = sumVisitProfits(list);
   const remindChips = VISIT_REMIND_OPTS.map(([m, label]) => `<button class="chip${Number(S.ui.visitRemind) === m ? " on" : ""}" data-act="setVisitRemind" data-months="${m}">${esc(label)}</button>`).join("");
   openSheet(`<div class="sheet-head"><h2>${esc(jpDateFull(date))} の予定</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
     <div class="sheet-body">
+      ${dayProf.total > 0 ? `<div class="card" style="padding:10px 12px;margin-bottom:10px;background:#f7f7f7">
+        <div class="between" style="gap:8px">
+          <span class="small" style="font-weight:700">💰 この日の累計利益</span>
+          <b style="font-size:16px">${yen(dayProf.total)}</b>
+        </div>
+        <div class="tiny muted" style="margin-top:4px">量販店 ${dayProf.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(dayProf.cash)} ＋ PayPay ${dayProf.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(dayProf.refcp)}</div>
+      </div>` : ""}
       ${list.length ? list.map((e) => `
         <article class="card" style="padding:11px 12px${editing && e.id === editing.id ? ";border-color:#111" : ""}">
           <div class="between" style="gap:8px">
@@ -2694,24 +2691,51 @@ function openVisitDay(ds) {
         <div id="ve-store-box">${visitStoreBoxHTML()}</div>
       </div>
       <div class="form-row"><label>補足タイトル（任意）</label>
-        <input id="ve-title" placeholder="機種受け取り / MNP手続き など" autocomplete="off" value="${esc(editing ? evSupp(editing) : "")}">
+        <input id="ve-title" autocomplete="off" value="${esc(editing ? evSupp(editing) : "")}">
       </div>
       <div class="form-row">
         <label>予定の内容（任意）</label>
         <div class="ve-fields">
-          <div class="form-row"><label>時間</label><input id="ve-time" placeholder="14:00" autocomplete="off" value="${esc(editing ? (editing.time || "") : "")}"></div>
-          <div class="form-row"><label>回線・案件</label><input id="ve-lines" placeholder="L→Y ×2" autocomplete="off" value="${esc(editing ? (editing.lines || "") : "")}"></div>
-          <div class="form-row"><label>ポイント</label><input id="ve-points" placeholder="20,000pt ×2" autocomplete="off" value="${esc(editing ? (editing.points || "") : "")}"></div>
-          <div class="form-row"><label>家電値引</label><input id="ve-discount" placeholder="¥33,000" autocomplete="off" value="${esc(editing ? (editing.discount || "") : "")}"></div>
+          <div class="form-row"><label>回線・案件</label><input id="ve-lines" autocomplete="off" value="${esc(editing ? (editing.lines || "") : "")}"></div>
+          <div class="form-row"><label>量販店ポイント</label>
+            <div class="ve-row">
+              <input id="ve-points" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.points).val : "")}">
+              <span class="ve-unit">pt ×</span>
+              <input id="ve-points-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.points).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
+          <div class="form-row"><label>現金値引き</label>
+            <div class="ve-row">
+              <input id="ve-discount" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.discount).val : "")}">
+              <span class="ve-unit">円 ×</span>
+              <input id="ve-discount-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.discount).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
+          <div class="form-row"><label>後日PayPayポイント</label>
+            <div class="ve-row">
+              <input id="ve-paypay" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.paypay).val : "")}">
+              <span class="ve-unit">pt ×</span>
+              <input id="ve-paypay-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.paypay).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
+          <div class="form-row"><label>紹介CP</label>
+            <div class="ve-row">
+              <input id="ve-refcp" class="ve-amt" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.refcp).val : "")}">
+              <span class="ve-unit">円 ×</span>
+              <input id="ve-refcp-mult" class="ve-mult" inputmode="numeric" data-noclr="1" autocomplete="off" value="${esc(editing ? splitVisitValMult(editing.refcp).mult : "")}">
+              <span class="ve-unit">回線</span>
+            </div>
+          </div>
         </div>
+        <div id="ve-profit-preview" class="tiny muted" style="margin-top:6px"></div>
         <div class="chips ve-quick">${["L→Y ×1", "L→Y ×2", "UQ ×1", "UQ ×2", "Y ×1", "Y ×2"].map((v) => `<button class="chip" data-act="pickVisitLines" data-val="${esc(v)}">${esc(v)}</button>`).join("")}</div>
       </div>
       <div class="form-row">
-        <div class="ve-head"><label>メモ（任意）</label>
-          <button class="btn ghost" data-act="arrangeVisit">✨ 整える</button>
-        </div>
-        <textarea id="ve-memo" placeholder="14時 Y2回線 20000pt 2台 家電値引き33000 免許証持参">${esc(editing ? (editing.memo || "") : "")}</textarea>
-        <div class="tiny muted" style="margin-top:5px">「✨ 整える」で、時間・回線・ポイント・家電値引を空いている欄に自動で振り分け、残りを「・◯◯」の箇条書きにします。</div>
+        <label>メモ（任意）</label>
+        <textarea id="ve-memo">${esc(editing ? (editing.memo || "") : "")}</textarea>
       </div>
       <div class="form-row"><label>アプリ内通知（再来店目安）</label>
         <div class="chips">${remindChips}</div>
@@ -2721,6 +2745,11 @@ function openVisitDay(ds) {
       ${editing ? `<button class="btn wide" style="margin-top:8px" data-act="cancelVisitEdit">キャンセル</button>` : ""}
     </div>`);
   enhanceClearInputs(document);
+  ["#ve-points", "#ve-points-mult", "#ve-discount", "#ve-discount-mult", "#ve-paypay", "#ve-paypay-mult", "#ve-refcp", "#ve-refcp-mult"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.addEventListener("input", updateVisitProfitPreview);
+  });
+  updateVisitProfitPreview();
   const dEl = $("#ve-date");
   if (dEl) dEl.addEventListener("change", updateRemindHint);
 }
@@ -2735,6 +2764,19 @@ function updateRemindHint() {
     : "通知は出しません";
 }
 
+function updateVisitProfitPreview() {
+  const el = $("#ve-profit-preview");
+  if (!el) return;
+  const fld = (sel) => { const f = $(sel); return f ? String(f.value || "") : ""; };
+  const cur = eventProfitBreakdown({
+    points: joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt"),
+    discount: joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen"),
+    paypay: joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt"),
+    refcp: joinVisitValMult(fld("#ve-refcp"), fld("#ve-refcp-mult"), "yen")
+  });
+  if (cur.total <= 0) { el.innerHTML = ""; return; }
+  el.innerHTML = `💰 この入力の利益：<b>${yen(cur.total)}</b>（量販店 ${cur.storePt.toLocaleString("en-US")}pt ＋ 現金値引 ${yen(cur.cash)} ＋ PayPay ${cur.paypay.toLocaleString("en-US")}pt ＋ 紹介CP ${yen(cur.refcp)}）`;
+}
 function saveVisit() {
   const dateEl = $("#ve-date"), titleEl = $("#ve-title"), memoEl = $("#ve-memo");
   const date = (dateEl && dateEl.value) || "";
@@ -2742,10 +2784,11 @@ function saveVisit() {
   const supp = ((titleEl && titleEl.value) || "").trim();
   const memo = ((memoEl && memoEl.value) || "").replace(/\r/g, "").trim();
   const fld = (sel) => { const el = $(sel); return el ? String(el.value || "") : ""; };
-  const time = normVisitTime(fld("#ve-time"));
   const lines = normVisitLines(fld("#ve-lines"));
-  const points = normVisitPoints(fld("#ve-points"));
-  const discount = normVisitDiscount(fld("#ve-discount"));
+  const points = joinVisitValMult(fld("#ve-points"), fld("#ve-points-mult"), "pt");
+  const discount = joinVisitValMult(fld("#ve-discount"), fld("#ve-discount-mult"), "yen");
+  const paypay = joinVisitValMult(fld("#ve-paypay"), fld("#ve-paypay-mult"), "pt");
+  const refcp = joinVisitValMult(fld("#ve-refcp"), fld("#ve-refcp-mult"), "yen");
   const rm = Number(S.ui.visitRemind || 0);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("日付を入れてください"); return; }
   if (!store && !supp) { toast("店舗を選ぶか、補足タイトルを入力してください"); return; }
@@ -2756,7 +2799,7 @@ function saveVisit() {
   if (ex) {
     const keepDismissed = !!ex.remindDismissed && String(ex.remindAt || "") === remindAt;
     ex.date = date; ex.title = title; ex.memo = memo; ex.store = store; ex.supp = supp;
-    ex.time = time; ex.lines = lines; ex.points = points; ex.discount = discount;
+    ex.time = ""; ex.lines = lines; ex.points = points; ex.discount = discount; ex.paypay = paypay; ex.refcp = refcp;
     ex.remindMonths = rm; ex.remindAt = remindAt; ex.remindDismissed = keepDismissed;
     S.ui.visitEdit = "";
     saveVisitEvents();
@@ -2771,7 +2814,7 @@ function saveVisit() {
     toast("予定を変更しました");
     return;
   }
-  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: time, lines: lines, points: points, discount: discount, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
+  S.store.visitEvents = visitEvents().concat([{ id: uid(), date: date, title: title, memo: memo, store: store, supp: supp, time: "", lines: lines, points: points, discount: discount, paypay: paypay, refcp: refcp, remindMonths: rm, remindAt: remindAt, remindDismissed: false }]);
   saveVisitEvents();
   S.ui.more = "calendar";
   S.ui.calY = Number(date.slice(0, 4));
@@ -3292,7 +3335,6 @@ document.addEventListener("click", (e) => {
       toast("「" + name + "」を登録しました");
       break;
     }
-    case "arrangeVisit": arrangeVisitFields(); break;
     case "pickVisitLines": {
       const el = $("#ve-lines");
       if (!el) break;
@@ -3362,14 +3404,55 @@ document.addEventListener("click", (e) => {
       closeSheet(); render(); toast("日付を保存しました");
       break;
     }
+    case "moveCampWaiting": {
+      if (!S.store.campaignMeta[camp]) S.store.campaignMeta[camp] = {};
+      S.store.campaignMeta[camp].manualGroup = "waiting";
+      saveStore("campaignMeta");
+      renderLottery();
+      toast("結果待ちへ移動しました");
+      break;
+    }
+    case "moveCampOpen": {
+      if (!S.store.campaignMeta[camp]) S.store.campaignMeta[camp] = {};
+      S.store.campaignMeta[camp].manualGroup = "open";
+      saveStore("campaignMeta");
+      renderLottery();
+      toast("開催中へ戻しました");
+      break;
+    }
     case "deleteCamp": {
       const c = allCampaigns().filter((x) => x.id === camp)[0];
-      confirmSheet("抽選を削除", (c ? c.title : "") + " を削除します。", "doDeleteCamp", camp);
+      confirmSheet("抽選を削除", (c ? c.title : "") + " を一覧から削除します。下の「🗑️ 削除済みの抽選・招待」から復元できます。", "doDeleteCamp", camp);
       break;
     }
     case "doDeleteCamp": {
-      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== (id || camp));
-      saveStore("customCampaigns"); closeSheet(); render(); toast("削除しました");
+      const targetId = id || camp;
+      if (!S.store.campaignMeta[targetId]) S.store.campaignMeta[targetId] = {};
+      S.store.campaignMeta[targetId].deleted = true;
+      S.store.campaignMeta[targetId].deletedAt = new Date().toISOString();
+      saveStore("campaignMeta"); closeSheet(); render(); toast("削除しました（🗑️ 削除済みから復元できます）");
+      break;
+    }
+    case "toggleDeletedCamp": S.ui.lotDeletedOpen = !S.ui.lotDeletedOpen; renderLottery(); break;
+    case "restoreCamp": {
+      if (S.store.campaignMeta[camp]) {
+        delete S.store.campaignMeta[camp].deleted;
+        delete S.store.campaignMeta[camp].deletedAt;
+        saveStore("campaignMeta");
+      }
+      renderLottery(); toast("復元しました");
+      break;
+    }
+    case "purgeCamp": {
+      const c = allCampaigns().filter((x) => x.id === camp)[0];
+      confirmSheet("完全に削除", (c ? c.title : "") + " を完全に消します。元に戻せません。", "doPurgeCamp", camp);
+      break;
+    }
+    case "doPurgeCamp": {
+      const targetId = id || camp;
+      S.store.customCampaigns = S.store.customCampaigns.filter((c) => c.id !== targetId);
+      if (S.store.campaignMeta[targetId]) { delete S.store.campaignMeta[targetId]; saveStore("campaignMeta"); }
+      saveStore("customCampaigns"); closeSheet(); render(); toast("完全に削除しました");
       break;
     }
     case "doDeleteAccount": doDeleteAccount(id); break;
