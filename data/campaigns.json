@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T03:40:00+09:00",
+  "updated_at": "2026-12-14T08:25:00+09:00",
   "campaigns": [
     {
       "id": "bookoff-lalaportyokyo-bay-starter100-20261215",
@@ -1336,7 +1336,7 @@
       "store": "Amazon",
       "type": "招待",
       "url": "https://www.amazon.co.jp/dp/B0GP9QHQ3Y",
-      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）",
+      "note": "12/3 リクエスト済みを確認（Amazon.co.jp公式・以前に申請済み／48時間有効・12か月間対象）／12/14 08:10 再確認：商品ページの出品一覧に「Amazon.co.jp（出荷元Amazon.co.jp／販売元Amazon.co.jp・新品・定価¥6,006・プライム）」の招待枠があり「招待がリクエストされました」表示＝申請済み。",
       "date": "2026-12-03",
       "asin": "B0GP9QHQ3Y",
       "image": "https://images-na.ssl-images-amazon.com/images/P/B0GP9QHQ3Y.09.MZZZZZZZ.jpg",
@@ -1425,6 +1425,31 @@
       "date": "2026-12-11",
       "applied_by_pickle": true,
       "applied_note": "12/11 錦糸町応募済み（1072121334）"
+    },
+    {
+      "id": "dorasuta-eb05-20261215",
+      "title": "ワンピカ Heroines Edition vol.2【EB-05】BOX（¥5,760／ドラゴンスター通販）",
+      "store": "ドラゴンスター",
+      "type": "抽選",
+      "url": "https://dorasuta.membercard.jp/lottery",
+      "note": "受付12/13(土)22:00〜12/16(水)00:00（＝12/15 24:00締切）。ドラスタ会員サイトからWeb応募・全国郵送・1BOX・1人1BOXまで・応募時¥0（当選後の注文時に支払い）。当選発表12/16(水)、注文受付12/16〜12/22、送料は購入者負担、購入時にSMS認証が必要。定価¥5,760。",
+      "apply_start": "2026-12-13",
+      "apply_end": "2026-12-15",
+      "result_date": "2026-12-16",
+      "date": "2026-12-14",
+      "applied_by_pickle": true,
+      "applied_note": "12/14 08:12 応募完了（ドラスタ会員でログイン→申込み→内容確認→送信。「申込み受付完了」画面と、抽選一覧の「申込状況：申込済」を確認）"
+    },
+    {
+      "id": "cardcollect-akiba-hadou-20261230",
+      "title": "ポケカ ハドウシーカー 1BOX（¥6,000／カードコレクト秋葉原本店・X応募）",
+      "store": "カードコレクト秋葉原",
+      "type": "抽選",
+      "url": "https://x.com/cardcollect_KKR",
+      "note": "受付11/26〜12/30(水)13:00。@cardcollect_KKRと@cardcollect_をフォロー＋対象ポストのリポスト・いいね、1人1点・複数アカウント不可、店頭受取または郵送（送料¥990）、当選者はDM連絡。定価¥6,000に対し現在の相場は6,400〜6,500円で、交通費・送料を考えると利益ほぼゼロのため12/14時点では見送り（応募するなら12/30まで可能）。",
+      "apply_start": "2026-11-26",
+      "apply_end": "2026-12-30",
+      "date": "2026-12-14"
     }
   ]
 }
