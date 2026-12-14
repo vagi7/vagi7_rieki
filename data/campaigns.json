@@ -1,7 +1,21 @@
 {
  "version": 1,
- "updated_at": "2026-12-15T08:20:00+09:00",
+ "updated_at": "2026-12-15T08:30:00+09:00",
  "campaigns": [
+  {
+   "id": "tsutaya-irumabusuko-30th-20261218",
+   "title": "ポケカ MEGA拡張パック『30th CELEBRATION』BOX 抽選販売（¥7,200／TSUTAYA入間仏子店・LivePocket）",
+   "store": "TSUTAYA入間仏子店",
+   "type": "抽選",
+   "url": "https://livepocket.jp/e/xo5nm",
+   "note": "応募期間12/10(木)9:00〜12/18(金)21:45。1グループ1種のみ・1BOX(20パック)・¥0抽選券（当落に関わらず申込で決済なし）。当選発表12/21(月)予定、当選者購入期間12/25(金)〜12/27(日)、店頭渡しのみ・支払いは店頭・本人確認書類必要。埼玉県入間市の近場。定価¥7,200に対し相場約¥19,390（約2.7倍）。",
+   "apply_start": "2026-12-10",
+   "apply_end": "2026-12-18",
+   "result_date": "2026-12-21",
+   "date": "2026-12-15",
+   "applied_by_pickle": true,
+   "applied_note": "12/15 08:27 LivePocketで申込完了（注文番号1072808982・¥0）。「チケットの抽選申込みが完了しました」を確認。"
+  },
   {
    "id": "redzone-ikebukuro-30th-20261223",
    "title": "ポケカ 30th CELEBRATION BOX 定価販売 フォロー＆リポスト抽選（レッドゾーン池袋店）",
