@@ -244,6 +244,8 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 }
 .form-row textarea{min-height:72px;resize:vertical}
 .form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07)}
+.backup-area{width:100%;min-height:96px;max-height:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;resize:vertical;word-break:break-all}
+.backup-area:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07);outline:none}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hintbox{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
@@ -2044,6 +2046,12 @@ function openSettings() {
         <span class="more-main"><b>アカウント管理</b><span>ポケセン・プレバン・Amazon などのログイン情報<br>${esc(accountsSummaryLine())}</span></span>
         <span class="caret">›</span>
       </button>
+      <div class="section-title" style="margin:0 2px 8px">引き継ぎ</div>
+      <button class="more-card" data-act="openBackup" style="margin-bottom:16px">
+        <span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 16.5v2.5A1.5 1.5 0 0 0 5.5 20.5h13a1.5 1.5 0 0 0 1.5-1.5v-2.5"/></svg></span>
+        <span class="more-main"><b>バックアップ・引き継ぎ</b><span>旧端末のデータをまとめて書き出し、新端末へ復元</span></span>
+        <span class="caret">›</span>
+      </button>
       <div class="section-title" style="margin:0 2px 8px">アプリ情報</div>
       <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.3")} (v${esc(m.versionCode || 5)})</span></div>
       <div class="kv"><span class="k">データ元</span><span>${esc(m.dataSource === "asset" ? "同梱データ" : m.dataSource === "cache" ? "端末キャッシュ" : "プレビュー")}</span></div>
@@ -2114,6 +2122,208 @@ function gmailBlock() {
         4. 表示されたID（とシークレット）を貼り付けて「Googleでログイン」
       </div>
     </details>`;
+}
+
+/* ================= 設定 → バックアップ・引き継ぎ ================= */
+/* 端末内データ（SharedPreferences 経由で S.store が持つ全キー）を1つのJSONにまとめて書き出し、
+   新端末の同じ画面で貼り付けて復元する。外部送信はしない（クリップボードか端末内ファイルのみ）。 */
+const BACKUP_FORMAT = "rieki-backup";
+const BACKUP_VERSION = 1;
+const BACKUP_ARRAY_KEYS = ["accounts", "sims", "customCampaigns", "services", "customItems", "visitEvents", "visitStores"];
+const BACKUP_OBJECT_KEYS = ["lottery", "campaignMeta"];
+const BACKUP_KEY_LABELS = {
+  accounts: "アカウント", sims: "SIM", lottery: "抽選の応募状況", customCampaigns: "カスタム抽選・招待",
+  services: "アカウントのサービス", pat: "GitHubトークン", campaignMeta: "応募期間・結果待ちメモ",
+  carriers: "キャリア", customItems: "利益表の追加商品", visitEvents: "店舗来店カレンダーの予定",
+  visitStores: "登録店舗", autoPasscode: "6桁コード自動入力の設定"
+};
+let backupPending = null;
+function backupPatClean(v) {
+  let s = typeof v === "string" ? v : "";
+  if (s.length >= 2 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') {
+    try { const p = JSON.parse(s); if (typeof p === "string") s = p; } catch (e) {}
+  }
+  return s.trim();
+}
+function backupSnapshot() {
+  const st = S.store || {};
+  const out = {};
+  out.accounts = Array.isArray(st.accounts) ? st.accounts : [];
+  out.sims = Array.isArray(st.sims) ? st.sims : [];
+  out.lottery = (st.lottery && typeof st.lottery === "object" && !Array.isArray(st.lottery)) ? st.lottery : {};
+  out.customCampaigns = Array.isArray(st.customCampaigns) ? st.customCampaigns : [];
+  out.services = Array.isArray(st.services) ? st.services : [];
+  out.pat = backupPatClean(st.pat || "");
+  out.campaignMeta = (st.campaignMeta && typeof st.campaignMeta === "object" && !Array.isArray(st.campaignMeta)) ? st.campaignMeta : {};
+  out.carriers = Array.isArray(st.carriers) ? st.carriers : null;
+  out.customItems = Array.isArray(st.customItems) ? st.customItems : [];
+  out.visitEvents = (Array.isArray(st.visitEvents) && st.visitEvents.length) ? st.visitEvents : loadVisitEventsLocal();
+  out.visitStores = (Array.isArray(st.visitStores) && st.visitStores.length) ? st.visitStores : loadVisitStoresLocal();
+  if (typeof st.autoPasscode === "boolean") out.autoPasscode = st.autoPasscode;
+  return out;
+}
+function backupBuildJson() {
+  return JSON.stringify({
+    app: "リエキ手帳", format: BACKUP_FORMAT, version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(), keys: backupSnapshot()
+  });
+}
+function backupCounts(keys) {
+  const k = keys || {};
+  const cnt = (v) => Array.isArray(v) ? v.length : (v && typeof v === "object" ? Object.keys(v).length : 0);
+  return [
+    ["アカウント", cnt(k.accounts)],
+    ["SIM", cnt(k.sims)],
+    ["抽選の応募状況", cnt(k.lottery)],
+    ["応募期間・結果待ちメモ", cnt(k.campaignMeta)],
+    ["カスタム抽選・招待", cnt(k.customCampaigns)],
+    ["店舗来店カレンダーの予定", cnt(k.visitEvents)],
+    ["登録店舗", cnt(k.visitStores)],
+    ["キャリア", cnt(k.carriers)],
+    ["利益表の追加商品", cnt(k.customItems)],
+    ["アカウントのサービス", cnt(k.services)],
+    ["GitHubトークン", k.pat ? "あり" : "なし"]
+  ];
+}
+function backupCountsHtml(keys) {
+  return backupCounts(keys).map((r) => `<div class="kv"><span class="k">${esc(r[0])}</span><span>${esc(String(r[1]))}</span></div>`).join("");
+}
+function backupDateText(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso || "日時不明");
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function backupResetPreview() {
+  backupPending = null;
+  const p = $("#backup-preview");
+  if (p) p.innerHTML = "";
+}
+function backupParse(text) {
+  const raw = String(text == null ? "" : text).trim();
+  if (!raw) return { ok: false, error: "バックアップの文字列が空です。先に貼り付けてください。" };
+  let obj;
+  try { obj = JSON.parse(raw); } catch (e) { return { ok: false, error: "JSONとして読み取れませんでした。途中で切れていないか確認してください（コピーし直すと直ることがあります）。" }; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, error: "バックアップの形式が正しくありません。" };
+  if (obj.format !== BACKUP_FORMAT) return { ok: false, error: "リエキ手帳のバックアップではありません（format が一致しません）。" };
+  const ver = Number(obj.version);
+  if (!isFinite(ver) || ver < 1) return { ok: false, error: "バックアップのバージョンが正しくありません。" };
+  if (ver > BACKUP_VERSION) return { ok: false, error: "新しいバージョンのバックアップです。先に右上の↻でアプリを更新してから読み込んでください。" };
+  const src = obj.keys;
+  if (!src || typeof src !== "object" || Array.isArray(src)) return { ok: false, error: "バックアップの中身（keys）が入っていません。" };
+  const data = {};
+  let n = 0;
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  for (const k of BACKUP_ARRAY_KEYS) {
+    if (!has(src, k)) continue;
+    if (!Array.isArray(src[k])) return { ok: false, error: "「" + BACKUP_KEY_LABELS[k] + "」の形式が正しくありません。" };
+    data[k] = src[k]; n++;
+  }
+  for (const k of BACKUP_OBJECT_KEYS) {
+    if (!has(src, k)) continue;
+    const v = src[k];
+    if (!v || typeof v !== "object" || Array.isArray(v)) return { ok: false, error: "「" + BACKUP_KEY_LABELS[k] + "」の形式が正しくありません。" };
+    data[k] = v; n++;
+  }
+  if (has(src, "carriers")) {
+    if (src.carriers !== null && !Array.isArray(src.carriers)) return { ok: false, error: "「キャリア」の形式が正しくありません。" };
+    data.carriers = src.carriers; n++;
+  }
+  if (has(src, "pat")) {
+    if (typeof src.pat !== "string") return { ok: false, error: "「GitHubトークン」の形式が正しくありません。" };
+    data.pat = src.pat; n++;
+  }
+  if (has(src, "autoPasscode")) {
+    if (typeof src.autoPasscode !== "boolean") return { ok: false, error: "「6桁コード自動入力の設定」の形式が正しくありません。" };
+    data.autoPasscode = src.autoPasscode; n++;
+  }
+  if (!n) return { ok: false, error: "バックアップに読み込めるデータが入っていません。" };
+  return { ok: true, data: data, exportedAt: typeof obj.exportedAt === "string" ? obj.exportedAt : "", bytes: raw.length };
+}
+/* 検証済みの data だけを受け取り、既存の保存経路（Androidブリッジ＋localStorage）へ書き込む */
+function backupApply(data) {
+  if (!data || typeof data !== "object") return false;
+  const has = (k) => Object.prototype.hasOwnProperty.call(data, k);
+  if (has("accounts")) S.store.accounts = data.accounts;
+  if (has("sims")) S.store.sims = data.sims;
+  if (has("lottery")) S.store.lottery = data.lottery;
+  if (has("customCampaigns")) S.store.customCampaigns = data.customCampaigns;
+  if (has("services")) S.store.services = (data.services.length ? data.services : DEFAULT_SERVICES.slice());
+  if (has("pat")) S.store.pat = backupPatClean(data.pat);
+  if (has("campaignMeta")) S.store.campaignMeta = data.campaignMeta;
+  if (has("carriers")) {
+    let cs = Array.isArray(data.carriers) ? data.carriers.filter((c) => c && c.id) : [];
+    if (!cs.length) cs = [LINKS_CARRIER];
+    else if (!cs.some((c) => c.id === "linksmate")) cs = [LINKS_CARRIER].concat(cs);
+    S.store.carriers = cs;
+  }
+  if (has("customItems")) S.store.customItems = data.customItems;
+  if (has("visitEvents")) S.store.visitEvents = data.visitEvents;
+  if (has("visitStores")) S.store.visitStores = data.visitStores;
+  if (has("autoPasscode")) S.store.autoPasscode = data.autoPasscode;
+  ["accounts", "sims", "lottery", "customCampaigns", "services", "pat", "campaignMeta", "carriers", "customItems", "visitEvents", "visitStores", "autoPasscode"].forEach((k) => {
+    if (has(k)) saveStore(k);
+  });
+  try { localStorage.setItem("rieki.visitEvents", JSON.stringify(S.store.visitEvents || [])); } catch (e) {}
+  try { localStorage.setItem("rieki.visitStores", JSON.stringify(S.store.visitStores || [])); } catch (e) {}
+  if (!S.ui.service || (S.store.services || []).indexOf(S.ui.service) < 0) S.ui.service = (S.store.services || [])[0];
+  const cids = carrierList().map((c) => c.id);
+  if (!S.ui.carrier || cids.indexOf(S.ui.carrier) < 0) S.ui.carrier = cids[0] || "";
+  S.ui.expanded = {};
+  return true;
+}
+function backupCopyText(text) {
+  const r = bridge("copyText", "バックアップ", text);
+  if (r !== null) return true;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast("バックアップをコピーしました"), () => toast("コピーできませんでした。下の欄を全選択してコピーしてください"));
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = $("#backup-out");
+    if (ta) { ta.focus(); ta.select(); return document.execCommand("copy"); }
+  } catch (e) {}
+  return false;
+}
+function openBackupSheet() {
+  backupPending = null;
+  const snap = backupSnapshot();
+  const est = JSON.stringify({ app: "リエキ手帳", format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), keys: snap }).length;
+  openSheet(`<div class="sheet-head"><h2>バックアップ・引き継ぎ</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="hintbox">この端末のデータを1つの文字列に書き出し、新しい端末で読み込むと引き継げます。<br>データは端末内だけで処理され、GitHubや外部には送られません。</div>
+      <div class="section-title" style="margin:14px 2px 6px">① 旧端末：書き出す</div>
+      <div class="kv"><span class="k">書き出すデータ</span><span>${esc(est.toLocaleString("ja-JP"))}文字（目安）</span></div>
+      ${backupCountsHtml(snap)}
+      <div class="stack" style="margin-top:12px">
+        <button class="btn primary wide" data-act="backupExport">📋 コピーして書き出す</button>
+        <button class="btn wide" data-act="backupSaveFile">📁 ファイルとして保存（対応端末のみ）</button>
+      </div>
+      <div class="form-row" style="margin-top:12px">
+        <label>書き出したバックアップ（全選択してコピー）</label>
+        <textarea id="backup-out" class="backup-area" data-noclr="1" readonly spellcheck="false" placeholder="「📋 コピーして書き出す」を押すとここに表示されます"></textarea>
+      </div>
+      <div id="backup-info" class="small muted" style="margin-top:4px"></div>
+
+      <div class="section-title" style="margin:18px 2px 6px">② 新端末：読み込む</div>
+      <div class="form-row">
+        <label>バックアップの文字列を貼り付け</label>
+        <textarea id="backup-in" class="backup-area" data-noclr="1" spellcheck="false" placeholder="ここに貼り付け（長押し→貼り付け）"></textarea>
+      </div>
+      <div class="stack">
+        <button class="btn wide" data-act="backupPaste">📋 クリップボードから貼り付け</button>
+        <button class="btn wide" data-act="backupCheck">① 内容を確認する</button>
+      </div>
+      <div id="backup-preview" style="margin-top:10px"></div>
+      <div class="hintbox" style="margin-top:16px;border-color:#F3C9C9;color:#B3261E">
+        ⚠️ バックアップにはアカウントのパスワードが含まれます。人に送ったりSNSに貼ったりせず、自分用の引き継ぎだけに使ってください。
+      </div>
+      <div class="hintbox" style="margin-top:8px">
+        引き継げないもの：各サイトのログイン状態（Amazon・プレバン・ポケセン・LinksMateのCookie）とGmail連携。端末の外に出せないため、新端末で一度だけログインし直してください。
+      </div>
+    </div>`);
 }
 
 /* ================= 設定 → アカウント管理 ================= */
@@ -3244,6 +3454,77 @@ document.addEventListener("click", (e) => {
     case "settings": openSettings(); break;
     case "openSettings": openSettings(); break;
     case "openAccounts": openAccountsScreen(); break;
+    case "openBackup": openBackupSheet(); break;
+    case "backupExport": {
+      const text = backupBuildJson();
+      const ta = $("#backup-out");
+      if (ta) { ta.value = text; try { ta.focus(); ta.select(); } catch (e) {} }
+      backupCopyText(text);
+      const info = $("#backup-info");
+      if (info) info.textContent = "書き出しました（" + text.length.toLocaleString("ja-JP") + "文字）。上の欄を全選択してコピーできます。";
+      break;
+    }
+    case "backupSaveFile": {
+      const text = ($("#backup-out") || {}).value || "";
+      if (!text) { toast("先に「📋 コピーして書き出す」を押してください"); break; }
+      try {
+        const blob = new Blob([text], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "rieki-backup-" + todayStr() + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+        toast("ファイル保存を試しました（保存先を確認してください）");
+      } catch (e) { toast("ファイル保存できませんでした。コピーを使ってください"); }
+      break;
+    }
+    case "backupPaste": {
+      const ta = $("#backup-in");
+      if (!ta) break;
+      const put = (t) => { ta.value = t || ""; backupResetPreview(); toast("貼り付けました"); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(put, () => toast("クリップボードを読めませんでした。入力欄を長押し→「貼り付け」で入れてください"));
+          break;
+        }
+      } catch (e) {}
+      toast("入力欄を長押し→「貼り付け」で入れてください");
+      try { ta.focus(); } catch (e) {}
+      break;
+    }
+    case "backupCheck": {
+      const ta = $("#backup-in");
+      const prev = $("#backup-preview");
+      const res = backupParse(ta ? ta.value : "");
+      backupPending = null;
+      if (!res.ok) {
+        if (prev) prev.innerHTML = `<div class="hintbox" style="border-color:#F3C9C9;color:#B3261E">${esc(res.error)}</div>`;
+        toast(res.error);
+        break;
+      }
+      backupPending = res.data;
+      if (prev) prev.innerHTML = `
+        <div class="hintbox" style="border-color:#111;color:var(--ink)">
+          <b>バックアップの内容（${esc(backupDateText(res.exportedAt))} に書き出し ・ ${esc(Number(res.bytes).toLocaleString("ja-JP"))}文字）</b>
+          <div style="margin-top:6px">${backupCountsHtml(res.data)}</div>
+        </div>
+        <div class="hintbox" style="margin-top:8px;border-color:#F3C9C9;color:#B3261E">
+          ⚠️ 復元すると、この端末の上のデータは<b>すべて上書き</b>されます。よければ下のボタンを押してください。
+        </div>
+        <button class="btn danger wide" data-act="backupRestore" style="margin-top:8px">⬇️ 上書きして復元する</button>`;
+      break;
+    }
+    case "backupRestore": {
+      if (!backupPending) { toast("先に「① 内容を確認する」を押してください"); break; }
+      const d = backupPending;
+      backupPending = null;
+      backupApply(d);
+      closeSheet();
+      refreshSessionStates();
+      render();
+      toast("バックアップから復元しました");
+      break;
+    }
     case "openVisitCalendar": {
       const n = new Date();
       S.ui.more = "calendar";
@@ -3570,6 +3851,7 @@ document.addEventListener("change", (e) => {
 document.addEventListener("input", (e) => {
   const t = e.target;
   if (t && t.id === "ve-store-q") { S.ui.storeQ = t.value || ""; renderStoreList(); }
+  if (t && t.id === "backup-in") { backupResetPreview(); }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 window.addEventListener("hashchange", () => {});
