@@ -257,6 +257,8 @@ main{max-width:760px;margin:0 auto;padding:10px 13px 20px}
 .form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07)}
 .backup-area{width:100%;min-height:96px;max-height:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.45;resize:vertical;word-break:break-all}
 .backup-area:focus{border-color:#111;box-shadow:0 0 0 2px rgba(17,17,17,.07);outline:none}
+.sync-status{font-variant-numeric:tabular-nums}
+.sync-status.err{color:var(--red)}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hintbox{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #EDF1EB;font-size:13px}
@@ -638,8 +640,223 @@ function openProfitImageLinks(imgs) {
       </div>
     </div>`);
 }
+/* ================= ピクル自動同期（非公開GitHubへパスワード以外を同期） ================= */
+/* 設定は端末内 localStorage の rieki_sync_cfg のみ。バックアップ書き出し（rieki-backup）や
+   同期JSONには絶対に入れない。公開リポジトリ vagi7/vagi7_rieki には一切送らない。 */
+const SYNC_CFG_KEY = "rieki_sync_cfg";
+const SYNC_PAYLOAD_KEYS = ["sims", "carriers", "visitEvents", "visitStores", "customItems", "lottery", "campaignMeta", "customCampaigns", "services"];
+const SYNC_SECRET_KEY_RE = /(password|passwd|passcode|loginpass|secret|token|cookie|credential|authorization|apikey|api_key|^pin$|^pat$|^login$)/i;
+const SYNC_DEBOUNCE_MS = 2500;
+function syncDefaultCfg() {
+  return { repo: "vagi7/rieki-sync", path: "sync.json", token: "", enabled: true, lastSyncedAt: "", lastError: "" };
+}
+function syncLoadCfg() {
+  const def = syncDefaultCfg();
+  try {
+    const raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (!raw) return def;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object" || Array.isArray(o)) return def;
+    return {
+      repo: (typeof o.repo === "string" && o.repo.trim()) ? o.repo.trim() : def.repo,
+      path: (typeof o.path === "string" && o.path.trim()) ? o.path.trim() : def.path,
+      token: typeof o.token === "string" ? o.token : "",
+      enabled: o.enabled !== false,
+      lastSyncedAt: typeof o.lastSyncedAt === "string" ? o.lastSyncedAt : "",
+      lastError: typeof o.lastError === "string" ? o.lastError : ""
+    };
+  } catch (e) { return def; }
+}
+let syncCfg = syncLoadCfg();
+let syncState = { busy: false, queued: false, timer: null, inFlight: false };
+function syncSaveCfg() {
+  try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) { console.warn("sync cfg", e); }
+}
+function syncConfigured() { return !!(syncCfg.repo && syncCfg.path && syncCfg.token); }
+function syncTokenList() {
+  const out = [];
+  if (syncCfg.token && syncCfg.token.length >= 8) out.push(syncCfg.token);
+  const pat = (S.store && S.store.pat) ? String(S.store.pat).replace(/^"|"$/g, "") : "";
+  if (pat && pat.length >= 8 && out.indexOf(pat) < 0) out.push(pat);
+  return out;
+}
+function syncScrubString(s) {
+  let out = s;
+  syncTokenList().forEach((tok) => { if (out.indexOf(tok) >= 0) out = out.split(tok).join(""); });
+  return out;
+}
+/* 秘密になりそうなキーを再帰的に除去（パスワード・PIN・トークン等） */
+function syncStripSecrets(v) {
+  if (Array.isArray(v)) return v.map(syncStripSecrets);
+  if (v && typeof v === "object") {
+    const out = {};
+    Object.keys(v).forEach((k) => {
+      if (SYNC_SECRET_KEY_RE.test(k)) return;
+      out[k] = syncStripSecrets(v[k]);
+    });
+    return out;
+  }
+  if (typeof v === "string") return syncScrubString(v);
+  return v;
+}
+/* アップロードするJSON（許可リストのみ）。accounts / autoPasscode / pat は構造上入らない。 */
+function syncBuildPayload() {
+  const st = S.store || {};
+  const ev = (Array.isArray(st.visitEvents) && st.visitEvents.length) ? st.visitEvents : loadVisitEventsLocal();
+  const vs = (Array.isArray(st.visitStores) && st.visitStores.length) ? st.visitStores : loadVisitStoresLocal();
+  return {
+    version: 1,
+    syncedAt: new Date().toISOString(),
+    keys: {
+      sims: Array.isArray(st.sims) ? syncStripSecrets(st.sims) : [],
+      carriers: Array.isArray(st.carriers) ? syncStripSecrets(st.carriers) : null,
+      visitEvents: Array.isArray(ev) ? syncStripSecrets(ev) : [],
+      visitStores: Array.isArray(vs) ? syncStripSecrets(vs) : [],
+      customItems: Array.isArray(st.customItems) ? syncStripSecrets(st.customItems) : [],
+      lottery: (st.lottery && typeof st.lottery === "object" && !Array.isArray(st.lottery)) ? syncStripSecrets(st.lottery) : {},
+      campaignMeta: (st.campaignMeta && typeof st.campaignMeta === "object" && !Array.isArray(st.campaignMeta)) ? syncStripSecrets(st.campaignMeta) : {},
+      customCampaigns: Array.isArray(st.customCampaigns) ? syncStripSecrets(st.customCampaigns) : [],
+      services: Array.isArray(st.services) ? syncStripSecrets(st.services.filter((x) => typeof x === "string")) : []
+    }
+  };
+}
+function syncUtf8ToBase64(str) {
+  let bin = "";
+  if (typeof TextEncoder !== "undefined") {
+    const bytes = new TextEncoder().encode(str);
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+  } else {
+    bin = unescape(encodeURIComponent(str));
+  }
+  return btoa(bin);
+}
+function syncFormatJst(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const j = new Date(d.getTime() + 9 * 3600000);
+  const p = (n) => String(n).padStart(2, "0");
+  return j.getUTCFullYear() + "/" + p(j.getUTCMonth() + 1) + "/" + p(j.getUTCDate()) + " " + p(j.getUTCHours()) + ":" + p(j.getUTCMinutes());
+}
+function syncHttpError(status) {
+  if (status === 401) return "認証に失敗しました（401）トークンを確認してください";
+  if (status === 403) return "権限がありません（403）Contents: Read and write を確認してください";
+  if (status === 404) return "リポジトリが見つかりません（404）非公開の vagi7/rieki-sync を確認してください";
+  if (status === 409) return "更新が競合しました（409）";
+  if (status === 422) return "更新できませんでした（422）リポジトリ名とファイル名を確認してください";
+  return "同期に失敗しました（HTTP " + status + "）";
+}
+function syncStatusText() {
+  if (syncState.busy) return "同期中...";
+  if (!syncConfigured()) return "未設定";
+  if (syncCfg.lastError) {
+    const last = syncCfg.lastSyncedAt ? "（最終成功 " + syncFormatJst(syncCfg.lastSyncedAt) + " JST）" : "";
+    return "エラー：" + syncCfg.lastError + last;
+  }
+  if (syncCfg.lastSyncedAt) return "最終同期 " + syncFormatJst(syncCfg.lastSyncedAt) + " JST";
+  return syncCfg.enabled ? "未同期（自動同期 ON）" : "自動同期 OFF";
+}
+function updateSyncStatus() {
+  $$(".sync-status").forEach((el) => {
+    el.textContent = syncStatusText();
+    el.classList.toggle("err", !!syncCfg.lastError && !!syncConfigured() && !syncState.busy);
+  });
+}
+/* 同期の予約（2.5秒デバウンス）。保存のたびに呼ばれる。 */
+function syncSchedule() {
+  if (!syncCfg.enabled || !syncConfigured()) return;
+  if (syncState.timer) clearTimeout(syncState.timer);
+  syncState.timer = setTimeout(() => {
+    syncState.timer = null;
+    syncRun(false);
+  }, SYNC_DEBOUNCE_MS);
+}
+function syncCancelSchedule() {
+  if (syncState.timer) { clearTimeout(syncState.timer); syncState.timer = null; }
+  syncState.queued = false;
+}
+async function syncRun(manual) {
+  if (!syncConfigured()) {
+    if (manual) toast("リポジトリとGitHubトークンを保存してください");
+    updateSyncStatus();
+    return false;
+  }
+  if (syncState.inFlight) { syncState.queued = true; if (manual) toast("同期中です…"); return false; }
+  syncState.inFlight = true;
+  syncState.busy = true;
+  syncCfg.lastError = "";
+  updateSyncStatus();
+  let ok = false;
+  let errText = "";
+  try {
+    const token = syncCfg.token;
+    const repo = syncCfg.repo.trim().replace(/^\/+|\/+$/g, "");
+    const path = syncCfg.path.trim().replace(/^\/+/, "");
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw { _syncText: "リポジトリは owner/repo の形式で入力してください" };
+    if (!path) throw { _syncText: "ファイル名を入力してください" };
+    const url = "https://api.github.com/repos/" + repo + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+    const baseHeaders = {
+      Authorization: "Bearer " + token,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    const bodyText = JSON.stringify(syncBuildPayload());
+    const b64 = syncUtf8ToBase64(bodyText);
+    const put = (sha) => {
+      const body = { message: "sync: update rieki data", content: b64 };
+      if (sha) body.sha = sha;
+      return fetch(url, {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, baseHeaders),
+        body: JSON.stringify(body),
+        cache: "no-store"
+      });
+    };
+    // 1) 現在の sha を取得（404 = 新規ファイルなので sha なしで作成）
+    let sha = "";
+    const g = await fetch(url, { method: "GET", headers: baseHeaders, cache: "no-store" });
+    if (g.status === 200) {
+      const gj = await g.json().catch(() => ({}));
+      sha = (gj && gj.sha) ? gj.sha : "";
+    } else if (g.status !== 404) {
+      throw { _syncText: syncHttpError(g.status) };
+    }
+    // 2) PUT。409 なら sha を取り直して1回だけ再試行
+    let res = await put(sha);
+    if (res.status === 409) {
+      const g2 = await fetch(url, { method: "GET", headers: baseHeaders, cache: "no-store" });
+      if (g2.status === 200) {
+        const gj2 = await g2.json().catch(() => ({}));
+        res = await put((gj2 && gj2.sha) ? gj2.sha : "");
+      } else if (g2.status === 404) {
+        res = await put("");
+      }
+    }
+    if (!(res.status === 200 || res.status === 201)) throw { _syncText: syncHttpError(res.status) };
+    ok = true;
+    syncCfg.lastSyncedAt = new Date().toISOString();
+    syncCfg.lastError = "";
+  } catch (e) {
+    errText = (e && e._syncText) ? e._syncText : "通信できませんでした（ネットワーク）";
+    syncCfg.lastError = errText;
+  } finally {
+    syncState.inFlight = false;
+    syncState.busy = false;
+    syncSaveCfg();
+    updateSyncStatus();
+  }
+  if (manual) toast(ok ? "ピクルへ同期しました" : "同期できませんでした：" + errText);
+  if (syncState.queued) {
+    syncState.queued = false;
+    if (syncCfg.enabled) setTimeout(() => { syncRun(false); }, 0);
+  }
+  return ok;
+}
 function saveStore(key) {
   try { bridge("setStore", key, JSON.stringify(S.store[key])); } catch (e) { console.warn(e); }
+  if (SYNC_PAYLOAD_KEYS.indexOf(key) >= 0) syncSchedule();
 }
 function svcAliases(store) {
   return STORE_SERVICE_ALIASES[store] || [store];
@@ -2083,6 +2300,12 @@ function openSettings() {
         <span class="more-main"><b>バックアップ・引き継ぎ</b><span>旧端末のデータをまとめて書き出し、新端末へ復元</span></span>
         <span class="caret">›</span>
       </button>
+      <div class="section-title" style="margin:0 2px 8px">ピクル自動同期</div>
+      <button class="more-card" data-act="openSync" style="margin-bottom:16px">
+        <span class="more-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 4.5V10H15"/></svg></span>
+        <span class="more-main"><b>非公開GitHubへ自動同期</b><span>SIM・来店予定など（パスワード以外）を自動同期<br><span id="sync-card-sub" class="sync-status">${esc(syncStatusText())}</span></span></span>
+        <span class="caret">›</span>
+      </button>
       <div class="section-title" style="margin:0 2px 8px">アプリ情報</div>
       <div class="kv"><span class="k">アプリ</span><span>${esc(m.versionName || "0.2.3")} (v${esc(m.versionCode || 5)})</span></div>
       <div class="kv"><span class="k">データ元</span><span>${esc(m.dataSource === "asset" ? "同梱データ" : m.dataSource === "cache" ? "端末キャッシュ" : "プレビュー")}</span></div>
@@ -2353,6 +2576,47 @@ function openBackupSheet() {
       </div>
       <div class="hintbox" style="margin-top:8px">
         引き継げないもの：各サイトのログイン状態（Amazon・プレバン・ポケセン・LinksMateのCookie）とGmail連携。端末の外に出せないため、新端末で一度だけログインし直してください。
+      </div>
+    </div>`);
+}
+
+/* ================= 設定 → ピクル自動同期 ================= */
+function syncReadForm() {
+  const val = (sel) => { const el = $(sel); return el ? String(el.value || "").trim() : ""; };
+  return {
+    repo: val("#sync-repo"),
+    path: val("#sync-path"),
+    token: val("#sync-token"),
+    enabled: !!($("#sync-auto") && $("#sync-auto").checked)
+  };
+}
+function openSyncSheet() {
+  openSheet(`<div class="sheet-head"><h2>ピクル自動同期</h2><button class="icon-btn" data-act="closeSheet">✕</button></div>
+    <div class="sheet-body">
+      <div class="kv"><span class="k">状態</span><span id="sync-status" class="sync-status">${esc(syncStatusText())}</span></div>
+      <div class="hintbox" style="margin-top:8px">
+        パスワード・ログインID・6桁コード設定は同期しません。SIMの電話番号（💡でんき・📡ひかりセット含む）・来店予定など、ピクルに読んでほしいデータだけを非公開リポジトリへ送ります。公開リポジトリには送りません。
+      </div>
+      <div class="form-row" style="margin-top:12px"><label>リポジトリ（owner/repo）</label>
+        <input id="sync-repo" value="${esc(syncCfg.repo || "vagi7/rieki-sync")}" placeholder="vagi7/rieki-sync" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="form-row"><label>ファイル名</label>
+        <input id="sync-path" value="${esc(syncCfg.path || "sync.json")}" placeholder="sync.json" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="form-row"><label>GitHubトークン（fine-grained PAT・この端末にだけ保存）</label>
+        <input id="sync-token" type="password" value="${esc(syncCfg.token || "")}" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+      </div>
+      <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px">
+        <span style="flex:1;font-size:12.5px;font-weight:700">保存のたびに自動同期</span>
+        <input type="checkbox" id="sync-auto" ${syncCfg.enabled ? "checked" : ""} style="width:20px;height:20px;accent-color:#111">
+      </label>
+      <div class="stack">
+        <button class="btn primary wide" data-act="syncSaveNow">保存して今すぐ同期</button>
+        <button class="btn wide" data-act="syncDisable">同期オフ（キー削除）</button>
+      </div>
+      <div class="hintbox" style="margin-top:12px">
+        トークンはこの端末のリエキ手帳内だけに保存され、バックアップ書き出しや同期JSONには入りません。<br>
+        fine-grained PATの設定：Repository access「Only select repositories」→ <b>rieki-sync</b> のみ、Permissions → Contents: <b>Read and write</b>。
       </div>
     </div>`);
 }
@@ -3486,6 +3750,34 @@ document.addEventListener("click", (e) => {
     case "openSettings": openSettings(); break;
     case "openAccounts": openAccountsScreen(); break;
     case "openBackup": openBackupSheet(); break;
+    case "openSync": openSyncSheet(); break;
+    case "syncSaveNow": {
+      const f = syncReadForm();
+      if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(f.repo)) { toast("リポジトリは owner/repo の形式で入力してください"); break; }
+      if (!f.path) { toast("ファイル名を入力してください"); break; }
+      if (!f.token) { toast("GitHubトークンを入力してください"); break; }
+      syncCfg.repo = f.repo;
+      syncCfg.path = f.path;
+      syncCfg.token = f.token;
+      syncCfg.enabled = f.enabled;
+      syncCfg.lastError = "";
+      syncSaveCfg();
+      updateSyncStatus();
+      syncRun(true);
+      break;
+    }
+    case "syncDisable": {
+      syncCancelSchedule();
+      syncCfg.token = "";
+      syncCfg.enabled = false;
+      syncCfg.lastError = "";
+      syncSaveCfg();
+      const tok = $("#sync-token"); if (tok) tok.value = "";
+      const auto = $("#sync-auto"); if (auto) auto.checked = false;
+      updateSyncStatus();
+      toast("自動同期をオフにしてトークンを削除しました");
+      break;
+    }
     case "backupExport": {
       const text = backupBuildJson();
       const ta = $("#backup-out");

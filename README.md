@@ -41,6 +41,16 @@ v2 から **WebView + ネイティブシェル** のハイブリッド構成に�
 （`android:allowBackup="false"`、クラウドバックアップ/端末間転送からも除外）。
 GitHub に push されるのは `web/` と `data/` の公開データだけで、個人情報は含まれません。
 
+### ピクル自動同期（非公開リポジトリ）
+
+設定 →「ピクル自動同期」から、**パスワード・ログインID・6桁コード設定・トークン類を除いた**データだけを、
+**非公開**リポジトリ `vagi7/rieki-sync` の `sync.json` へ GitHub Contents API で自動同期できます
+（許可キー：`sims`（💡/📡セット含む）・`carriers`・`visitEvents`・`visitStores`・`customItems`・`lottery`・`campaignMeta`・`customCampaigns`・`services`。
+`accounts` / `autoPasscode` / `pat` は構造上含めず、`password`・`pin`・`secret`・`token` 等のキーは再帰的に除去）。
+保存のたびに 2.5 秒デバウンスで同期します。同期用トークンは端末内の `localStorage`（`rieki_sync_cfg`）にのみ保存し、
+バックアップ書き出し（`rieki-backup`）にも同期JSONにも含めません。公開リポジトリ `vagi7/vagi7_rieki` には送りません。
+必要権限：fine-grained PAT、Repository access は `rieki-sync` のみ、Contents: Read and write。
+
 ## ビルド
 
 ```bash
